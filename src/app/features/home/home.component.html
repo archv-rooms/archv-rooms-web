@@ -188,12 +188,14 @@
           <div class="rh-ticker-track">
             <span *ngFor="let p of platforms">{{ p.name }}</span>
             <span *ngFor="let p of platforms" aria-hidden="true">{{ p.name }}</span>
+            <span *ngFor="let p of platforms" aria-hidden="true">{{ p.name }}</span>
+            <span *ngFor="let p of platforms" aria-hidden="true">{{ p.name }}</span>
           </div>
         </div>
       </section>
 
-      <!-- ACERVO -->
-      <section class="section" *ngIf="isLoggedIn">
+      <!-- ESTANTE (cover flow 3D) -->
+      <section class="section cf-section" *ngIf="isLoggedIn">
         <div class="section-header" appReveal>
           <span class="section-tag">01</span>
           <h2 class="section-title">Sua estante</h2>
@@ -201,37 +203,59 @@
           <span class="section-link" (click)="navigate('/library')">ver tudo →</span>
         </div>
 
-        <div class="carousel-wrap" *ngIf="loadingGames">
-          <button class="carousel-btn" disabled aria-label="Anterior">‹</button>
-          <div class="games-grid">
-            <div class="game-card skeleton-card" *ngFor="let i of [1,2,3,4]">
-              <div class="game-thumb skeleton-thumb"></div>
-              <div class="game-info">
-                <div class="skeleton-line skeleton-title"></div>
-                <div class="skeleton-line skeleton-id"></div>
-              </div>
-            </div>
-          </div>
-          <button class="carousel-btn" disabled aria-label="Próximo">›</button>
-        </div>
+        <div class="cf-skel" *ngIf="loadingGames"><i></i><i></i><i></i></div>
 
-        <div class="carousel-wrap" *ngIf="!loadingGames && !gamesError">
-          <button class="carousel-btn" (click)="carouselPrev()" [disabled]="!carouselHasPrev" aria-label="Anterior">‹</button>
-          <div class="games-grid">
-            <div class="game-slot" *ngFor="let game of carouselGames; let i = index" appReveal [style.--i]="i">
-              <div class="game-card" appTilt (click)="onGameClick(game)">
-                <div class="game-thumb">
-                  <img [src]="game.image" [alt]="game.title" (error)="onImgError($event)" />
-                  <span class="game-console-badge">{{ game.console }}</span>
-                </div>
-                <div class="game-info">
-                  <p class="game-title">{{ game.title }}</p>
-                  <p class="game-id">#{{ game.id.toString().padStart(6, '0') }}</p>
-                </div>
-              </div>
-            </div>
+        <div class="cf" *ngIf="!loadingGames && !gamesError && coverGames.length > 0" appReveal>
+
+          <div class="cf-amb">
+            <i *ngFor="let g of coverGames; let i = index" [class.on]="i === coverIndex"
+               [style.background-image]="'url(&quot;' + g.image + '&quot;)'"></i>
           </div>
-          <button class="carousel-btn" (click)="carouselNext()" [disabled]="!carouselHasNext" aria-label="Próximo">›</button>
+
+          <div class="cf-stage" tabindex="0" [class.dragging]="coverDragging"
+               (pointerdown)="onCoverDown($event)" (wheel)="onCoverWheel($event)" (keydown)="onCoverKey($event)"
+               (mousemove)="onCoverHover($event)" (mouseleave)="onCoverLeave($event)">
+
+            <div class="cf-cover" *ngFor="let g of coverGames; let i = index; trackBy: trackGame"
+                 [class.is-center]="i === coverIndex"
+                 [style.transform]="coverTf(i)"
+                 [style.opacity]="coverOp(i)"
+                 [style.z-index]="coverZ(i)"
+                 [style.filter]="coverFilter(i)"
+                 [style.pointer-events]="coverOp(i) === 0 ? 'none' : 'auto'"
+                 (click)="onCoverClick(i)">
+              <img [src]="g.image" [alt]="g.title" draggable="false" (error)="onImgError($event)" />
+              <span class="cf-shine"></span>
+            </div>
+
+            <div class="cf-floor"></div>
+          </div>
+
+          <div class="cf-info">
+            <ng-container *ngFor="let g of coverCurrentList; trackBy: trackGame">
+              <div class="cf-meta">
+                <span class="cf-badge">{{ g.console }}</span>
+                <h3 class="cf-title">{{ g.title }}</h3>
+                <span class="cf-id">#{{ g.id.toString().padStart(6, '0') }}</span>
+              </div>
+            </ng-container>
+
+            <div class="cf-actions">
+              <button class="cf-nav" (click)="coverPrev()" [disabled]="coverIndex === 0" aria-label="Anterior">‹</button>
+              <button class="px-btn px-btn--main" (click)="coverCurrent && onGameClick(coverCurrent)">▶ Jogar</button>
+              <button class="cf-nav" (click)="coverNext()" [disabled]="coverIndex >= coverGames.length - 1" aria-label="Próximo">›</button>
+            </div>
+
+            <div class="cf-dots">
+              <button class="cf-dot" *ngFor="let g of coverGames; let i = index"
+                      [class.on]="i === coverIndex" (click)="coverGo(i)" [attr.aria-label]="g.title"></button>
+            </div>
+
+            <p class="cf-hint">
+              {{ (coverIndex + 1).toString().padStart(2, '0') }} / {{ coverGames.length.toString().padStart(2, '0') }}
+              · arraste, use as setas do teclado ou clique numa capa
+            </p>
+          </div>
         </div>
 
         <p class="section-hint" *ngIf="!loadingGames && gamesError">falha ao carregar acervo.</p>
@@ -247,14 +271,10 @@
           <span class="stat-num" [appCountUp]="platforms.length">0</span>
           <span class="stat-lbl">consoles</span>
         </div>
-        <div class="stat" appReveal [style.--i]="2">
-          <span class="stat-num"><span class="live-dot"></span>NO AR</span>
-          <span class="stat-lbl">catálogo sempre atualizado</span>
-        </div>
       </section>
 
-      <!-- PLATAFORMAS (cartuchos) -->
-      <section class="section platforms-section" *ngIf="platforms.length > 0">
+      <!-- CONSOLES -->
+      <section class="section" *ngIf="platforms.length > 0">
         <div class="section-header" appReveal>
           <span class="section-tag">02</span>
           <h2 class="section-title">Escolha o console</h2>
@@ -262,37 +282,74 @@
           <span class="section-link" (click)="navigate('/library')">ver biblioteca →</span>
         </div>
 
-        <div
-          class="platforms-carousel"
-          (mouseenter)="pauseCarousel()"
-          (mouseleave)="resumeCarousel()"
-          (mousedown)="onDragStart($event)"
-          (mousemove)="onDragMove($event)"
-          (mouseup)="onDragEnd()"
-          (mouseleave)="onDragEnd()"
-          (touchstart)="onTouchStart($event)"
-          (touchmove)="onTouchMove($event)"
-          (touchend)="onDragEnd()"
-          #carouselTrackRef
-        >
-          <div class="platforms-track" [class.paused]="carouselPaused" [class.dragging]="isDragging">
-            <div class="cart" *ngFor="let p of platforms; let i = index" [attr.data-c]="i % 5" (click)="navigate('/library')">
-              <span class="cart-grip"></span>
-              <div class="cart-label">
-                <span class="cart-name">{{ p.name }}</span>
-                <span class="cart-count">{{ p.count }} títulos</span>
-                <div class="cart-bar"><i [style.width.%]="p.pct"></i></div>
+        <div class="hw-grid">
+          <div class="hw-slot" *ngFor="let p of platforms; let i = index" appReveal [style.--i]="i">
+            <div class="hw" appTilt (click)="navigate('/library')">
+              <span class="hw-no">P{{ i + 1 }}</span>
+
+              <div class="hw-art" [ngSwitch]="platformIcon(p.name)">
+
+                <svg *ngSwitchCase="'nes'" viewBox="0 0 160 96" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect class="s1" x="4" y="12" width="152" height="72"/>
+                  <rect class="s4" x="10" y="18" width="140" height="60"/>
+                  <rect class="sw" x="26" y="46" width="30" height="10"/>
+                  <rect class="sw" x="36" y="36" width="10" height="30"/>
+                  <rect class="s4" x="36" y="46" width="10" height="10"/>
+                  <rect class="s2" x="68" y="54" width="16" height="6"/>
+                  <rect class="s2" x="90" y="54" width="16" height="6"/>
+                  <circle class="s2" cx="120" cy="52" r="8"/>
+                  <circle class="s2" cx="140" cy="52" r="8"/>
+                </svg>
+
+                <svg *ngSwitchCase="'snes'" viewBox="0 0 160 96" shape-rendering="crispEdges" aria-hidden="true">
+                  <path class="s1" d="M20 20H140L156 34V62L140 76H20L4 62V34Z"/>
+                  <rect class="s3" x="24" y="44" width="28" height="9"/>
+                  <rect class="s3" x="33.5" y="34.5" width="9" height="28"/>
+                  <circle class="s2" cx="122" cy="34" r="7"/>
+                  <circle class="sw" cx="108" cy="48" r="7"/>
+                  <circle class="sw" cx="136" cy="48" r="7"/>
+                  <circle class="s2" cx="122" cy="62" r="7"/>
+                  <rect class="s3" x="66" y="52" width="14" height="5" transform="rotate(-25 73 54)"/>
+                  <rect class="s3" x="84" y="52" width="14" height="5" transform="rotate(-25 91 54)"/>
+                  <rect class="s4" x="62" y="32" width="38" height="6"/>
+                </svg>
+
+                <svg *ngSwitchCase="'gb'" viewBox="0 0 90 120" shape-rendering="crispEdges" aria-hidden="true">
+                  <path class="s1" d="M4 2H86V100L72 116H4Z"/>
+                  <rect class="s3" x="10" y="8" width="70" height="46"/>
+                  <rect class="sw" x="22" y="14" width="46" height="34"/>
+                  <rect class="sw" x="13" y="26" width="4" height="4"/>
+                  <rect class="s3 eye" x="30" y="24" width="6" height="6"/>
+                  <rect class="s3 eye" x="48" y="24" width="6" height="6"/>
+                  <rect class="s3" x="34" y="38" width="16" height="4"/>
+                  <rect class="s3" x="12" y="66" width="22" height="7"/>
+                  <rect class="s3" x="19.5" y="58.5" width="7" height="22"/>
+                  <circle class="s2" cx="64" cy="68" r="6"/>
+                  <circle class="s2" cx="52" cy="76" r="6"/>
+                  <rect class="s3" x="26" y="92" width="12" height="4" transform="rotate(-25 32 94)"/>
+                  <rect class="s3" x="44" y="92" width="12" height="4" transform="rotate(-25 50 94)"/>
+                  <path class="st" d="M60 100L70 90M64 104L74 94M68 108L78 98"/>
+                </svg>
+
+                <svg *ngSwitchDefault viewBox="0 0 120 120" shape-rendering="crispEdges" aria-hidden="true">
+                  <path class="s1" d="M14 8H106V98L96 112H24L14 98Z"/>
+                  <rect class="s4" x="26" y="18" width="68" height="14"/>
+                  <rect class="sw" x="26" y="42" width="68" height="40"/>
+                  <rect class="s3" x="34" y="52" width="52" height="6"/>
+                  <rect class="s3" x="34" y="64" width="32" height="6"/>
+                </svg>
               </div>
-              <span class="cart-pins"></span>
-            </div>
-            <div class="cart" *ngFor="let p of platforms; let i = index" [attr.data-c]="i % 5" (click)="navigate('/library')" aria-hidden="true">
-              <span class="cart-grip"></span>
-              <div class="cart-label">
-                <span class="cart-name">{{ p.name }}</span>
-                <span class="cart-count">{{ p.count }} títulos</span>
-                <div class="cart-bar"><i [style.width.%]="p.pct"></i></div>
+
+              <div class="hw-body">
+                <h3 class="hw-name">{{ p.name }}</h3>
+                <div class="hw-count">
+                  <span [appCountUp]="p.count">0</span><small>títulos</small>
+                </div>
+                <div class="hw-bar"><i [style.--w]="p.pct + '%'"></i></div>
               </div>
-              <span class="cart-pins"></span>
+
+              <span class="hw-go">entrar →</span>
+              <span class="hw-glow"></span>
             </div>
           </div>
         </div>
@@ -340,7 +397,7 @@
             </div>
           </div>
           <div class="feature-slot" appReveal [style.--i]="1">
-            <div class="feature-card" data-c="1" appTilt>
+            <div class="feature-card" appTilt>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                 <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/>
               </svg>
@@ -349,7 +406,7 @@
             </div>
           </div>
           <div class="feature-slot" appReveal [style.--i]="2">
-            <div class="feature-card" data-c="2" appTilt>
+            <div class="feature-card" appTilt>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/></svg>
               <h3>Placar sem dó</h3>
               <p>Seu recorde fica à vista de todo mundo. Boa sorte.</p>
