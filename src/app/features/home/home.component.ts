@@ -7,9 +7,6 @@ import { environment } from '../../../environments/environments';
 import { AuthService } from '../../core/services/auth.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { RevealDirective, TiltDirective, CountUpDirective } from '../../shared/scroll-fx.directive';
-import {
-  CursorDirective, MagneticDirective, ParallaxDirective, SplitDirective, StarfieldDirective, refreshFx
-} from '../../shared/gsap-fx.directive';
 
 interface Game {
   id: number;
@@ -43,12 +40,9 @@ interface ArcItem {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [
-    CommonModule, RevealDirective, TiltDirective, CountUpDirective,
-    CursorDirective, MagneticDirective, ParallaxDirective, SplitDirective, StarfieldDirective
-  ],
+  imports: [CommonModule, RevealDirective, TiltDirective, CountUpDirective],
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.scss', './home.fx.scss']
+  styleUrls: ['./home.component.scss']
 })
 export class HomeComponent implements OnInit, OnDestroy {
 
@@ -59,11 +53,6 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   // ── Menu do usuário (topbar) ──
   menuOpen = false;
-
-  // ── Boot ──
-  booting = false;
-  bootOut = false;
-  private bootTimers: any[] = [];
 
   games: Game[] = [];
   loadingGames = false;
@@ -92,11 +81,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   private coverWheelT = 0;
   private readonly coverStep = 170;
 
-  // autoplay da estante
-  private coverAuto: any;
-  private coverHover = false;
-  private coverIdleUntil = 0;
-
   jumpscareActive = false;
   jumpscareVideoUrl = '/videos/hihi.mp4';
   private jumpscareTimer: any;
@@ -112,7 +96,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.startBoot();
     this.loadPlatforms();
     this.checkAuth();
     this.startArc();
@@ -122,21 +105,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     clearTimeout(this.jumpscareTimer);
     clearTimeout(this.eggClickTimer);
     clearInterval(this.arcTimer);
-    clearInterval(this.coverAuto);
-    this.bootTimers.forEach(clearTimeout);
-  }
-
-  // ── Boot (só na primeira visita da sessão) ──
-  private startBoot(): void {
-    try {
-      if (typeof window === 'undefined' || sessionStorage.getItem('archv-boot')) return;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      sessionStorage.setItem('archv-boot', '1');
-    } catch { return; }
-
-    this.booting = true;
-    this.bootTimers.push(setTimeout(() => { this.bootOut = true; this.cdr.detectChanges(); }, 1600));
-    this.bootTimers.push(setTimeout(() => { this.booting = false; this.cdr.detectChanges(); }, 2100));
   }
 
   private checkAuth(): void {
@@ -168,7 +136,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.games = [];
     this.coverGames = [];
     this.menuOpen = false;
-    clearInterval(this.coverAuto);
   }
 
   // ── Menu do usuário ──
@@ -200,7 +167,6 @@ export class HomeComponent implements OnInit, OnDestroy {
           this.totalGames = res.data.totalGames;
         }
         this.cdr.detectChanges();
-        refreshFx();
       },
       error: (err) => {
         console.error('[home] erro ao carregar plataformas:', err);
@@ -224,8 +190,6 @@ export class HomeComponent implements OnInit, OnDestroy {
           this.games = res.data.games;
           this.coverGames = this.games.slice(0, 12);
           this.coverPos = Math.max(0, Math.floor((this.coverGames.length - 1) / 2));
-          this.startCoverAuto();
-          setTimeout(() => refreshFx(), 0);
         } else {
           this.gamesError = res.message;
         }
@@ -352,11 +316,10 @@ export class HomeComponent implements OnInit, OnDestroy {
     return 100 - Math.round(Math.abs(i - this.coverPos) * 10);
   }
 
+  // sem blur: só escurece as capas laterais (bem mais leve)
   coverFilter(i: number): string {
-    const a = Math.abs(i - this.coverPos);
-    const b = Math.min(a, 1);
-    const blur = Math.max(a - 1, 0) * 1.2;          // desfoque só nas bem distantes
-    return `brightness(${(1 - b * 0.5).toFixed(2)}) blur(${blur.toFixed(1)}px)`;
+    const b = Math.min(Math.abs(i - this.coverPos), 1);
+    return `brightness(${(1 - b * 0.5).toFixed(2)})`;
   }
 
   coverGo(i: number): void {
@@ -364,26 +327,11 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.coverPos = Math.max(0, Math.min(max, i));
   }
 
-  // autoplay: avança sozinho quando ninguém interage
-  private startCoverAuto(): void {
-    if (typeof window === 'undefined') return;
-    clearInterval(this.coverAuto);
-    this.coverAuto = setInterval(() => {
-      if (this.coverDragging || this.coverHover || Date.now() < this.coverIdleUntil || this.coverGames.length < 2) return;
-      const next = this.coverIndex + 1 >= this.coverGames.length ? 0 : this.coverIndex + 1;
-      this.coverGo(next);
-      this.cdr.detectChanges();
-    }, 4200);
-  }
-
-  private coverTouch(): void { this.coverIdleUntil = Date.now() + 6000; }
-
-  coverPrev(): void { this.coverTouch(); this.coverGo(this.coverIndex - 1); }
-  coverNext(): void { this.coverTouch(); this.coverGo(this.coverIndex + 1); }
+  coverPrev(): void { this.coverGo(this.coverIndex - 1); }
+  coverNext(): void { this.coverGo(this.coverIndex + 1); }
 
   onCoverDown(e: PointerEvent): void {
     if (e.button !== 0) return;
-    this.coverTouch();
     this.coverDragging = true;
     this.coverMoved = false;
     this.coverStartX = e.clientX;
@@ -424,7 +372,6 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   onCoverClick(i: number): void {
     if (this.coverMoved) return;
-    this.coverTouch();
     if (i === this.coverIndex) {
       const g = this.coverGames[i];
       if (g) this.onGameClick(g);
@@ -439,12 +386,10 @@ export class HomeComponent implements OnInit, OnDestroy {
     const now = performance.now();
     if (now - this.coverWheelT < 220) return;
     this.coverWheelT = now;
-    this.coverTouch();
     this.coverGo(this.coverIndex + (e.deltaX > 0 ? 1 : -1));
   }
 
   onCoverKey(e: KeyboardEvent): void {
-    this.coverTouch();
     if (e.key === 'ArrowLeft') { e.preventDefault(); this.coverPrev(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); this.coverNext(); }
     else if (e.key === 'Enter') {
@@ -455,7 +400,6 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   // inclinação 3D da capa central + parallax da perspectiva
   onCoverHover(e: MouseEvent): void {
-    this.coverHover = true;
     const el = e.currentTarget as HTMLElement;
     const r = el.getBoundingClientRect();
     el.style.setProperty('--sx', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(2));
@@ -463,7 +407,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   onCoverLeave(e: MouseEvent): void {
-    this.coverHover = false;
     const el = e.currentTarget as HTMLElement;
     el.style.setProperty('--sx', '0');
     el.style.setProperty('--ty', '0');
