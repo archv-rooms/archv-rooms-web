@@ -51,6 +51,9 @@ export class HomeComponent implements OnInit, OnDestroy {
   isAdmin = false;
   unreadCount = 0;
 
+  // ── Menu do usuário (topbar) ──
+  menuOpen = false;
+
   games: Game[] = [];
   loadingGames = false;
   gamesError = '';
@@ -132,6 +135,28 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.userName = '';
     this.games = [];
     this.coverGames = [];
+    this.menuOpen = false;
+  }
+
+  // ── Menu do usuário ──
+  get userInitial(): string {
+    return (this.userName || '?').trim().charAt(0).toUpperCase();
+  }
+
+  toggleMenu(e: Event): void {
+    e.stopPropagation();
+    this.menuOpen = !this.menuOpen;
+  }
+
+  go(path: string): void {
+    this.menuOpen = false;
+    this.navigate(path);
+  }
+
+  @HostListener('document:click')
+  @HostListener('document:keydown.escape')
+  closeMenu(): void {
+    this.menuOpen = false;
   }
 
   private loadPlatforms(): void {
@@ -275,8 +300,9 @@ export class HomeComponent implements OnInit, OnDestroy {
     const a = Math.abs(o);
     const c = Math.max(-1, Math.min(1, o));
     const x = a <= 1 ? o * 78 : Math.sign(o) * (78 + (a - 1) * 34);
-    const z = -Math.min(a, 1) * 120 - Math.max(a - 1, 0) * 60;
-    return `translateX(${x.toFixed(2)}%) translateZ(${z.toFixed(1)}px) rotateY(${(-c * 55).toFixed(1)}deg)`;
+    const z = -Math.min(a, 1) * 140 - Math.max(a - 1, 0) * 70;
+    const s = 1 - Math.min(a, 2) * 0.07;           // capas distantes encolhem
+    return `translateX(${x.toFixed(2)}%) translateZ(${z.toFixed(1)}px) rotateY(${(-c * 52).toFixed(1)}deg) scale(${s.toFixed(3)})`;
   }
 
   coverOp(i: number): number {
@@ -291,8 +317,10 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   coverFilter(i: number): string {
-    const a = Math.min(Math.abs(i - this.coverPos), 1);
-    return `brightness(${(1 - a * 0.5).toFixed(2)})`;
+    const a = Math.abs(i - this.coverPos);
+    const b = Math.min(a, 1);
+    const blur = Math.max(a - 1, 0) * 1.2;          // desfoque só nas bem distantes
+    return `brightness(${(1 - b * 0.5).toFixed(2)}) blur(${blur.toFixed(1)}px)`;
   }
 
   coverGo(i: number): void {
@@ -371,14 +399,18 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   }
 
+  // inclinação 3D da capa central + parallax da perspectiva
   onCoverHover(e: MouseEvent): void {
     const el = e.currentTarget as HTMLElement;
     const r = el.getBoundingClientRect();
     el.style.setProperty('--sx', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(2));
+    el.style.setProperty('--ty', (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(2));
   }
 
   onCoverLeave(e: MouseEvent): void {
-    (e.currentTarget as HTMLElement).style.setProperty('--sx', '0');
+    const el = e.currentTarget as HTMLElement;
+    el.style.setProperty('--sx', '0');
+    el.style.setProperty('--ty', '0');
   }
 
   // ── Navegação ──
@@ -397,6 +429,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   isActive(path: string): boolean { return this.router.url === path; }
 
+  // easter egg: 3 cliques rápidos no ícone Home
   onHomeIconClick(): void {
     this.navigate('/home');
     this.eggClickCount++;
