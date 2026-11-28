@@ -1,177 +1,187 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap');
 
-$bg: #1B1D2A;   $panel: #242738;  $raised: #2C3045;  $input: #1F2232;  $line: #343851;
-$brand: #7C6CF0; $gold: #F2B632;  $red: #E5576B;     $green: #4CC38A;
-$text: #ECEAF4;  $text-2: #B4B8D0; $text-3: #8189A8;
-$font: 'IBM Plex Sans', system-ui, sans-serif;
-$display: 'Bricolage Grotesque', 'IBM Plex Sans', sans-serif;
+// Paleta do app (palette.js)
+$bg-top: #14111F;     $bg-bottom: #221B38;
+$surface: #2D2545;    $surface-light: #3A3058;
+$accent: #8E7CF0;     $purple: #6A5BD6;
+$white: #FFFFFF;      $muted: #B4AACB;     $soft: #C4BAFF;
+$green: #4ADE80;      $red: #FF8A9B;       $pink: #FF6B8A;
+$glass: rgba(255, 255, 255, .07);
+$line: rgba(255, 255, 255, .10);
+$font: 'Rajdhani', system-ui, sans-serif;
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; background: $bg; color: $text-2; font: 400 14px/1.5 $font; }
+html, body { height: 100%; background: $bg-top; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: $line; border-radius: 8px; }
-:focus-visible { outline: 2px solid $brand; outline-offset: 2px; }
+::-webkit-scrollbar-thumb { background: $surface-light; border-radius: 8px; }
+:focus-visible { outline: 2px solid $accent; outline-offset: 2px; }
+
+// Garante a fonte em tudo (estilos globais estavam forçando monoespaçada)
+.admin-wrapper, .admin-wrapper button, .admin-wrapper input, .admin-wrapper select,
+.admin-wrapper textarea, .admin-wrapper table, .admin-wrapper th, .admin-wrapper td,
+.modal-backdrop, .modal-backdrop button, .modal-backdrop input, .modal-backdrop select,
+.modal-backdrop textarea { font-family: $font; letter-spacing: 0; }
 
 // Layout
-.admin-wrapper { display: flex; height: 100vh; overflow: hidden; background: $bg; }
+.admin-wrapper { display: flex; height: 100vh; overflow: hidden; color: $muted; font-size: 17px; font-weight: 500;
+  background: linear-gradient(180deg, $bg-top, $bg-bottom); }
 .main-content { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .scroll-body { flex: 1; overflow-y: auto; padding: 28px; }
 .scroll-body > .section { max-width: 1200px; margin: 0 auto; }
 .section.hidden, .hidden { display: none !important; }
 
 // Sidebar
-.sidebar { width: 232px; flex-shrink: 0; display: flex; flex-direction: column; padding: 20px 12px;
-  background: $panel; border-right: 1px solid $line; }
-.sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 4px 10px 24px;
-  font: 700 17px $display; color: $text;
-  &__mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px;
-    background: $brand; color: #fff; font-size: 16px; } }
-.sidebar-nav { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.nav-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0;
-  border-radius: 10px; background: transparent; color: $text-3; font: 500 14px $font; text-align: left;
-  cursor: pointer; transition: background .15s, color .15s;
-  svg { width: 20px; height: 20px; flex-shrink: 0; }
-  &:hover { background: $raised; color: $text; }
-  &.active { background: rgba($brand, .16); color: $text; svg { color: $brand; } } }
-.nav-btn--exit { margin-top: auto; &:hover { background: rgba($red, .12); color: $red; } }
+.sidebar { width: 236px; flex-shrink: 0; display: flex; flex-direction: column; padding: 20px 14px;
+  background: rgba(255, 255, 255, .03); border-right: 1px solid $line; }
+.sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 4px 8px 26px;
+  font-weight: 700; font-size: 24px; color: $white;
+  &__mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px;
+    background: $purple; color: $white; font-size: 20px; box-shadow: 0 0 14px rgba($accent, .5); } }
+.sidebar-nav { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 4px; border-radius: 24px; }
+.nav-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 16px; border: 0;
+  border-radius: 20px; background: transparent; color: $muted; font-weight: 600; font-size: 18px;
+  text-align: left; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s;
+  svg { width: 22px; height: 22px; flex-shrink: 0; }
+  &:hover { background: $glass; color: $white; }
+  &.active { background: $purple; color: $white; font-weight: 700; box-shadow: 0 0 12px rgba($accent, .55); } }
+.nav-btn--exit { margin-top: auto; &:hover { background: rgba($red, .14); color: $red; } }
 
 // Topbar
 .topbar { height: 64px; display: flex; align-items: center; padding: 0 28px; flex-shrink: 0;
   border-bottom: 1px solid $line; }
-.topbar-brand { font: 600 16px $display; color: $text-2; }
+.topbar-brand { font-weight: 600; font-size: 19px; color: $muted; }
 
-// Section header
+// Títulos
 .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
-  font: 700 26px $display; color: $text;
-  .section-tag { display: none; }
-  .btn { margin-left: auto; } }
+  font-weight: 700; font-size: 34px; color: $white; .section-tag { display: none; } .btn { margin-left: auto; } }
 
-// Buttons
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  font: 500 13px $font; padding: 9px 16px; border-radius: 9px; border: 1px solid transparent;
-  cursor: pointer; transition: background .15s, border-color .15s, color .15s;
-  &--primary { background: $gold; color: #1B1D2A; font-weight: 600; &:hover { background: #F5C250; } }
-  &--ghost { background: transparent; border-color: $line; color: $text-2;
-    &:hover { background: $raised; color: $text; } }
-  &--danger { background: rgba($red, .12); color: $red; &:hover { background: rgba($red, .2); } }
-  &--icon { padding: 7px 10px; min-width: 34px; font-size: 14px; line-height: 1; }
-  &--sm { font-size: 12px; padding: 6px 12px; }
-  &:disabled { opacity: .4; cursor: not-allowed; } }
-.btn--promote { color: $gold; &:hover { border-color: $gold; background: rgba($gold, .1); } }
-.btn--demote:hover { color: $red; border-color: $red; background: rgba($red, .08); }
-.btn--game-over { font: 500 12px $font; padding: 6px 12px; border-radius: 9px; cursor: pointer;
-  background: rgba($red, .12); color: $red; border: 1px solid transparent; transition: background .15s;
-  &:hover { background: rgba($red, .22); }
-  &--lg { font-size: 13px; padding: 10px 20px; }
+// Botões
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 20px;
+  border-radius: 20px; border: 1px solid transparent; font-weight: 600; font-size: 16px; cursor: pointer;
+  transition: background .2s, border-color .2s, color .2s, transform .1s;
+  &:active { transform: scale(.96); }
+  &--primary { background: $purple; color: $white; font-weight: 700; box-shadow: 0 0 12px rgba($accent, .45);
+    &:hover { background: $accent; } }
+  &--ghost { background: $glass; color: $muted; &:hover { background: $surface-light; color: $white; } }
+  &--danger { background: rgba($red, .14); color: $red; }
+  &--icon { padding: 7px 11px; min-width: 38px; font-size: 16px; line-height: 1; border-radius: 14px; }
+  &--sm { font-size: 15px; padding: 7px 14px; }
+  &:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; } }
+.btn--promote { color: $soft; &:hover { background: rgba($accent, .25); color: $white; } }
+.btn--demote:hover { background: rgba($red, .16); color: $red; }
+.btn--game-over { padding: 7px 14px; border-radius: 20px; border: 0; cursor: pointer; font-weight: 700;
+  font-size: 15px; background: rgba($pink, .16); color: $red; transition: background .2s;
+  &:hover { background: rgba($pink, .28); }
+  &--lg { font-size: 17px; padding: 11px 24px; }
   &:disabled { opacity: .4; cursor: not-allowed; } }
 
-// Filters
+// Filtros
 .filter-bar { display: flex; gap: 10px; margin-bottom: 16px;
-  &__input-wrap { flex: 1; display: flex; align-items: center; background: $panel; border: 1px solid $line;
-    border-radius: 10px; padding: 0 14px; transition: border-color .15s, box-shadow .15s;
-    &:focus-within { border-color: $brand; box-shadow: 0 0 0 3px rgba($brand, .18); } }
+  &__input-wrap { flex: 1; display: flex; align-items: center; height: 50px; padding: 0 18px;
+    background: $surface; border: 1.5px solid transparent; border-radius: 18px; transition: .2s;
+    &:focus-within { background: $surface-light; border-color: $accent; } }
   &__prompt { display: none; }
-  &__input { flex: 1; background: transparent; border: 0; outline: 0; color: $text;
-    font: 400 14px $font; padding: 11px 0; &::placeholder { color: $text-3; } }
-  &__select { background: $panel; border: 1px solid $line; border-radius: 10px; color: $text-2;
-    font: 400 14px $font; padding: 0 14px; cursor: pointer; outline: 0;
-    &:focus { border-color: $brand; } option { background: $panel; } } }
+  &__input { flex: 1; height: 100%; background: transparent; border: 0; outline: 0; color: $white;
+    font-weight: 600; font-size: 18px; &::placeholder { color: $muted; font-weight: 500; } }
+  &__select { height: 50px; padding: 0 16px; background: $surface; border: 1.5px solid transparent;
+    border-radius: 18px; color: $muted; font-weight: 600; font-size: 17px; cursor: pointer; outline: 0;
+    &:focus { border-color: $accent; } option { background: $surface; } } }
 
-// Table
-.data-table-wrap { background: $panel; border: 1px solid $line; border-radius: 14px; overflow: auto;
-  max-height: calc(100vh - 300px); }
+// Tabela
+.data-table-wrap { background: rgba($surface, .65); border: 1px solid $line; border-radius: 24px;
+  overflow: auto; max-height: calc(100vh - 300px); }
 .data-table { width: 100%; border-collapse: collapse;
   thead { position: sticky; top: 0; z-index: 2; }
-  th { background: $panel; color: $text-3; font-size: 12px; font-weight: 500; text-align: left;
-    padding: 14px 18px; border-bottom: 1px solid $line; white-space: nowrap; }
-  td { padding: 14px 18px; border-bottom: 1px solid rgba($line, .6); white-space: nowrap; vertical-align: middle; }
-  tbody tr { transition: background .15s; &:hover { background: rgba($brand, .07); }
-    &:last-child td { border-bottom: 0; } }
-  .col-id { color: $text-3; font-size: 12px; }
-  .col-name { color: $text; font-weight: 500; }
-  .col-user { color: $brand; }
-  .col-email { color: $text-2; } }
-.table-empty { padding: 56px 16px; text-align: center; color: $text-3; }
-.table-footer { margin-top: 12px; font-size: 13px; color: $text-3; }
-.text-muted { color: $text-3; }
+  th { background: #28203F; color: $muted; font-size: 15px; font-weight: 600; text-align: left;
+    padding: 14px 20px; white-space: nowrap; }
+  td { padding: 12px 20px; border-top: 1px solid $line; color: $muted; font-size: 17px; font-weight: 500;
+    white-space: nowrap; vertical-align: middle; }
+  tbody tr { transition: background .15s; &:hover { background: $glass; } }
+  .col-id { color: $muted; opacity: .7; font-size: 15px; }
+  .col-name { color: $white; font-weight: 700; font-size: 18px; }
+  .col-user { color: $soft; font-weight: 600; }
+  .col-email { color: $muted; } }
+.table-empty { padding: 56px 16px; text-align: center; color: $muted; font-size: 18px; }
+.table-footer { margin-top: 12px; font-size: 15px; color: $muted; }
+.text-muted { color: $muted; opacity: .75; }
 .actions-cell { display: flex; gap: 6px; align-items: center; }
-.thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid $line; }
-.swatch-cell { display: flex; align-items: center; gap: 8px; }
-.swatch { width: 18px; height: 18px; border-radius: 5px; border: 1px solid $line; }
+.thumb { width: 46px; height: 46px; object-fit: cover; border-radius: 12px; background: $surface; }
+.swatch-cell { display: flex; align-items: center; gap: 10px; }
+.swatch { width: 20px; height: 20px; border-radius: 7px; border: 1px solid $line; }
 
 // Badges
-.badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
-  font-size: 12px; font-weight: 500;
-  &--active { color: $green; background: rgba($green, .12); &::before { content: ''; width: 6px; height: 6px;
-    border-radius: 50%; background: $green; } }
-  &--inactive { color: $text-3; background: $raised; }
-  &--banned { color: $red; background: rgba($red, .12); } }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 20px;
+  font-weight: 700; font-size: 15px;
+  &--active { color: $green; background: rgba($green, .14);
+    &::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: $green; } }
+  &--inactive { color: $muted; background: $glass; }
+  &--banned { color: $red; background: rgba($red, .14); } }
 
-// Stats
-.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
-.stat-card { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; background: $panel;
-  border: 1px solid $line; border-radius: 14px;
-  &__label { font-size: 13px; color: $text-3; }
-  &__value { font: 700 32px/1.1 $display; color: $text; } }
-.accent { color: $gold; } .warn { color: $red; } .ok { color: $green; }
+// Cards de números
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.stat-card { display: flex; flex-direction: column; gap: 4px; padding: 18px 22px; background: $surface;
+  border-radius: 20px;
+  &__label { font-size: 16px; font-weight: 600; color: $muted; }
+  &__value { font-weight: 700; font-size: 38px; line-height: 1.1; color: $white; } }
+.accent { color: $soft; } .warn { color: $red; } .ok { color: $green; }
 
-// Forms
+// Formulários
 .form-row { display: flex; flex-direction: column; gap: 6px;
   &--half { flex-direction: row; gap: 12px; > * { flex: 1; } } }
-.form-label { font-size: 13px; font-weight: 500; color: $text-2; }
-.form-input { width: 100%; background: $input; border: 1px solid $line; border-radius: 9px; color: $text;
-  font: 400 14px $font; padding: 10px 12px; outline: 0; transition: border-color .15s, box-shadow .15s;
-  &:focus { border-color: $brand; box-shadow: 0 0 0 3px rgba($brand, .18); }
-  &::placeholder { color: $text-3; } option { background: $panel; } }
-.form-textarea { resize: vertical; min-height: 80px; }
+.form-label { font-size: 16px; font-weight: 600; color: $muted; }
+.form-input { width: 100%; padding: 11px 16px; background: $surface; border: 1.5px solid transparent;
+  border-radius: 16px; color: $white; font-weight: 600; font-size: 17px; outline: 0; transition: .2s;
+  &:focus { background: $surface-light; border-color: $accent; }
+  &::placeholder { color: $muted; font-weight: 500; } option { background: $surface; } }
+.form-textarea { resize: vertical; min-height: 84px; }
 
 // Modal
 .modal-backdrop { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center;
-  justify-content: center; background: rgba(10, 11, 18, .7); backdrop-filter: blur(6px); }
-.modal { width: 520px; max-width: 95vw; max-height: 90vh; display: flex; flex-direction: column;
-  background: $panel; border: 1px solid $line; border-radius: 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
-  animation: pop .18s ease;
-  &--sm { width: 400px; }
-  &--ban { width: 480px; }
-  &__header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px;
-    border-bottom: 1px solid $line; font: 700 18px $display; color: $text; }
+  justify-content: center; background: rgba(10, 8, 18, .75); backdrop-filter: blur(6px); }
+.modal { width: 540px; max-width: 95vw; max-height: 90vh; display: flex; flex-direction: column;
+  background: linear-gradient(180deg, #2A2342, $bg-bottom); border: 1px solid $line; border-radius: 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .5); animation: pop .2s ease;
+  &--sm { width: 410px; } &--ban { width: 490px; }
+  &__header { display: flex; align-items: center; justify-content: space-between; padding: 20px 26px 8px;
+    font-weight: 700; font-size: 26px; color: $white; }
   &__header--danger { color: $red; .ban-skull { margin-right: 8px; } }
-  &__close { background: transparent; border: 0; color: $text-3; font-size: 16px; cursor: pointer;
-    padding: 4px 8px; border-radius: 6px; &:hover { background: $raised; color: $text; } }
-  &__body { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-  &__footer { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid $line; } }
-@keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+  &__close { background: $glass; border: 0; color: $muted; font-size: 15px; width: 34px; height: 34px;
+    border-radius: 50%; cursor: pointer; &:hover { background: $surface-light; color: $white; } }
+  &__body { flex: 1; overflow-y: auto; padding: 16px 26px; display: flex; flex-direction: column; gap: 16px; }
+  &__footer { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 26px 22px; } }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
 
-// Ban
-.ban-target-card { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 10px;
-  background: rgba($red, .08);
-  &__label { font-size: 12px; color: $red; }
-  &__value { font: 700 18px $display; color: $text; }
-  &__email { font-size: 13px; color: $text-3; } }
+// Banimento
+.ban-target-card { display: flex; flex-direction: column; padding: 14px 18px; border-radius: 18px;
+  background: rgba($pink, .10);
+  &__label { font-size: 15px; font-weight: 600; color: $red; }
+  &__value { font-weight: 700; font-size: 22px; color: $white; }
+  &__email { font-size: 15px; color: $muted; } }
 .ban-type-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.ban-type-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px;
-  background: $input; border: 1px solid $line; border-radius: 10px; color: $text-2; font: 500 13px $font; cursor: pointer;
-  &__icon { font-size: 20px; }
-  &:hover { border-color: $text-3; }
-  &.active { border-color: $red; background: rgba($red, .1); color: $red; } }
-.ban-duration-grid, .ban-reason-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-.ban-duration-preset, .ban-reason-tag { background: $input; border: 1px solid $line; border-radius: 999px;
-  color: $text-2; font: 500 12px $font; padding: 6px 12px; cursor: pointer;
-  &:hover { border-color: $text-3; }
-  &.active { border-color: $red; background: rgba($red, .1); color: $red; } }
+.ban-type-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px;
+  background: $surface; border: 1.5px solid transparent; border-radius: 18px; color: $muted;
+  font-weight: 600; font-size: 17px; cursor: pointer; transition: .2s;
+  &__icon { font-size: 22px; }
+  &:hover { background: $surface-light; }
+  &.active { border-color: $pink; background: rgba($pink, .14); color: $red; } }
+.ban-duration-grid, .ban-reason-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.ban-duration-preset, .ban-reason-tag { padding: 7px 16px; background: $surface; border: 0; border-radius: 20px;
+  color: $muted; font-weight: 600; font-size: 16px; cursor: pointer; transition: .2s;
+  &:hover { background: $surface-light; color: $white; }
+  &.active { background: $accent; color: $white; font-weight: 700; } }
 .ban-custom-duration { display: flex; align-items: center; gap: 8px; }
 .ban-custom-input { flex: 1; }
-.config-unit { color: $text-3; font-size: 13px; }
+.config-unit { color: $muted; }
 
 // Toast
-.toast { position: fixed; bottom: 24px; right: 24px; z-index: 9000; display: flex; align-items: center; gap: 10px;
-  padding: 12px 18px; background: $raised; border: 1px solid $line; border-radius: 10px; color: $text;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .4);
-  &--success &__icon { color: $green; } &--error &__icon { color: $red; } &--warn &__icon { color: $gold; } }
+.toast { position: fixed; bottom: 24px; right: 24px; z-index: 9000; display: flex; align-items: center;
+  gap: 10px; padding: 12px 20px; background: $surface-light; border-radius: 18px; color: $white;
+  font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+  &--success &__icon { color: $green; } &--error &__icon { color: $red; } }
 
 // Responsivo
 @media (max-width: 900px) {
-  .sidebar { width: 68px; padding: 16px 8px; }
+  .sidebar { width: 72px; padding: 16px 8px; }
   .sidebar-logo__text, .nav-btn span { display: none; }
   .nav-btn { justify-content: center; padding: 12px 0; }
   .scroll-body { padding: 16px; }
