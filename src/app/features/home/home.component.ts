@@ -30,6 +30,13 @@ interface PlatformsResponse {
   };
 }
 
+interface ArcItem {
+  title: string;
+  sub: string;
+  image: string;
+  game?: Game;
+}
+
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -63,6 +70,13 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   @ViewChild('carouselTrackRef') carouselTrackRef!: ElementRef<HTMLElement>;
 
+  // ── Fliperama ──
+  arcIndex = 0;
+  arcPaused = false;
+  private arcNonce = 0;
+  private arcTimer: any;
+  private readonly arcDelay = 3500;
+
   jumpscareActive = false;
   jumpscareVideoUrl = '/videos/hihi.mp4';
   private jumpscareTimer: any;
@@ -80,11 +94,13 @@ export class HomeComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loadPlatforms();
     this.checkAuth();
+    this.startArc();
   }
 
   ngOnDestroy(): void {
     clearTimeout(this.jumpscareTimer);
     clearTimeout(this.eggClickTimer);
+    clearInterval(this.arcTimer);
   }
 
   private checkAuth(): void {
@@ -224,12 +240,70 @@ export class HomeComponent implements OnInit, OnDestroy {
     el.scrollLeft = this.dragScrollLeft + walk;
   }
 
-  /** Luzes do hero acompanham o mouse. */
-  onHeroMove(event: MouseEvent): void {
+  // ── Fliperama: troca automática e reação ao mouse ──
+  private startArc(): void {
+    if (typeof window === 'undefined') return;
+    clearInterval(this.arcTimer);
+    this.arcTimer = setInterval(() => {
+      const n = this.arcItems.length;
+      if (!this.arcPaused && n > 1) {
+        this.arcIndex = (this.arcIndex + 1) % n;
+        this.cdr.detectChanges();
+      }
+    }, this.arcDelay);
+  }
+
+  get arcItems(): ArcItem[] {
+    if (this.isLoggedIn && this.games.length > 0) {
+      return this.games.slice(0, 6).map(g => ({ title: g.title, sub: g.console, image: g.image, game: g }));
+    }
+    return this.platforms.slice(0, 6).map(p => ({ title: p.name, sub: `${p.count} títulos`, image: '' }));
+  }
+
+  get arcFeatured(): (ArcItem & { k: string })[] {
+    const items = this.arcItems;
+    if (!items.length) return [];
+    const i = this.arcIndex % items.length;
+    return [{ ...items[i], k: `${i}-${this.arcNonce}` }];
+  }
+
+  trackArc = (_: number, it: { k: string }) => it.k;
+
+  arcActive(i: number): boolean {
+    const n = this.arcItems.length;
+    return n > 0 && i === this.arcIndex % n;
+  }
+
+  arcSelect(i: number): void {
+    this.arcIndex = i;
+  }
+
+  arcOpen(): void {
+    const it = this.arcFeatured[0];
+    if (it?.game) this.onGameClick(it.game);
+    else this.navigate('/library');
+  }
+
+  onArcEnter(): void { this.arcPaused = true; }
+
+  onArcMove(event: MouseEvent): void {
     const el = event.currentTarget as HTMLElement;
     const r = el.getBoundingClientRect();
-    el.style.setProperty('--px', ((event.clientX - r.left) / r.width - 0.5).toFixed(3));
-    el.style.setProperty('--py', ((event.clientY - r.top) / r.height - 0.5).toFixed(3));
+    const x = (event.clientX - r.left) / r.width;
+    const y = (event.clientY - r.top) / r.height;
+    el.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
+    el.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
+    el.style.setProperty('--jx', ((x - 0.5) * 2).toFixed(2));
+    el.style.setProperty('--jy', ((y - 0.5) * 2).toFixed(2));
+  }
+
+  onArcLeave(event: MouseEvent): void {
+    const el = event.currentTarget as HTMLElement;
+    el.style.setProperty('--jx', '0');
+    el.style.setProperty('--jy', '0');
+    this.arcPaused = false;
+    this.arcNonce++;
+    this.startArc();
   }
 
   navigate(path: string): void { this.router.navigate([path]); }

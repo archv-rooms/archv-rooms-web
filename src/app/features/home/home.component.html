@@ -85,90 +85,157 @@
     <div class="scroll-body">
       <div class="scroll-progress"></div>
 
-<!-- HERO -->
-<section class="rh">
-  <div class="rh-grid">
+      <!-- HERO -->
+      <section class="rh">
+        <div class="rh-grid">
 
-    <div class="rh-copy">
-      <p class="rh-kicker">
-        <span class="rh-led"></span>PLAYER 1 READY<span *ngIf="totalGames > 0"> · {{ totalGames }} JOGOS</span>
-      </p>
+          <div class="rh-copy">
+            <p class="rh-kicker">
+              <span class="rh-led"></span>INSERT COIN
+              <span class="rh-chip" *ngIf="totalGames > 0">{{ totalGames }} jogos no catálogo</span>
+            </p>
 
-      <h1 class="rh-title">
-        <span>Os clássicos</span>
-        <span class="rh-hl">voltaram</span>
-        <span>pro navegador.</span>
-      </h1>
+            <h1 class="rh-title">
+              <span>Sopra o cartucho,</span>
+              <span class="rh-hl">dá o play</span>
+              <span>sem sair da aba.</span>
+            </h1>
 
-      <p class="rh-sub">
-        Abra um cartucho, chame os amigos e jogue em tempo real.
-        Sem instalar nada, com seus saves guardados.
-      </p>
+            <p class="rh-sub">
+              Clássicos de 8 e 16 bits rodando na hora. Chama a galera,
+              salva onde parou e vê quem manda no placar.
+            </p>
 
-      <div class="rh-actions">
-        <button class="px-btn px-btn--main" (click)="onInitializeLink()">
-          ▶ {{ isLoggedIn ? 'Abrir biblioteca' : 'Começar grátis' }}
-        </button>
-        <button class="px-btn" (click)="navigate(isLoggedIn ? '/pricing' : '/library')">
-          {{ isLoggedIn ? 'Ver planos' : 'Ver catálogo' }}
-        </button>
-      </div>
+            <div class="rh-actions">
+              <button class="px-btn px-btn--main" (click)="onInitializeLink()">
+                ▶ {{ isLoggedIn ? 'Abrir biblioteca' : 'Começar grátis' }}
+              </button>
+              <button class="px-btn" (click)="navigate(isLoggedIn ? '/pricing' : '/library')">
+                {{ isLoggedIn ? 'Ver planos' : 'Ver catálogo' }}
+              </button>
+            </div>
 
-      <ul class="rh-points">
-        <li>Multiplayer online</li>
-        <li>Placar global</li>
-        <li>Saves na nuvem</li>
-      </ul>
-    </div>
-
-    <!-- FLIPERAMA -->
-    <div class="arc">
-      <div class="arc-cab">
-        <div class="arc-marquee">SELECT GAME</div>
-
-        <div class="arc-screen">
-          <div class="arc-hud"><span>1UP</span><span>CREDIT 01</span></div>
-
-          <div class="arc-grid">
-            <ng-container *ngIf="isLoggedIn && games.length > 0; else platSlots">
-              <div class="arc-slot" *ngFor="let g of games.slice(0, 6); let i = index"
-                   [class.is-first]="i === 0" (click)="onGameClick(g)">
-                <div class="arc-cover">
-                  <img [src]="g.image" [alt]="g.title" (error)="onImgError($event)" />
-                </div>
-                <span class="arc-label">{{ g.title }}</span>
-              </div>
-            </ng-container>
-
-            <ng-template #platSlots>
-              <div class="arc-slot" *ngFor="let p of platforms.slice(0, 6); let i = index"
-                   [class.is-first]="i === 0" (click)="navigate('/library')">
-                <div class="arc-cover arc-cover--txt"><span>{{ p.name }}</span></div>
-                <span class="arc-label">{{ p.count }} títulos</span>
-              </div>
-            </ng-template>
+            <ul class="rh-points">
+              <li>Sala com amigos</li>
+              <li>Placar global</li>
+              <li>Save na nuvem</li>
+            </ul>
           </div>
 
-          <p class="arc-load" *ngIf="!(isLoggedIn && games.length > 0) && platforms.length === 0">LOADING...</p>
-          <p class="arc-press">PRESS START<span class="blink">_</span></p>
+          <!-- FLIPERAMA -->
+          <div class="arc" [class.is-paused]="arcPaused"
+               (mouseenter)="onArcEnter()" (mousemove)="onArcMove($event)" (mouseleave)="onArcLeave($event)">
+            <div class="cab">
+
+              <div class="cab-marquee">
+                <span class="mq-a">ARCHV</span><span class="mq-b">ARCADE</span>
+              </div>
+
+              <div class="cab-mid">
+                <div class="cab-bezel">
+                  <div class="crt">
+                    <div class="crt-hud"><span>1UP</span><span>CRÉDITO 01</span></div>
+
+                    <ng-container *ngFor="let it of arcFeatured; trackBy: trackArc">
+                      <div class="crt-feat" (click)="arcOpen()">
+                        <div class="crt-cover" [class.crt-cover--txt]="!it.image">
+                          <img *ngIf="it.image" [src]="it.image" [alt]="it.title" (error)="onImgError($event)" />
+                          <span *ngIf="!it.image">{{ it.title }}</span>
+                        </div>
+                        <div class="crt-meta">
+                          <span class="crt-sub">{{ it.sub }}</span>
+                          <h3 class="crt-name">{{ it.title }}</h3>
+                          <span class="crt-go">▶ JOGAR<span class="blink">_</span></span>
+                        </div>
+                        <i class="crt-timer"></i>
+                      </div>
+                    </ng-container>
+
+                    <p class="crt-empty" *ngIf="arcItems.length === 0">CARREGANDO<span class="blink">_</span></p>
+
+                    <div class="crt-thumbs">
+                      <button class="crt-thumb" *ngFor="let it of arcItems; let i = index"
+                              [class.on]="arcActive(i)" (mouseenter)="arcSelect(i)" (click)="arcSelect(i)"
+                              [attr.aria-label]="it.title">
+                        <img *ngIf="it.image" [src]="it.image" [alt]="it.title" (error)="onImgError($event)" />
+                        <span *ngIf="!it.image">{{ it.title.slice(0, 3) }}</span>
+                      </button>
+                    </div>
+
+                    <div class="crt-glare"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cab-deck">
+                <div class="deck-joy"><span class="joy-ball"></span></div>
+                <div class="deck-btns"><i></i><i></i><i></i></div>
+              </div>
+
+              <div class="cab-coin">
+                <span class="coin-slot"><i></i></span>
+                <span class="coin-txt">INSERT<br>COIN<span class="blink">_</span></span>
+                <span class="coin-slot"><i></i></span>
+              </div>
+
+              <div class="cab-base"></div>
+            </div>
+          </div>
+
         </div>
 
-        <div class="arc-controls">
-          <div class="arc-joy"><span class="arc-stick"></span></div>
-          <div class="arc-btns"><span></span><span></span></div>
+        <div class="rh-ticker" *ngIf="platforms.length > 0">
+          <div class="rh-ticker-track">
+            <span *ngFor="let p of platforms">{{ p.name }}</span>
+            <span *ngFor="let p of platforms" aria-hidden="true">{{ p.name }}</span>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
 
-  </div>
+      <!-- ACERVO -->
+      <section class="section" *ngIf="isLoggedIn">
+        <div class="section-header" appReveal>
+          <span class="section-tag">01</span>
+          <h2 class="section-title">Sua estante</h2>
+          <span class="section-meta" *ngIf="!loadingGames">{{ games.length }} títulos</span>
+          <span class="section-link" (click)="navigate('/library')">ver tudo →</span>
+        </div>
 
-  <div class="rh-ticker" *ngIf="platforms.length > 0">
-    <div class="rh-ticker-track">
-      <span *ngFor="let p of platforms">{{ p.name }}</span>
-      <span *ngFor="let p of platforms" aria-hidden="true">{{ p.name }}</span>
-    </div>
-  </div>
-</section>
+        <div class="carousel-wrap" *ngIf="loadingGames">
+          <button class="carousel-btn" disabled aria-label="Anterior">‹</button>
+          <div class="games-grid">
+            <div class="game-card skeleton-card" *ngFor="let i of [1,2,3,4]">
+              <div class="game-thumb skeleton-thumb"></div>
+              <div class="game-info">
+                <div class="skeleton-line skeleton-title"></div>
+                <div class="skeleton-line skeleton-id"></div>
+              </div>
+            </div>
+          </div>
+          <button class="carousel-btn" disabled aria-label="Próximo">›</button>
+        </div>
+
+        <div class="carousel-wrap" *ngIf="!loadingGames && !gamesError">
+          <button class="carousel-btn" (click)="carouselPrev()" [disabled]="!carouselHasPrev" aria-label="Anterior">‹</button>
+          <div class="games-grid">
+            <div class="game-slot" *ngFor="let game of carouselGames; let i = index" appReveal [style.--i]="i">
+              <div class="game-card" appTilt (click)="onGameClick(game)">
+                <div class="game-thumb">
+                  <img [src]="game.image" [alt]="game.title" (error)="onImgError($event)" />
+                  <span class="game-console-badge">{{ game.console }}</span>
+                </div>
+                <div class="game-info">
+                  <p class="game-title">{{ game.title }}</p>
+                  <p class="game-id">#{{ game.id.toString().padStart(6, '0') }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button class="carousel-btn" (click)="carouselNext()" [disabled]="!carouselHasNext" aria-label="Próximo">›</button>
+        </div>
+
+        <p class="section-hint" *ngIf="!loadingGames && gamesError">falha ao carregar acervo.</p>
+      </section>
 
       <!-- NÚMEROS -->
       <section class="stats-band" *ngIf="platforms.length > 0">
@@ -178,19 +245,19 @@
         </div>
         <div class="stat" appReveal [style.--i]="1">
           <span class="stat-num" [appCountUp]="platforms.length">0</span>
-          <span class="stat-lbl">plataformas</span>
+          <span class="stat-lbl">consoles</span>
         </div>
         <div class="stat" appReveal [style.--i]="2">
-          <span class="stat-num stat-live"><span class="live-dot"></span>ONLINE</span>
-          <span class="stat-lbl">catálogo atualizado</span>
+          <span class="stat-num"><span class="live-dot"></span>NO AR</span>
+          <span class="stat-lbl">catálogo sempre atualizado</span>
         </div>
       </section>
 
-      <!-- PLATAFORMAS -->
+      <!-- PLATAFORMAS (cartuchos) -->
       <section class="section platforms-section" *ngIf="platforms.length > 0">
         <div class="section-header" appReveal>
           <span class="section-tag">02</span>
-          <h2 class="section-title">Plataformas</h2>
+          <h2 class="section-title">Escolha o console</h2>
           <span class="section-meta">{{ platforms.length }} disponíveis</span>
           <span class="section-link" (click)="navigate('/library')">ver biblioteca →</span>
         </div>
@@ -209,17 +276,23 @@
           #carouselTrackRef
         >
           <div class="platforms-track" [class.paused]="carouselPaused" [class.dragging]="isDragging">
-            <div class="platform-card" *ngFor="let p of platforms" (click)="navigate('/library')">
-              <span class="platform-notch"></span>
-              <span class="platform-name">{{ p.name }}</span>
-              <span class="platform-count">{{ p.count }} títulos</span>
-              <div class="platform-bar"><div class="platform-bar-fill" [style.width.%]="p.pct"></div></div>
+            <div class="cart" *ngFor="let p of platforms; let i = index" [attr.data-c]="i % 5" (click)="navigate('/library')">
+              <span class="cart-grip"></span>
+              <div class="cart-label">
+                <span class="cart-name">{{ p.name }}</span>
+                <span class="cart-count">{{ p.count }} títulos</span>
+                <div class="cart-bar"><i [style.width.%]="p.pct"></i></div>
+              </div>
+              <span class="cart-pins"></span>
             </div>
-            <div class="platform-card" *ngFor="let p of platforms" (click)="navigate('/library')" aria-hidden="true">
-              <span class="platform-notch"></span>
-              <span class="platform-name">{{ p.name }}</span>
-              <span class="platform-count">{{ p.count }} títulos</span>
-              <div class="platform-bar"><div class="platform-bar-fill" [style.width.%]="p.pct"></div></div>
+            <div class="cart" *ngFor="let p of platforms; let i = index" [attr.data-c]="i % 5" (click)="navigate('/library')" aria-hidden="true">
+              <span class="cart-grip"></span>
+              <div class="cart-label">
+                <span class="cart-name">{{ p.name }}</span>
+                <span class="cart-count">{{ p.count }} títulos</span>
+                <div class="cart-bar"><i [style.width.%]="p.pct"></i></div>
+              </div>
+              <span class="cart-pins"></span>
             </div>
           </div>
         </div>
@@ -229,63 +302,57 @@
       <section class="section">
         <div class="section-header" appReveal>
           <span class="section-tag">03</span>
-          <h2 class="section-title">Como funciona</h2>
+          <h2 class="section-title">Do clique ao jogo</h2>
         </div>
 
-        <div class="steps-grid">
-          <div class="step-slot" appReveal>
-            <div class="step-card">
-              <span class="step-n">1</span>
-              <h3>Escolha um jogo</h3>
-              <p>Navegue pelo catálogo de cartuchos clássicos e abra o que quiser.</p>
-            </div>
+        <div class="steps">
+          <div class="step" data-c="0" appReveal>
+            <span class="step-n">1</span>
+            <h3>Escolha o cartucho</h3>
+            <p>Do clássico famoso ao título que ninguém lembrava que existia.</p>
           </div>
-          <div class="step-slot" appReveal [style.--i]="1">
-            <div class="step-card">
-              <span class="step-n">2</span>
-              <h3>Crie uma sala</h3>
-              <p>Gere um link, chame os amigos e comecem a partida juntos.</p>
-            </div>
+          <div class="step" data-c="1" appReveal [style.--i]="1">
+            <span class="step-n">2</span>
+            <h3>Abra uma sala</h3>
+            <p>Mande o link e joguem juntos, cada um no seu canto.</p>
           </div>
-          <div class="step-slot" appReveal [style.--i]="2">
-            <div class="step-card">
-              <span class="step-n">3</span>
-              <h3>Jogue e dispute</h3>
-              <p>Salve o progresso e compare seus recordes no placar global.</p>
-            </div>
+          <div class="step" data-c="2" appReveal [style.--i]="2">
+            <span class="step-n">3</span>
+            <h3>Salve e dispute</h3>
+            <p>Continue de onde parou e tente passar o recorde dos outros.</p>
           </div>
         </div>
       </section>
 
       <!-- RECURSOS -->
-      <section class="section features">
+      <section class="section">
         <div class="section-header" appReveal>
           <span class="section-tag">04</span>
-          <h2 class="section-title">Feito para jogar junto</h2>
+          <h2 class="section-title">Por que ficar</h2>
         </div>
 
         <div class="features-grid">
-          <div class="feature-slot" appReveal>
-            <div class="feature-card" appTilt>
+          <div class="feature-slot feature-slot--big" appReveal>
+            <div class="feature-card feature-card--big" appTilt>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M8 10v4M15 12h2M12 12h.01"/></svg>
-              <h3>Jogos clássicos</h3>
-              <p>Cartuchos dos anos 80 e 90 rodando direto no navegador, sem instalar nada.</p>
+              <h3>Zero instalação</h3>
+              <p>Abriu a aba, abriu o jogo. Sem emulador pra configurar e sem arquivo pra baixar.</p>
             </div>
           </div>
           <div class="feature-slot" appReveal [style.--i]="1">
-            <div class="feature-card" appTilt>
+            <div class="feature-card" data-c="1" appTilt>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                 <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/>
               </svg>
-              <h3>Salas com amigos</h3>
-              <p>Crie uma sala, chame quem quiser e jogue junto em tempo real.</p>
+              <h3>Sala cheia</h3>
+              <p>Cria a sala, manda o link e joga com a galera em tempo real.</p>
             </div>
           </div>
           <div class="feature-slot" appReveal [style.--i]="2">
-            <div class="feature-card" appTilt>
+            <div class="feature-card" data-c="2" appTilt>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/></svg>
-              <h3>Placar global</h3>
-              <p>Compare seus recordes com os de outros jogadores no ranking.</p>
+              <h3>Placar sem dó</h3>
+              <p>Seu recorde fica à vista de todo mundo. Boa sorte.</p>
             </div>
           </div>
         </div>
@@ -294,11 +361,11 @@
       <!-- CTA -->
       <section class="cta-section">
         <div class="cta-inner" appReveal>
-          <p class="cta-kicker">INSERT COIN</p>
-          <h2 class="cta-title">Um arquivo vivo da história dos games.</h2>
+          <p class="cta-kicker">CONTINUE? 9</p>
+          <h2 class="cta-title">Tem sala aberta. Chega mais.</h2>
           <p class="cta-body">
-            O archv.rooms cataloga e distribui ROMs verificadas,
-            exatamente como foram concebidas. Conecte-se e faça parte.
+            Crie a conta, escolha um jogo e chame alguém.
+            O resto a gente guarda pra você.
           </p>
           <div class="cta-actions">
             <button class="px-btn px-btn--light" (click)="onInitializeLink()">
