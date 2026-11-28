@@ -175,7 +175,7 @@ button { font-family: inherit; }
 .crt-sub { align-self: flex-start; padding: .5em .7em; font-size: .5em; color: $bg; background: #fff; }
 .crt-name {
   font-size: 2.1em; line-height: .9; color: $paper; text-shadow: .08em .08em 0 $v-deep; word-break: break-word;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; transition: color .1s;
+  display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; transition: color .1s;
 }
 .crt-go { font-size: .5em; color: #fff; }
 .crt-timer {
