@@ -1,11 +1,9 @@
-<!-- home.component.html -->
 <div class="home-wrapper">
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
     <nav class="sidebar-nav">
 
-      <!-- Home -->
       <button class="nav-btn active" title="Home" (click)="navigate('/home')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
@@ -13,14 +11,10 @@
         </svg>
       </button>
 
-      <!-- Biblioteca -->
       <button class="nav-btn" title="Biblioteca" (click)="navigate('/library')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M3 6h18M3 10h18M3 14h12M3 18h8"/>
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M3 10h18M3 14h12M3 18h8"/></svg>
       </button>
 
-      <!-- Planos -->
       <button class="nav-btn" title="Planos" (click)="navigate('/pricing')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="12" cy="12" r="3"/>
@@ -28,19 +22,14 @@
         </svg>
       </button>
 
-      <!-- Apoiar -->
       <button class="nav-btn" [class.donate-active]="isActive('/donate')" title="Apoiar" (click)="navigate('/donate')">
         <svg class="heart-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 21C12 21 3 14.5 3 8.5a4.5 4.5 0 0 1 9-0.5 4.5 4.5 0 0 1 9 .5c0 6-9 12.5-9 12.5z"/>
         </svg>
       </button>
 
-      <!-- Perfil (só quando logado) -->
       <button class="nav-btn" title="Perfil" *ngIf="isLoggedIn" (click)="navigate('/profile')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="8" r="4"/>
-          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
       </button>
 
       <button class="nav-btn" [class.active]="isActive('/friends')" title="Amigos" *ngIf="isLoggedIn" (click)="navigate('/friends')">
@@ -50,21 +39,14 @@
         </svg>
       </button>
 
-      <!-- Leaderboard -->
-<button class="nav-btn" [class.active]="isActive('/leaderboard')" title="Leaderboard" *ngIf="isLoggedIn" (click)="navigate('/leaderboard')">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-  <path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/>
-</svg>
-</button>
-
-      <button class="nav-btn" title="Histórico" *ngIf="isLoggedIn" (click)="navigate('/history')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
-        </svg>
+      <button class="nav-btn" [class.active]="isActive('/leaderboard')" title="Leaderboard" *ngIf="isLoggedIn" (click)="navigate('/leaderboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/></svg>
       </button>
 
+      <button class="nav-btn" title="Histórico" *ngIf="isLoggedIn" (click)="navigate('/history')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      </button>
 
-      <!-- Admin -->
       <button class="nav-btn" title="Admin" *ngIf="isAdmin" (click)="navigate('/admin')">
         <svg class="star-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 2l3 7h7l-6 4.5 2.3 7L12 17l-6.3 3.5L8 13 2 8.5h7z"/>
@@ -74,240 +56,409 @@
     </nav>
   </aside>
 
-  <!-- MAIN CONTENT -->
+  <!-- MAIN -->
   <main class="main-content">
 
-    <!-- TOPBAR -->
-<header class="topbar">
-  <span class="topbar-brand">▣ ARCHV.ROOMS</span>
-  <div class="topbar-right">
+    <header class="topbar">
+      <span class="topbar-brand">▣ ARCHV.ROOMS</span>
+      <div class="topbar-right">
 
-    <ng-container *ngIf="isLoggedIn">
-      <button class="notif-btn" (click)="navigate('/notifications')" title="Notificações">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="20" height="20">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-        </svg>
-        <span class="notif-badge" *ngIf="unreadCount > 0"></span>
-      </button>
-      <span class="topbar-user" (click)="navigate('/profile')" title="Ver perfil">{{ userName }}</span>
-      <button class="btn btn-ghost btn-sm" (click)="logout()">sair</button>
-    </ng-container>
+        <ng-container *ngIf="isLoggedIn">
+          <button class="notif-btn" (click)="navigate('/notifications')" title="Notificações" aria-label="Notificações">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="20" height="20">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="notif-badge" *ngIf="unreadCount > 0"></span>
+          </button>
+          <span class="topbar-user" (click)="navigate('/profile')" title="Ver perfil">{{ userName }}</span>
+          <button class="btn-sm" (click)="logout()">sair</button>
+        </ng-container>
 
-    <ng-container *ngIf="!isLoggedIn">
-      <button class="btn btn-ghost btn-sm" (click)="navigate('/login')">entrar</button>
-      <button class="btn btn-outline btn-sm" (click)="navigate('/register')">cadastrar</button>
-    </ng-container>
+        <ng-container *ngIf="!isLoggedIn">
+          <button class="btn-sm" (click)="navigate('/login')">entrar</button>
+          <button class="btn-sm btn-sm--solid" (click)="navigate('/register')">criar conta</button>
+        </ng-container>
 
-  </div>
-</header>
+      </div>
+    </header>
 
-    <!-- CORPO ROLÁVEL -->
     <div class="scroll-body">
+      <div class="scroll-progress"></div>
 
-      <!-- HERO ---------------------------------------------------- -->
-      <section class="hero">
-        <h1 class="hero-title">archv.rooms</h1>
-        <p class="hero-sub">
-          Nem tudo na internet foi feito para ser acessado.<br>
-          Mas o passado foi feito para ser jogado.<br>
-          Entre cartuchos, glitches e memórias.
-        </p>
-        <div class="hero-actions">
-          <button class="btn btn-outline" (click)="onInitializeLink()">entrar</button>
-          <button class="btn btn-ghost"   (click)="navigate('/library')">biblioteca</button>
+      <!-- HERO -->
+      <section class="rh">
+        <div class="rh-grid">
+
+          <div class="rh-copy">
+            <p class="rh-kicker">
+              <span class="rh-led"></span>INSERT COIN
+              <span class="rh-chip" *ngIf="totalGames > 0">{{ totalGames }} jogos no catálogo</span>
+            </p>
+
+            <h1 class="rh-title">
+              <span>Sopra o cartucho,</span>
+              <span class="rh-hl">dá o play</span>
+              <span>sem sair da aba.</span>
+            </h1>
+
+            <p class="rh-sub">
+              Clássicos de 8 e 16 bits rodando na hora. Chama a galera,
+              salva onde parou e vê quem manda no placar.
+            </p>
+
+            <div class="rh-actions">
+              <button class="px-btn px-btn--main" (click)="onInitializeLink()">
+                ▶ {{ isLoggedIn ? 'Abrir biblioteca' : 'Começar grátis' }}
+              </button>
+              <button class="px-btn" (click)="navigate(isLoggedIn ? '/pricing' : '/library')">
+                {{ isLoggedIn ? 'Ver planos' : 'Ver catálogo' }}
+              </button>
+            </div>
+
+            <ul class="rh-points">
+              <li>Sala com amigos</li>
+              <li>Placar global</li>
+              <li>Save na nuvem</li>
+            </ul>
+          </div>
+
+          <!-- FLIPERAMA -->
+          <div class="arc" [class.is-paused]="arcPaused"
+               (mouseenter)="onArcEnter()" (mousemove)="onArcMove($event)" (mouseleave)="onArcLeave($event)">
+            <div class="cab">
+
+              <div class="cab-marquee">
+                <span class="mq-a">ARCHV</span><span class="mq-b">ARCADE</span>
+              </div>
+
+              <div class="cab-mid">
+                <div class="cab-bezel">
+                  <div class="crt">
+                    <div class="crt-hud"><span>1UP</span><span>CRÉDITO 01</span></div>
+
+                    <ng-container *ngFor="let it of arcFeatured; trackBy: trackArc">
+                      <div class="crt-feat" (click)="arcOpen()">
+                        <div class="crt-cover" [class.crt-cover--txt]="!it.image">
+                          <img *ngIf="it.image" [src]="it.image" [alt]="it.title" (error)="onImgError($event)" />
+                          <span *ngIf="!it.image">{{ it.title }}</span>
+                        </div>
+                        <div class="crt-meta">
+                          <span class="crt-sub">{{ it.sub }}</span>
+                          <h3 class="crt-name">{{ it.title }}</h3>
+                          <span class="crt-go">▶ JOGAR<span class="blink">_</span></span>
+                        </div>
+                        <i class="crt-timer"></i>
+                      </div>
+                    </ng-container>
+
+                    <p class="crt-empty" *ngIf="arcItems.length === 0">CARREGANDO<span class="blink">_</span></p>
+
+                    <div class="crt-thumbs">
+                      <button class="crt-thumb" *ngFor="let it of arcItems; let i = index"
+                              [class.on]="arcActive(i)" (mouseenter)="arcSelect(i)" (click)="arcSelect(i)"
+                              [attr.aria-label]="it.title">
+                        <img *ngIf="it.image" [src]="it.image" [alt]="it.title" (error)="onImgError($event)" />
+                        <span *ngIf="!it.image">{{ it.title.slice(0, 3) }}</span>
+                      </button>
+                    </div>
+
+                    <div class="crt-glare"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cab-deck">
+                <div class="deck-joy"><span class="joy-ball"></span></div>
+                <div class="deck-btns"><i></i><i></i><i></i></div>
+              </div>
+
+              <div class="cab-coin">
+                <span class="coin-slot"><i></i></span>
+                <span class="coin-txt">INSERT<br>COIN<span class="blink">_</span></span>
+                <span class="coin-slot"><i></i></span>
+              </div>
+
+              <div class="cab-base"></div>
+            </div>
+          </div>
+
         </div>
-        <div class="hero-scroll-hint">▼</div>
+
+        <div class="rh-ticker" *ngIf="platforms.length > 0">
+          <div class="rh-ticker-track">
+            <span *ngFor="let p of platforms">{{ p.name }}</span>
+            <span *ngFor="let p of platforms" aria-hidden="true">{{ p.name }}</span>
+            <span *ngFor="let p of platforms" aria-hidden="true">{{ p.name }}</span>
+            <span *ngFor="let p of platforms" aria-hidden="true">{{ p.name }}</span>
+          </div>
+        </div>
       </section>
 
-      <!-- CARROSSEL DE JOGOS --------------------------------------- -->
-      <section class="section" *ngIf="isLoggedIn">
-        <div class="section-header">
-          <span class="section-label">acervo</span>
+      <!-- ESTANTE (cover flow 3D) -->
+      <section class="section cf-section" *ngIf="isLoggedIn">
+        <div class="section-header" appReveal>
+          <span class="section-tag">01</span>
+          <h2 class="section-title">Sua estante</h2>
           <span class="section-meta" *ngIf="!loadingGames">{{ games.length }} títulos</span>
-          <span class="section-link" (click)="navigate('/library')">ver tudo ›</span>
+          <span class="section-link" (click)="navigate('/library')">ver tudo →</span>
         </div>
 
-        <!-- Skeleton loading -->
-        <div class="carousel-wrap" *ngIf="loadingGames">
-          <button class="carousel-btn" disabled>‹</button>
-          <div class="games-grid">
-            <div class="game-card skeleton-card" *ngFor="let i of [1,2,3,4]">
-              <div class="game-thumb skeleton-thumb"></div>
-              <div class="game-info">
-                <div class="skeleton-line skeleton-title"></div>
-                <div class="skeleton-line skeleton-id"></div>
-              </div>
-            </div>
+        <div class="cf-skel" *ngIf="loadingGames"><i></i><i></i><i></i></div>
+
+        <div class="cf" *ngIf="!loadingGames && !gamesError && coverGames.length > 0" appReveal>
+
+          <div class="cf-amb">
+            <i *ngFor="let g of coverGames; let i = index" [class.on]="i === coverIndex"
+               [style.background-image]="'url(&quot;' + g.image + '&quot;)'"></i>
           </div>
-          <button class="carousel-btn" disabled>›</button>
-        </div>
 
-        <!-- Carrossel com navegação -->
-        <div class="carousel-wrap" *ngIf="!loadingGames && !gamesError">
-          <button class="carousel-btn" (click)="carouselPrev()" [disabled]="!carouselHasPrev">‹</button>
-          <div class="games-grid">
-            <div class="game-card" *ngFor="let game of carouselGames" (click)="onGameClick(game)">
-              <div class="game-thumb">
-                <img [src]="game.image" [alt]="game.title" (error)="onImgError($event)" />
-                <div class="card-scanline"></div>
-                <span class="game-console-badge">{{ game.console }}</span>
-              </div>
-              <div class="game-info">
-                <p class="game-title">{{ game.title }}</p>
-                <p class="game-id">#{{ game.id.toString().padStart(6, '0') }}</p>
-              </div>
+          <div class="cf-stage" tabindex="0" [class.dragging]="coverDragging"
+               (pointerdown)="onCoverDown($event)" (wheel)="onCoverWheel($event)" (keydown)="onCoverKey($event)"
+               (mousemove)="onCoverHover($event)" (mouseleave)="onCoverLeave($event)">
+
+            <div class="cf-cover" *ngFor="let g of coverGames; let i = index; trackBy: trackGame"
+                 [class.is-center]="i === coverIndex"
+                 [style.transform]="coverTf(i)"
+                 [style.opacity]="coverOp(i)"
+                 [style.z-index]="coverZ(i)"
+                 [style.filter]="coverFilter(i)"
+                 [style.pointer-events]="coverOp(i) === 0 ? 'none' : 'auto'"
+                 (click)="onCoverClick(i)">
+              <img [src]="g.image" [alt]="g.title" draggable="false" (error)="onImgError($event)" />
+              <span class="cf-shine"></span>
             </div>
+
+            <div class="cf-floor"></div>
           </div>
-          <button class="carousel-btn" (click)="carouselNext()" [disabled]="!carouselHasNext">›</button>
+
+          <div class="cf-info">
+            <ng-container *ngFor="let g of coverCurrentList; trackBy: trackGame">
+              <div class="cf-meta">
+                <span class="cf-badge">{{ g.console }}</span>
+                <h3 class="cf-title">{{ g.title }}</h3>
+                <span class="cf-id">#{{ g.id.toString().padStart(6, '0') }}</span>
+              </div>
+            </ng-container>
+
+            <div class="cf-actions">
+              <button class="cf-nav" (click)="coverPrev()" [disabled]="coverIndex === 0" aria-label="Anterior">‹</button>
+              <button class="px-btn px-btn--main" (click)="coverCurrent && onGameClick(coverCurrent)">▶ Jogar</button>
+              <button class="cf-nav" (click)="coverNext()" [disabled]="coverIndex >= coverGames.length - 1" aria-label="Próximo">›</button>
+            </div>
+
+            <div class="cf-dots">
+              <button class="cf-dot" *ngFor="let g of coverGames; let i = index"
+                      [class.on]="i === coverIndex" (click)="coverGo(i)" [attr.aria-label]="g.title"></button>
+            </div>
+
+            <p class="cf-hint">
+              {{ (coverIndex + 1).toString().padStart(2, '0') }} / {{ coverGames.length.toString().padStart(2, '0') }}
+              · arraste, use as setas do teclado ou clique numa capa
+            </p>
+          </div>
         </div>
 
-        <p class="section-hint" *ngIf="!loadingGames && gamesError">
-          falha ao carregar acervo.
-        </p>
+        <p class="section-hint" *ngIf="!loadingGames && gamesError">falha ao carregar acervo.</p>
       </section>
 
+      <!-- NÚMEROS -->
+      <section class="stats-band" *ngIf="platforms.length > 0">
+        <div class="stat" appReveal>
+          <span class="stat-num" [appCountUp]="totalGames">0</span>
+          <span class="stat-lbl">jogos no catálogo</span>
+        </div>
+        <div class="stat" appReveal [style.--i]="1">
+          <span class="stat-num" [appCountUp]="platforms.length">0</span>
+          <span class="stat-lbl">consoles</span>
+        </div>
+      </section>
 
-      <!-- PLATAFORMAS --------------------------------------------- -->
-      <section class="section platforms-section" *ngIf="platforms.length > 0">
-
-        <!-- Cabeçalho com contador geral (bônus) -->
-        <div class="section-header">
-          <span class="section-label">plataformas</span>
+      <!-- CONSOLES -->
+      <section class="section" *ngIf="platforms.length > 0">
+        <div class="section-header" appReveal>
+          <span class="section-tag">02</span>
+          <h2 class="section-title">Escolha o console</h2>
           <span class="section-meta">{{ platforms.length }} disponíveis</span>
-          <span class="section-link" (click)="navigate('/library')">ver biblioteca ›</span>
+          <span class="section-link" (click)="navigate('/library')">ver biblioteca →</span>
         </div>
 
-        <!-- Contador geral da biblioteca -->
-        <div class="library-stats">
-          <div class="stat-item">
-            <span class="stat-value">{{ totalGames.toLocaleString('pt-BR') }}</span>
-            <span class="stat-label">jogos</span>
-          </div>
-          <div class="stat-sep">//</div>
-          <div class="stat-item">
-            <span class="stat-value">{{ platforms.length }}</span>
-            <span class="stat-label">plataformas</span>
-          </div>
-          <div class="stat-sep">//</div>
-          <div class="stat-item">
-            <span class="stat-value stat-live">
-              <span class="live-dot"></span>live
-            </span>
-            <span class="stat-label">atualizado</span>
-          </div>
-        </div>
+        <div class="hw-grid">
+          <div class="hw-slot" *ngFor="let p of platforms; let i = index" appReveal [style.--i]="i">
+            <div class="hw" appTilt (click)="navigate('/library')">
+              <span class="hw-no">P{{ i + 1 }}</span>
 
-        <!-- Carrossel infinito -->
-        <div
-          class="platforms-carousel"
-          (mouseenter)="pauseCarousel()"
-          (mouseleave)="resumeCarousel()"
-          (mousedown)="onDragStart($event)"
-          (mousemove)="onDragMove($event)"
-          (mouseup)="onDragEnd()"
-          (mouseleave)="onDragEnd()"
-          (touchstart)="onTouchStart($event)"
-          (touchmove)="onTouchMove($event)"
-          (touchend)="onDragEnd()"
-          #carouselTrackRef
-        >
-          <div class="platforms-track" [class.paused]="carouselPaused" [class.dragging]="isDragging">
+              <div class="hw-art" [ngSwitch]="platformIcon(p.name)">
 
-            <!-- Track principal -->
-            <div
-              class="platform-card"
-              *ngFor="let p of platforms"
-              (click)="navigate('/library')"
-            >
-              <div class="platform-info">
-                <span class="platform-name">{{ p.name }}</span>
-                <span class="platform-count">{{ p.count }} títulos</span>
+                <svg *ngSwitchCase="'nes'" viewBox="0 0 160 96" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect class="s1" x="4" y="12" width="152" height="72"/>
+                  <rect class="s4" x="10" y="18" width="140" height="60"/>
+                  <rect class="sw" x="26" y="46" width="30" height="10"/>
+                  <rect class="sw" x="36" y="36" width="10" height="30"/>
+                  <rect class="s4" x="36" y="46" width="10" height="10"/>
+                  <rect class="s2" x="68" y="54" width="16" height="6"/>
+                  <rect class="s2" x="90" y="54" width="16" height="6"/>
+                  <circle class="s2" cx="120" cy="52" r="8"/>
+                  <circle class="s2" cx="140" cy="52" r="8"/>
+                </svg>
+
+                <svg *ngSwitchCase="'snes'" viewBox="0 0 160 96" shape-rendering="crispEdges" aria-hidden="true">
+                  <path class="s1" d="M20 20H140L156 34V62L140 76H20L4 62V34Z"/>
+                  <rect class="s3" x="24" y="44" width="28" height="9"/>
+                  <rect class="s3" x="33.5" y="34.5" width="9" height="28"/>
+                  <circle class="s2" cx="122" cy="34" r="7"/>
+                  <circle class="sw" cx="108" cy="48" r="7"/>
+                  <circle class="sw" cx="136" cy="48" r="7"/>
+                  <circle class="s2" cx="122" cy="62" r="7"/>
+                  <rect class="s3" x="66" y="52" width="14" height="5" transform="rotate(-25 73 54)"/>
+                  <rect class="s3" x="84" y="52" width="14" height="5" transform="rotate(-25 91 54)"/>
+                  <rect class="s4" x="62" y="32" width="38" height="6"/>
+                </svg>
+
+                <svg *ngSwitchCase="'gb'" viewBox="0 0 90 120" shape-rendering="crispEdges" aria-hidden="true">
+                  <path class="s1" d="M4 2H86V100L72 116H4Z"/>
+                  <rect class="s3" x="10" y="8" width="70" height="46"/>
+                  <rect class="sw" x="22" y="14" width="46" height="34"/>
+                  <rect class="sw" x="13" y="26" width="4" height="4"/>
+                  <rect class="s3 eye" x="30" y="24" width="6" height="6"/>
+                  <rect class="s3 eye" x="48" y="24" width="6" height="6"/>
+                  <rect class="s3" x="34" y="38" width="16" height="4"/>
+                  <rect class="s3" x="12" y="66" width="22" height="7"/>
+                  <rect class="s3" x="19.5" y="58.5" width="7" height="22"/>
+                  <circle class="s2" cx="64" cy="68" r="6"/>
+                  <circle class="s2" cx="52" cy="76" r="6"/>
+                  <rect class="s3" x="26" y="92" width="12" height="4" transform="rotate(-25 32 94)"/>
+                  <rect class="s3" x="44" y="92" width="12" height="4" transform="rotate(-25 50 94)"/>
+                  <path class="st" d="M60 100L70 90M64 104L74 94M68 108L78 98"/>
+                </svg>
+
+                <svg *ngSwitchDefault viewBox="0 0 120 120" shape-rendering="crispEdges" aria-hidden="true">
+                  <path class="s1" d="M14 8H106V98L96 112H24L14 98Z"/>
+                  <rect class="s4" x="26" y="18" width="68" height="14"/>
+                  <rect class="sw" x="26" y="42" width="68" height="40"/>
+                  <rect class="s3" x="34" y="52" width="52" height="6"/>
+                  <rect class="s3" x="34" y="64" width="32" height="6"/>
+                </svg>
               </div>
-              <div class="platform-bar">
-                <div class="platform-bar-fill" [style.width.%]="p.pct"></div>
+
+              <div class="hw-body">
+                <h3 class="hw-name">{{ p.name }}</h3>
+                <div class="hw-count">
+                  <span [appCountUp]="p.count">0</span><small>títulos</small>
+                </div>
+                <div class="hw-bar"><i [style.--w]="p.pct + '%'"></i></div>
               </div>
+
+              <span class="hw-go">entrar →</span>
+              <span class="hw-glow"></span>
             </div>
-
-            <!-- Track duplicado para loop infinito -->
-            <div
-              class="platform-card"
-              *ngFor="let p of platforms"
-              (click)="navigate('/library')"
-              aria-hidden="true"
-            >
-              <div class="platform-info">
-                <span class="platform-name">{{ p.name }}</span>
-                <span class="platform-count">{{ p.count }} títulos</span>
-              </div>
-              <div class="platform-bar">
-                <div class="platform-bar-fill" [style.width.%]="p.pct"></div>
-              </div>
-            </div>
-
           </div>
-
-          <!-- Fade nas bordas -->
-          <div class="carousel-fade carousel-fade-left"></div>
-          <div class="carousel-fade carousel-fade-right"></div>
         </div>
-
       </section>
 
-      <!-- SOBRE --------------------------------------------------- -->
+      <!-- COMO FUNCIONA -->
+      <section class="section">
+        <div class="section-header" appReveal>
+          <span class="section-tag">03</span>
+          <h2 class="section-title">Do clique ao jogo</h2>
+        </div>
+
+        <div class="steps">
+          <div class="step" data-c="0" appReveal>
+            <span class="step-n">1</span>
+            <h3>Escolha o cartucho</h3>
+            <p>Do clássico famoso ao título que ninguém lembrava que existia.</p>
+          </div>
+          <div class="step" data-c="1" appReveal [style.--i]="1">
+            <span class="step-n">2</span>
+            <h3>Abra uma sala</h3>
+            <p>Mande o link e joguem juntos, cada um no seu canto.</p>
+          </div>
+          <div class="step" data-c="2" appReveal [style.--i]="2">
+            <span class="step-n">3</span>
+            <h3>Salve e dispute</h3>
+            <p>Continue de onde parou e tente passar o recorde dos outros.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- RECURSOS -->
+      <section class="section">
+        <div class="section-header" appReveal>
+          <span class="section-tag">04</span>
+          <h2 class="section-title">Por que ficar</h2>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-slot feature-slot--big" appReveal>
+            <div class="feature-card feature-card--big" appTilt>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M8 10v4M15 12h2M12 12h.01"/></svg>
+              <h3>Zero instalação</h3>
+              <p>Abriu a aba, abriu o jogo. Sem emulador pra configurar e sem arquivo pra baixar.</p>
+            </div>
+          </div>
+          <div class="feature-slot" appReveal [style.--i]="1">
+            <div class="feature-card" appTilt>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/>
+              </svg>
+              <h3>Sala cheia</h3>
+              <p>Cria a sala, manda o link e joga com a galera em tempo real.</p>
+            </div>
+          </div>
+          <div class="feature-slot" appReveal [style.--i]="2">
+            <div class="feature-card" appTilt>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/></svg>
+              <h3>Placar sem dó</h3>
+              <p>Seu recorde fica à vista de todo mundo. Boa sorte.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
       <section class="cta-section">
-        <div class="cta-inner">
-          <p class="cta-pre">// sobre</p>
-          <h2 class="cta-title">Um arquivo vivo<br>da história dos games.</h2>
+        <div class="cta-inner" appReveal>
+          <p class="cta-kicker">CONTINUE? 9</p>
+          <h2 class="cta-title">Tem sala aberta. Chega mais.</h2>
           <p class="cta-body">
-            O <span class="cta-brand">archv.rooms</span> cataloga e distribui ROMs verificadas,
-            exatamente como foram concebidas. Conecte-se e faça parte.
+            Crie a conta, escolha um jogo e chame alguém.
+            O resto a gente guarda pra você.
           </p>
           <div class="cta-actions">
-            <button class="btn btn-outline" (click)="onInitializeLink()">entrar</button>
-            <button class="btn btn-ghost"   (click)="navigate('/pricing')">ver planos</button>
+            <button class="px-btn px-btn--light" (click)="onInitializeLink()">
+              ▶ {{ isLoggedIn ? 'Abrir biblioteca' : 'Começar grátis' }}
+            </button>
+            <button class="px-btn px-btn--ghost" (click)="navigate('/pricing')">Ver planos</button>
           </div>
         </div>
       </section>
 
-<!-- FOOTER -------------------------------------------------- -->
-<footer class="site-footer">
-  <div class="footer-inner">
-    <div class="footer-brand-block">
-      <span class="footer-brand">▣ ARCHV.ROOMS</span>
-      <span class="footer-tagline">preservando a história dos games</span>
-    </div>
-
-    <div class="footer-links">
-      <span class="footer-link" (click)="navigate('/home')">home</span>
-      <span class="footer-link" (click)="navigate('/library')">biblioteca</span>
-      <span class="footer-link" (click)="navigate('/pricing')">planos</span>
-      <span class="footer-link" (click)="navigate('/about')">sobre</span>
-      <span class="footer-link" (click)="navigate('/terms')">termos</span>
-      <span class="footer-link" (click)="navigate('/privacy')">privacidade</span>
-      <span class="footer-link" (click)="navigate('/faq')">faq</span>
-    </div>
-
-    <span class="footer-copy">© 2026 archv.rooms</span>
-  </div>
-</footer>
+      <!-- FOOTER -->
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <div class="footer-brand-block">
+            <span class="footer-brand">▣ ARCHV.ROOMS</span>
+            <span class="footer-tagline">preservando a história dos games</span>
+          </div>
+          <div class="footer-links">
+            <span class="footer-link" (click)="navigate('/home')">home</span>
+            <span class="footer-link" (click)="navigate('/library')">biblioteca</span>
+            <span class="footer-link" (click)="navigate('/pricing')">planos</span>
+            <span class="footer-link" (click)="navigate('/about')">sobre</span>
+            <span class="footer-link" (click)="navigate('/terms')">termos</span>
+            <span class="footer-link" (click)="navigate('/privacy')">privacidade</span>
+            <span class="footer-link" (click)="navigate('/faq')">faq</span>
+          </div>
+          <span class="footer-copy">© 2026 archv.rooms</span>
+        </div>
+      </footer>
 
     </div>
   </main>
 
-  <div class="crt-overlay"></div>
-  <div class="scanlines"></div>
-
-  <!-- EASTER EGG JUMPSCARE -->
+  <!-- EASTER EGG -->
   <div class="jumpscare-overlay" *ngIf="jumpscareActive" (click)="dismissJumpscare()">
-    <video
-      #jumpscareVideo
-      class="jumpscare-video"
-      [src]="jumpscareVideoUrl"
-      autoplay
-      playsinline
-      muted="false"
-    ></video>
+    <video #jumpscareVideo class="jumpscare-video" [src]="jumpscareVideoUrl" autoplay playsinline muted="false"></video>
   </div>
 
 </div>

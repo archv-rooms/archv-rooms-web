@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -6,6 +6,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../../environments/environments';
 import { AuthService } from '../../core/services/auth.service';
 import { NotificationService } from '../../core/services/notification.service';
+import { RevealDirective, TiltDirective, CountUpDirective } from '../../shared/scroll-fx.directive';
 
 interface Game {
   id: number;
@@ -29,10 +30,17 @@ interface PlatformsResponse {
   };
 }
 
+interface ArcItem {
+  title: string;
+  sub: string;
+  image: string;
+  game?: Game;
+}
+
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RevealDirective, TiltDirective, CountUpDirective],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss']
 })
@@ -47,20 +55,28 @@ export class HomeComponent implements OnInit, OnDestroy {
   loadingGames = false;
   gamesError = '';
 
-  carouselIndex = 0;
-  readonly carouselVisible = 4;
-
   platforms: Platform[] = [];
   totalGames = 0;
 
-  carouselPaused = false;
-  isDragging = false;
+  // ── Fliperama ──
+  arcIndex = 0;
+  arcPaused = false;
+  private arcNonce = 0;
+  private arcTimer: any;
+  private readonly arcDelay = 3500;
 
-  private dragStartX = 0;
-  private dragScrollLeft = 0;
-  private touchStartX = 0;
-
-  @ViewChild('carouselTrackRef') carouselTrackRef!: ElementRef<HTMLElement>;
+  // ── Estante (cover flow 3D) ──
+  coverGames: Game[] = [];
+  coverPos = 0;
+  coverDragging = false;
+  private coverStartX = 0;
+  private coverStartPos = 0;
+  private coverLastX = 0;
+  private coverLastT = 0;
+  private coverVel = 0;
+  private coverMoved = false;
+  private coverWheelT = 0;
+  private readonly coverStep = 170;
 
   jumpscareActive = false;
   jumpscareVideoUrl = '/videos/hihi.mp4';
@@ -79,11 +95,13 @@ export class HomeComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loadPlatforms();
     this.checkAuth();
+    this.startArc();
   }
 
   ngOnDestroy(): void {
     clearTimeout(this.jumpscareTimer);
     clearTimeout(this.eggClickTimer);
+    clearInterval(this.arcTimer);
   }
 
   private checkAuth(): void {
@@ -113,6 +131,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.isLoggedIn = false;
     this.userName = '';
     this.games = [];
+    this.coverGames = [];
   }
 
   private loadPlatforms(): void {
@@ -144,6 +163,8 @@ export class HomeComponent implements OnInit, OnDestroy {
       next: (res) => {
         if (res.success) {
           this.games = res.data.games;
+          this.coverGames = this.games.slice(0, 12);
+          this.coverPos = Math.max(0, Math.floor((this.coverGames.length - 1) / 2));
         } else {
           this.gamesError = res.message;
         }
@@ -157,72 +178,210 @@ export class HomeComponent implements OnInit, OnDestroy {
     });
   }
 
-  get carouselGames(): Game[] {
-    return this.games.slice(this.carouselIndex, this.carouselIndex + this.carouselVisible);
+  // ── Ícone de hardware por plataforma ──
+  platformIcon(name: string): 'nes' | 'snes' | 'gb' | 'cart' {
+    const n = (name || '').toUpperCase().replace(/[^A-Z]/g, '');
+    if (n === 'NES' || n === 'FAMICOM' || n === 'FC') return 'nes';
+    if (n === 'SFC' || n === 'SNES' || n === 'SUPERFAMICOM') return 'snes';
+    if (n === 'GB' || n === 'GBC' || n === 'GAMEBOY') return 'gb';
+    return 'cart';
   }
 
-  carouselPrev(): void {
-    this.carouselIndex = Math.max(0, this.carouselIndex - this.carouselVisible);
+  // ── Fliperama: troca automática e reação ao mouse ──
+  private startArc(): void {
+    if (typeof window === 'undefined') return;
+    clearInterval(this.arcTimer);
+    this.arcTimer = setInterval(() => {
+      const n = this.arcItems.length;
+      if (!this.arcPaused && n > 1) {
+        this.arcIndex = (this.arcIndex + 1) % n;
+        this.cdr.detectChanges();
+      }
+    }, this.arcDelay);
   }
 
-  carouselNext(): void {
-    const max = this.games.length - this.carouselVisible;
-    this.carouselIndex = Math.min(max, this.carouselIndex + this.carouselVisible);
+  get arcItems(): ArcItem[] {
+    if (this.isLoggedIn && this.games.length > 0) {
+      return this.games.slice(0, 6).map(g => ({ title: g.title, sub: g.console, image: g.image, game: g }));
+    }
+    return this.platforms.slice(0, 6).map(p => ({ title: p.name, sub: `${p.count} títulos`, image: '' }));
   }
 
-  get carouselHasPrev(): boolean { return this.carouselIndex > 0; }
-
-  get carouselHasNext(): boolean {
-    return this.carouselIndex + this.carouselVisible < this.games.length;
+  get arcFeatured(): (ArcItem & { k: string })[] {
+    const items = this.arcItems;
+    if (!items.length) return [];
+    const i = this.arcIndex % items.length;
+    return [{ ...items[i], k: `${i}-${this.arcNonce}` }];
   }
 
-  pauseCarousel(): void { this.carouselPaused = true; }
+  trackArc = (_: number, it: { k: string }) => it.k;
 
-  resumeCarousel(): void {
-    if (!this.isDragging) this.carouselPaused = false;
+  arcActive(i: number): boolean {
+    const n = this.arcItems.length;
+    return n > 0 && i === this.arcIndex % n;
   }
 
-  onDragStart(event: MouseEvent): void {
-    const el = this.carouselTrackRef?.nativeElement;
-    if (!el) return;
-    this.isDragging = true;
-    this.carouselPaused = true;
-    this.dragStartX = event.pageX - el.offsetLeft;
-    this.dragScrollLeft = el.scrollLeft;
+  arcSelect(i: number): void {
+    this.arcIndex = i;
   }
 
-  onDragMove(event: MouseEvent): void {
-    if (!this.isDragging) return;
-    event.preventDefault();
-    const el = this.carouselTrackRef?.nativeElement;
-    if (!el) return;
-    const x = event.pageX - el.offsetLeft;
-    const walk = (x - this.dragStartX) * 1.4;
-    el.scrollLeft = this.dragScrollLeft - walk;
+  arcOpen(): void {
+    const it = this.arcFeatured[0];
+    if (it?.game) this.onGameClick(it.game);
+    else this.navigate('/library');
   }
 
-  onDragEnd(): void {
-    this.isDragging = false;
-    this.carouselPaused = false;
+  onArcEnter(): void { this.arcPaused = true; }
+
+  onArcMove(event: MouseEvent): void {
+    const el = event.currentTarget as HTMLElement;
+    const r = el.getBoundingClientRect();
+    const x = (event.clientX - r.left) / r.width;
+    const y = (event.clientY - r.top) / r.height;
+    el.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
+    el.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
+    el.style.setProperty('--jx', ((x - 0.5) * 2).toFixed(2));
+    el.style.setProperty('--jy', ((y - 0.5) * 2).toFixed(2));
   }
 
-  onTouchStart(event: TouchEvent): void {
-    const el = this.carouselTrackRef?.nativeElement;
-    if (!el) return;
-    this.isDragging = true;
-    this.carouselPaused = true;
-    this.touchStartX = event.touches[0].pageX;
-    this.dragScrollLeft = el.scrollLeft;
+  onArcLeave(event: MouseEvent): void {
+    const el = event.currentTarget as HTMLElement;
+    el.style.setProperty('--jx', '0');
+    el.style.setProperty('--jy', '0');
+    this.arcPaused = false;
+    this.arcNonce++;
+    this.startArc();
   }
 
-  onTouchMove(event: TouchEvent): void {
-    if (!this.isDragging) return;
-    const el = this.carouselTrackRef?.nativeElement;
-    if (!el) return;
-    const walk = (this.touchStartX - event.touches[0].pageX) * 1.2;
-    el.scrollLeft = this.dragScrollLeft + walk;
+  // ── Estante: cover flow 3D ──
+  get coverIndex(): number {
+    const max = this.coverGames.length - 1;
+    return Math.max(0, Math.min(max, Math.round(this.coverPos)));
   }
 
+  get coverCurrent(): Game | undefined {
+    return this.coverGames[this.coverIndex];
+  }
+
+  get coverCurrentList(): Game[] {
+    const g = this.coverCurrent;
+    return g ? [g] : [];
+  }
+
+  trackGame = (_: number, g: Game) => g.id;
+
+  coverTf(i: number): string {
+    const o = i - this.coverPos;
+    const a = Math.abs(o);
+    const c = Math.max(-1, Math.min(1, o));
+    const x = a <= 1 ? o * 78 : Math.sign(o) * (78 + (a - 1) * 34);
+    const z = -Math.min(a, 1) * 120 - Math.max(a - 1, 0) * 60;
+    return `translateX(${x.toFixed(2)}%) translateZ(${z.toFixed(1)}px) rotateY(${(-c * 55).toFixed(1)}deg)`;
+  }
+
+  coverOp(i: number): number {
+    const a = Math.abs(i - this.coverPos);
+    if (a > 3.2) return 0;
+    if (a > 2.2) return +(3.2 - a).toFixed(2);
+    return 1;
+  }
+
+  coverZ(i: number): number {
+    return 100 - Math.round(Math.abs(i - this.coverPos) * 10);
+  }
+
+  coverFilter(i: number): string {
+    const a = Math.min(Math.abs(i - this.coverPos), 1);
+    return `brightness(${(1 - a * 0.5).toFixed(2)})`;
+  }
+
+  coverGo(i: number): void {
+    const max = this.coverGames.length - 1;
+    this.coverPos = Math.max(0, Math.min(max, i));
+  }
+
+  coverPrev(): void { this.coverGo(this.coverIndex - 1); }
+  coverNext(): void { this.coverGo(this.coverIndex + 1); }
+
+  onCoverDown(e: PointerEvent): void {
+    if (e.button !== 0) return;
+    this.coverDragging = true;
+    this.coverMoved = false;
+    this.coverStartX = e.clientX;
+    this.coverStartPos = this.coverPos;
+    this.coverLastX = e.clientX;
+    this.coverLastT = e.timeStamp;
+    this.coverVel = 0;
+  }
+
+  @HostListener('window:pointermove', ['$event'])
+  onCoverMove(e: PointerEvent): void {
+    if (!this.coverDragging) return;
+    const dx = e.clientX - this.coverStartX;
+    if (Math.abs(dx) > 6) this.coverMoved = true;
+
+    const max = this.coverGames.length - 1;
+    let p = this.coverStartPos - dx / this.coverStep;
+    if (p < 0) p = p * 0.35;
+    else if (p > max) p = max + (p - max) * 0.35;
+    this.coverPos = p;
+
+    const dt = e.timeStamp - this.coverLastT;
+    if (dt > 0) this.coverVel = (e.clientX - this.coverLastX) / dt;
+    this.coverLastX = e.clientX;
+    this.coverLastT = e.timeStamp;
+  }
+
+  @HostListener('window:pointerup')
+  @HostListener('window:pointercancel')
+  onCoverUp(): void {
+    if (!this.coverDragging) return;
+    this.coverDragging = false;
+    if (this.coverMoved) {
+      const projected = this.coverPos - (this.coverVel * 160) / this.coverStep;
+      this.coverGo(Math.round(projected));
+    }
+  }
+
+  onCoverClick(i: number): void {
+    if (this.coverMoved) return;
+    if (i === this.coverIndex) {
+      const g = this.coverGames[i];
+      if (g) this.onGameClick(g);
+    } else {
+      this.coverGo(i);
+    }
+  }
+
+  onCoverWheel(e: WheelEvent): void {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (now - this.coverWheelT < 220) return;
+    this.coverWheelT = now;
+    this.coverGo(this.coverIndex + (e.deltaX > 0 ? 1 : -1));
+  }
+
+  onCoverKey(e: KeyboardEvent): void {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); this.coverPrev(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); this.coverNext(); }
+    else if (e.key === 'Enter') {
+      const g = this.coverCurrent;
+      if (g) this.onGameClick(g);
+    }
+  }
+
+  onCoverHover(e: MouseEvent): void {
+    const el = e.currentTarget as HTMLElement;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--sx', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(2));
+  }
+
+  onCoverLeave(e: MouseEvent): void {
+    (e.currentTarget as HTMLElement).style.setProperty('--sx', '0');
+  }
+
+  // ── Navegação ──
   navigate(path: string): void { this.router.navigate([path]); }
 
   onInitializeLink(): void {
