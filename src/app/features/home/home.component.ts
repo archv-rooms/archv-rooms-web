@@ -6,6 +6,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../../environments/environments';
 import { AuthService } from '../../core/services/auth.service';
 import { NotificationService } from '../../core/services/notification.service';
+import { RevealDirective, TiltDirective, CountUpDirective } from '../../shared/scroll-fx.directive';
 
 interface Game {
   id: number;
@@ -32,7 +33,7 @@ interface PlatformsResponse {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RevealDirective, TiltDirective, CountUpDirective],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss']
 })
@@ -221,6 +222,14 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (!el) return;
     const walk = (this.touchStartX - event.touches[0].pageX) * 1.2;
     el.scrollLeft = this.dragScrollLeft + walk;
+  }
+
+  /** Luzes do hero acompanham o mouse. */
+  onHeroMove(event: MouseEvent): void {
+    const el = event.currentTarget as HTMLElement;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--px', ((event.clientX - r.left) / r.width - 0.5).toFixed(3));
+    el.style.setProperty('--py', ((event.clientY - r.top) / r.height - 0.5).toFixed(3));
   }
 
   navigate(path: string): void { this.router.navigate([path]); }

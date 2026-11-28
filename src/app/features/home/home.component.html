@@ -2,78 +2,55 @@
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
-    <div class="sidebar-logo" (click)="navigate('/home')">
-      <span class="sidebar-logo__mark">A</span>
-      <span class="sidebar-logo__text">archv.rooms</span>
-    </div>
-
     <nav class="sidebar-nav">
 
-      <button class="nav-btn active" (click)="navigate('/home')">
+      <button class="nav-btn active" title="Home" (click)="navigate('/home')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
           <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
         </svg>
-        <span>Início</span>
       </button>
 
-      <button class="nav-btn" (click)="navigate('/library')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M3 6h18M3 10h18M3 14h12M3 18h8"/>
-        </svg>
-        <span>Biblioteca</span>
+      <button class="nav-btn" title="Biblioteca" (click)="navigate('/library')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M3 10h18M3 14h12M3 18h8"/></svg>
       </button>
 
-      <button class="nav-btn" (click)="navigate('/pricing')">
+      <button class="nav-btn" title="Planos" (click)="navigate('/pricing')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="12" cy="12" r="3"/>
           <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
         </svg>
-        <span>Planos</span>
       </button>
 
-      <button class="nav-btn" [class.donate-active]="isActive('/donate')" (click)="navigate('/donate')">
+      <button class="nav-btn" [class.donate-active]="isActive('/donate')" title="Apoiar" (click)="navigate('/donate')">
         <svg class="heart-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 21C12 21 3 14.5 3 8.5a4.5 4.5 0 0 1 9-0.5 4.5 4.5 0 0 1 9 .5c0 6-9 12.5-9 12.5z"/>
         </svg>
-        <span>Apoiar</span>
       </button>
 
-      <button class="nav-btn" *ngIf="isLoggedIn" (click)="navigate('/profile')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="8" r="4"/>
-          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-        </svg>
-        <span>Perfil</span>
+      <button class="nav-btn" title="Perfil" *ngIf="isLoggedIn" (click)="navigate('/profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/friends')" *ngIf="isLoggedIn" (click)="navigate('/friends')">
+      <button class="nav-btn" [class.active]="isActive('/friends')" title="Amigos" *ngIf="isLoggedIn" (click)="navigate('/friends')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
           <path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/>
         </svg>
-        <span>Amigos</span>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/leaderboard')" *ngIf="isLoggedIn" (click)="navigate('/leaderboard')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/>
-        </svg>
-        <span>Ranking</span>
+      <button class="nav-btn" [class.active]="isActive('/leaderboard')" title="Leaderboard" *ngIf="isLoggedIn" (click)="navigate('/leaderboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/></svg>
       </button>
 
-      <button class="nav-btn" *ngIf="isLoggedIn" (click)="navigate('/history')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
-        </svg>
-        <span>Histórico</span>
+      <button class="nav-btn" title="Histórico" *ngIf="isLoggedIn" (click)="navigate('/history')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
       </button>
 
-      <button class="nav-btn nav-btn--admin" *ngIf="isAdmin" (click)="navigate('/admin')">
+      <button class="nav-btn" title="Admin" *ngIf="isAdmin" (click)="navigate('/admin')">
         <svg class="star-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 2l3 7h7l-6 4.5 2.3 7L12 17l-6.3 3.5L8 13 2 8.5h7z"/>
         </svg>
-        <span>Admin</span>
       </button>
 
     </nav>
@@ -83,53 +60,78 @@
   <main class="main-content">
 
     <header class="topbar">
+      <span class="topbar-brand">▣ ARCHV.ROOMS</span>
       <div class="topbar-right">
 
         <ng-container *ngIf="isLoggedIn">
           <button class="notif-btn" (click)="navigate('/notifications')" title="Notificações" aria-label="Notificações">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="20" height="20">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
             </svg>
             <span class="notif-badge" *ngIf="unreadCount > 0"></span>
           </button>
           <span class="topbar-user" (click)="navigate('/profile')" title="Ver perfil">{{ userName }}</span>
-          <button class="btn btn-ghost btn-sm" (click)="logout()">Sair</button>
+          <button class="btn btn-ghost btn-sm" (click)="logout()">sair</button>
         </ng-container>
 
         <ng-container *ngIf="!isLoggedIn">
-          <button class="btn btn-ghost btn-sm" (click)="navigate('/login')">Entrar</button>
-          <button class="btn btn-primary btn-sm" (click)="navigate('/register')">Criar conta</button>
+          <button class="btn btn-ghost btn-sm" (click)="navigate('/login')">entrar</button>
+          <button class="btn btn-solid btn-sm" (click)="navigate('/register')">criar conta</button>
         </ng-container>
 
       </div>
     </header>
 
     <div class="scroll-body">
+      <div class="scroll-progress"></div>
 
       <!-- HERO -->
-      <section class="hero">
-        <h1 class="hero-title">archv.rooms</h1>
-        <p class="hero-sub">
-          Nem tudo na internet foi feito para ser acessado.
-          Mas o passado foi feito para ser jogado.
-          Entre cartuchos, glitches e memórias.
-        </p>
-        <div class="hero-actions">
-          <button class="btn btn-primary" (click)="onInitializeLink()">
-            {{ isLoggedIn ? 'Abrir biblioteca' : 'Criar conta grátis' }}
-          </button>
-          <button class="btn btn-ghost" (click)="navigate('/library')" *ngIf="!isLoggedIn">Ver biblioteca</button>
-          <button class="btn btn-ghost" (click)="navigate('/pricing')" *ngIf="isLoggedIn">Ver planos</button>
+      <section class="hero" (mousemove)="onHeroMove($event)">
+        <div class="hero-bg">
+          <span class="blob blob-a"></span>
+          <span class="blob blob-b"></span>
+          <div class="grid-floor"></div>
         </div>
+
+        <div class="hero-content">
+          <span class="hero-chip" *ngIf="totalGames > 0">
+            <span class="live-dot"></span>{{ totalGames }} jogos disponíveis
+          </span>
+
+          <h1 class="hero-title">archv.rooms</h1>
+
+          <p class="hero-sub">
+            Jogue os clássicos direto no navegador,
+            <span class="rotator">
+              <span class="rotator-list">
+                <span>com amigos</span>
+                <span>sem instalar nada</span>
+                <span>de qualquer lugar</span>
+                <span>com seus saves</span>
+                <span>com amigos</span>
+              </span>
+            </span>
+          </p>
+
+          <div class="hero-actions">
+            <button class="btn btn-solid btn-lg" (click)="onInitializeLink()">
+              {{ isLoggedIn ? 'Abrir biblioteca' : 'Criar conta grátis' }}
+            </button>
+            <button class="btn btn-ghost btn-lg" (click)="navigate(isLoggedIn ? '/pricing' : '/library')">
+              {{ isLoggedIn ? 'Ver planos' : 'Ver catálogo' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="scroll-hint"><span class="scroll-hint__dot"></span></div>
       </section>
 
       <!-- ACERVO -->
       <section class="section" *ngIf="isLoggedIn">
-        <div class="section-header">
-          <h2 class="section-label">Acervo</h2>
+        <div class="section-header" appReveal>
+          <h2 class="section-title">Acervo</h2>
           <span class="section-meta" *ngIf="!loadingGames">{{ games.length }} títulos</span>
-          <span class="section-link" (click)="navigate('/library')">Ver tudo</span>
+          <span class="section-link" (click)="navigate('/library')">ver tudo →</span>
         </div>
 
         <div class="carousel-wrap" *ngIf="loadingGames">
@@ -149,44 +151,47 @@
         <div class="carousel-wrap" *ngIf="!loadingGames && !gamesError">
           <button class="carousel-btn" (click)="carouselPrev()" [disabled]="!carouselHasPrev" aria-label="Anterior">‹</button>
           <div class="games-grid">
-            <div class="game-card" *ngFor="let game of carouselGames" (click)="onGameClick(game)">
-              <div class="game-thumb">
-                <img [src]="game.image" [alt]="game.title" (error)="onImgError($event)" />
-                <span class="game-console-badge">{{ game.console }}</span>
-              </div>
-              <div class="game-info">
-                <p class="game-title">{{ game.title }}</p>
-                <p class="game-id">#{{ game.id.toString().padStart(6, '0') }}</p>
+            <div class="game-slot" *ngFor="let game of carouselGames; let i = index" appReveal [style.--i]="i">
+              <div class="game-card" appTilt (click)="onGameClick(game)">
+                <div class="game-thumb">
+                  <img [src]="game.image" [alt]="game.title" (error)="onImgError($event)" />
+                  <span class="game-console-badge">{{ game.console }}</span>
+                </div>
+                <div class="game-info">
+                  <p class="game-title">{{ game.title }}</p>
+                  <p class="game-id">#{{ game.id.toString().padStart(6, '0') }}</p>
+                </div>
               </div>
             </div>
           </div>
           <button class="carousel-btn" (click)="carouselNext()" [disabled]="!carouselHasNext" aria-label="Próximo">›</button>
         </div>
 
-        <p class="section-hint" *ngIf="!loadingGames && gamesError">Falha ao carregar o acervo.</p>
+        <p class="section-hint" *ngIf="!loadingGames && gamesError">falha ao carregar acervo.</p>
+      </section>
+
+      <!-- NÚMEROS -->
+      <section class="stats-band" *ngIf="platforms.length > 0">
+        <div class="stat" appReveal>
+          <span class="stat-num" [appCountUp]="totalGames">0</span>
+          <span class="stat-lbl">jogos no catálogo</span>
+        </div>
+        <div class="stat" appReveal [style.--i]="1">
+          <span class="stat-num" [appCountUp]="platforms.length">0</span>
+          <span class="stat-lbl">plataformas</span>
+        </div>
+        <div class="stat" appReveal [style.--i]="2">
+          <span class="stat-num stat-live"><span class="live-dot"></span>online</span>
+          <span class="stat-lbl">catálogo atualizado</span>
+        </div>
       </section>
 
       <!-- PLATAFORMAS -->
       <section class="section platforms-section" *ngIf="platforms.length > 0">
-        <div class="section-header">
-          <h2 class="section-label">Plataformas</h2>
+        <div class="section-header" appReveal>
+          <h2 class="section-title">Plataformas</h2>
           <span class="section-meta">{{ platforms.length }} disponíveis</span>
-          <span class="section-link" (click)="navigate('/library')">Ver biblioteca</span>
-        </div>
-
-        <div class="library-stats">
-          <div class="stat-card">
-            <span class="stat-value">{{ totalGames.toLocaleString('pt-BR') }}</span>
-            <span class="stat-label">Jogos</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-value">{{ platforms.length }}</span>
-            <span class="stat-label">Plataformas</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-value stat-live"><span class="live-dot"></span>Online</span>
-            <span class="stat-label">Atualizado</span>
-          </div>
+          <span class="section-link" (click)="navigate('/library')">ver biblioteca →</span>
         </div>
 
         <div
@@ -203,7 +208,6 @@
           #carouselTrackRef
         >
           <div class="platforms-track" [class.paused]="carouselPaused" [class.dragging]="isDragging">
-
             <div class="platform-card" *ngFor="let p of platforms" (click)="navigate('/library')">
               <div class="platform-info">
                 <span class="platform-name">{{ p.name }}</span>
@@ -211,7 +215,6 @@
               </div>
               <div class="platform-bar"><div class="platform-bar-fill" [style.width.%]="p.pct"></div></div>
             </div>
-
             <div class="platform-card" *ngFor="let p of platforms" (click)="navigate('/library')" aria-hidden="true">
               <div class="platform-info">
                 <span class="platform-name">{{ p.name }}</span>
@@ -219,24 +222,56 @@
               </div>
               <div class="platform-bar"><div class="platform-bar-fill" [style.width.%]="p.pct"></div></div>
             </div>
-
           </div>
         </div>
       </section>
 
-      <!-- SOBRE -->
+      <!-- RECURSOS -->
+      <section class="section features">
+        <div class="section-header" appReveal>
+          <h2 class="section-title">Feito para jogar junto</h2>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-slot" appReveal>
+            <div class="feature-card" appTilt>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M8 10v4M15 12h2M12 12h.01"/></svg>
+              <h3>Jogos clássicos</h3>
+              <p>Cartuchos dos anos 80 e 90 rodando direto no navegador, sem instalar nada.</p>
+            </div>
+          </div>
+          <div class="feature-slot" appReveal [style.--i]="1">
+            <div class="feature-card" appTilt>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/>
+              </svg>
+              <h3>Salas com amigos</h3>
+              <p>Crie uma sala, chame quem quiser e jogue junto em tempo real.</p>
+            </div>
+          </div>
+          <div class="feature-slot" appReveal [style.--i]="2">
+            <div class="feature-card" appTilt>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/></svg>
+              <h3>Placar global</h3>
+              <p>Compare seus recordes com os de outros jogadores no ranking.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
       <section class="cta-section">
-        <div class="cta-inner">
+        <div class="cta-inner" appReveal>
           <h2 class="cta-title">Um arquivo vivo da história dos games.</h2>
           <p class="cta-body">
             O <span class="cta-brand">archv.rooms</span> cataloga e distribui ROMs verificadas,
             exatamente como foram concebidas. Conecte-se e faça parte.
           </p>
           <div class="cta-actions">
-            <button class="btn btn-primary" (click)="onInitializeLink()">
+            <button class="btn btn-solid btn-lg" (click)="onInitializeLink()">
               {{ isLoggedIn ? 'Abrir biblioteca' : 'Criar conta grátis' }}
             </button>
-            <button class="btn btn-ghost" (click)="navigate('/pricing')">Ver planos</button>
+            <button class="btn btn-ghost btn-lg" (click)="navigate('/pricing')">Ver planos</button>
           </div>
         </div>
       </section>
@@ -245,20 +280,18 @@
       <footer class="site-footer">
         <div class="footer-inner">
           <div class="footer-brand-block">
-            <span class="footer-brand">archv.rooms</span>
-            <span class="footer-tagline">Preservando a história dos games</span>
+            <span class="footer-brand">▣ ARCHV.ROOMS</span>
+            <span class="footer-tagline">preservando a história dos games</span>
           </div>
-
           <div class="footer-links">
-            <span class="footer-link" (click)="navigate('/home')">Início</span>
-            <span class="footer-link" (click)="navigate('/library')">Biblioteca</span>
-            <span class="footer-link" (click)="navigate('/pricing')">Planos</span>
-            <span class="footer-link" (click)="navigate('/about')">Sobre</span>
-            <span class="footer-link" (click)="navigate('/terms')">Termos</span>
-            <span class="footer-link" (click)="navigate('/privacy')">Privacidade</span>
-            <span class="footer-link" (click)="navigate('/faq')">FAQ</span>
+            <span class="footer-link" (click)="navigate('/home')">home</span>
+            <span class="footer-link" (click)="navigate('/library')">biblioteca</span>
+            <span class="footer-link" (click)="navigate('/pricing')">planos</span>
+            <span class="footer-link" (click)="navigate('/about')">sobre</span>
+            <span class="footer-link" (click)="navigate('/terms')">termos</span>
+            <span class="footer-link" (click)="navigate('/privacy')">privacidade</span>
+            <span class="footer-link" (click)="navigate('/faq')">faq</span>
           </div>
-
           <span class="footer-copy">© 2026 archv.rooms</span>
         </div>
       </footer>
