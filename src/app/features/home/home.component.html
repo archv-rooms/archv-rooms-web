@@ -85,120 +85,90 @@
     <div class="scroll-body">
       <div class="scroll-progress"></div>
 
-      <!-- HERO -->
-      <section class="rh">
-        <div class="rh-grid">
+<!-- HERO -->
+<section class="rh">
+  <div class="rh-grid">
 
-          <div class="rh-copy">
-            <p class="rh-kicker">
-              <span class="rh-led"></span>PLAYER 1 READY<span *ngIf="totalGames > 0"> · {{ totalGames }} JOGOS</span>
-            </p>
+    <div class="rh-copy">
+      <p class="rh-kicker">
+        <span class="rh-led"></span>PLAYER 1 READY<span *ngIf="totalGames > 0"> · {{ totalGames }} JOGOS</span>
+      </p>
 
-            <h1 class="rh-title">
-              <span>Os clássicos</span>
-              <span class="rh-hl">voltaram</span>
-              <span>pro navegador.</span>
-            </h1>
+      <h1 class="rh-title">
+        <span>Os clássicos</span>
+        <span class="rh-hl">voltaram</span>
+        <span>pro navegador.</span>
+      </h1>
 
-            <p class="rh-sub">
-              Abra um cartucho, chame os amigos e jogue em tempo real.
-              Sem instalar nada, com seus saves guardados.
-            </p>
+      <p class="rh-sub">
+        Abra um cartucho, chame os amigos e jogue em tempo real.
+        Sem instalar nada, com seus saves guardados.
+      </p>
 
-            <div class="rh-actions">
-              <button class="px-btn px-btn--main" (click)="onInitializeLink()">
-                ▶ {{ isLoggedIn ? 'Abrir biblioteca' : 'Começar grátis' }}
-              </button>
-              <button class="px-btn" (click)="navigate(isLoggedIn ? '/pricing' : '/library')">
-                {{ isLoggedIn ? 'Ver planos' : 'Ver catálogo' }}
-              </button>
-            </div>
+      <div class="rh-actions">
+        <button class="px-btn px-btn--main" (click)="onInitializeLink()">
+          ▶ {{ isLoggedIn ? 'Abrir biblioteca' : 'Começar grátis' }}
+        </button>
+        <button class="px-btn" (click)="navigate(isLoggedIn ? '/pricing' : '/library')">
+          {{ isLoggedIn ? 'Ver planos' : 'Ver catálogo' }}
+        </button>
+      </div>
 
-            <ul class="rh-points">
-              <li>Multiplayer online</li>
-              <li>Placar global</li>
-              <li>Saves na nuvem</li>
-            </ul>
-          </div>
+      <ul class="rh-points">
+        <li>Multiplayer online</li>
+        <li>Placar global</li>
+        <li>Saves na nuvem</li>
+      </ul>
+    </div>
 
-          <div class="rh-screen">
-            <div class="rh-bezel">
-              <div class="rh-display">
-                <div class="rh-hud"><span>1UP 004200</span><span>HI 099999</span></div>
+    <!-- FLIPERAMA -->
+    <div class="arc">
+      <div class="arc-cab">
+        <div class="arc-marquee">SELECT GAME</div>
 
-                <div class="rh-list">
-                  <div class="rh-row" *ngFor="let p of platforms.slice(0, 5); let i = index"
-                       [class.is-first]="i === 0" [style.--i]="i" (click)="navigate('/library')">
-                    <span class="rh-cursor">▶</span>
-                    <span class="rh-name">{{ p.name }}</span>
-                    <span class="rh-dots"></span>
-                    <span class="rh-n">{{ p.count }}</span>
-                  </div>
-                  <div class="rh-row is-first" *ngIf="platforms.length === 0">
-                    <span class="rh-cursor">▶</span><span class="rh-name">CARREGANDO</span>
-                  </div>
+        <div class="arc-screen">
+          <div class="arc-hud"><span>1UP</span><span>CREDIT 01</span></div>
+
+          <div class="arc-grid">
+            <ng-container *ngIf="isLoggedIn && games.length > 0; else platSlots">
+              <div class="arc-slot" *ngFor="let g of games.slice(0, 6); let i = index"
+                   [class.is-first]="i === 0" (click)="onGameClick(g)">
+                <div class="arc-cover">
+                  <img [src]="g.image" [alt]="g.title" (error)="onImgError($event)" />
                 </div>
-
-                <p class="rh-press">PRESS START<span class="blink">_</span></p>
+                <span class="arc-label">{{ g.title }}</span>
               </div>
-            </div>
-            <div class="rh-stand"></div>
-          </div>
+            </ng-container>
 
-        </div>
-
-        <div class="rh-ticker" *ngIf="platforms.length > 0">
-          <div class="rh-ticker-track">
-            <span *ngFor="let p of platforms">{{ p.name }}</span>
-            <span *ngFor="let p of platforms" aria-hidden="true">{{ p.name }}</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- ACERVO -->
-      <section class="section" *ngIf="isLoggedIn">
-        <div class="section-header" appReveal>
-          <span class="section-tag">01</span>
-          <h2 class="section-title">Seu acervo</h2>
-          <span class="section-meta" *ngIf="!loadingGames">{{ games.length }} títulos</span>
-          <span class="section-link" (click)="navigate('/library')">ver tudo →</span>
-        </div>
-
-        <div class="carousel-wrap" *ngIf="loadingGames">
-          <button class="carousel-btn" disabled aria-label="Anterior">‹</button>
-          <div class="games-grid">
-            <div class="game-card skeleton-card" *ngFor="let i of [1,2,3,4]">
-              <div class="game-thumb skeleton-thumb"></div>
-              <div class="game-info">
-                <div class="skeleton-line skeleton-title"></div>
-                <div class="skeleton-line skeleton-id"></div>
+            <ng-template #platSlots>
+              <div class="arc-slot" *ngFor="let p of platforms.slice(0, 6); let i = index"
+                   [class.is-first]="i === 0" (click)="navigate('/library')">
+                <div class="arc-cover arc-cover--txt"><span>{{ p.name }}</span></div>
+                <span class="arc-label">{{ p.count }} títulos</span>
               </div>
-            </div>
+            </ng-template>
           </div>
-          <button class="carousel-btn" disabled aria-label="Próximo">›</button>
+
+          <p class="arc-load" *ngIf="!(isLoggedIn && games.length > 0) && platforms.length === 0">LOADING...</p>
+          <p class="arc-press">PRESS START<span class="blink">_</span></p>
         </div>
 
-        <div class="carousel-wrap" *ngIf="!loadingGames && !gamesError">
-          <button class="carousel-btn" (click)="carouselPrev()" [disabled]="!carouselHasPrev" aria-label="Anterior">‹</button>
-          <div class="games-grid">
-            <div class="game-slot" *ngFor="let game of carouselGames; let i = index" appReveal [style.--i]="i">
-              <div class="game-card" appTilt (click)="onGameClick(game)">
-                <div class="game-thumb">
-                  <img [src]="game.image" [alt]="game.title" (error)="onImgError($event)" />
-                  <span class="game-console-badge">{{ game.console }}</span>
-                </div>
-                <div class="game-info">
-                  <p class="game-title">{{ game.title }}</p>
-                  <p class="game-id">#{{ game.id.toString().padStart(6, '0') }}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          <button class="carousel-btn" (click)="carouselNext()" [disabled]="!carouselHasNext" aria-label="Próximo">›</button>
+        <div class="arc-controls">
+          <div class="arc-joy"><span class="arc-stick"></span></div>
+          <div class="arc-btns"><span></span><span></span></div>
         </div>
+      </div>
+    </div>
 
-        <p class="section-hint" *ngIf="!loadingGames && gamesError">falha ao carregar acervo.</p>
-      </section>
+  </div>
+
+  <div class="rh-ticker" *ngIf="platforms.length > 0">
+    <div class="rh-ticker-track">
+      <span *ngFor="let p of platforms">{{ p.name }}</span>
+      <span *ngFor="let p of platforms" aria-hidden="true">{{ p.name }}</span>
+    </div>
+  </div>
+</section>
 
       <!-- NÚMEROS -->
       <section class="stats-band" *ngIf="platforms.length > 0">
