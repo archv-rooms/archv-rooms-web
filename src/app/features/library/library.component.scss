@@ -6,6 +6,7 @@ $v-deep: #4c1d95;
 $bg:     #0b0b12;
 $panel:  #12131d;
 $card:   #171827;
+$cart:   #2a2b42;
 $paper:  #f3efff;
 $muted:  #a9a4c4;
 $dim:    #6f6a8f;
@@ -69,83 +70,117 @@ button { font-family: inherit; }
   &--main { background: $v; border-color: #fff; color: #fff; }
 }
 
-// ── Cabeçalho ──
-.lib-head { max-width: 1400px; margin: 0 auto; padding: 40px 28px 8px; display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
-.lib-tag { font-family: $px; font-size: 11px; padding: 8px 10px; color: $bg; background: #fff; animation: riseIn .6s $ease both; }
-.lib-title {
-  position: relative; font-size: clamp(44px, 5vw, 68px); line-height: 1; color: $paper; text-shadow: 3px 3px 0 $v-deep; animation: lineIn .8s $ease .1s both;
-  &::after { content: ''; position: absolute; left: 0; right: 0; bottom: -8px; height: 4px; background: $v; transform-origin: 0 50%; animation: grow .9s $ease .5s both; }
+// ══ CABEÇALHO ══
+.lib-hero {
+  position: relative; overflow: hidden;
+  &::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none; animation: twinkle 4s steps(2) infinite;
+    background-image:
+      radial-gradient(circle, rgba(#fff, .65) 1px, transparent 1.6px),
+      radial-gradient(circle, rgba($v-hi, .55) 1px, transparent 1.6px),
+      radial-gradient(circle, rgba($v, .6) 1px, transparent 1.6px);
+    background-size: 113px 113px, 173px 173px, 229px 229px;
+    background-position: 0 0, 47px 71px, 90px 20px;
+    mask-image: linear-gradient(180deg, #000, transparent 90%);
+  }
 }
-.lib-count { margin-left: auto; font-size: 13px; color: $muted; b { font-family: $big; font-weight: 400; font-size: 44px; line-height: 1; color: #fff; text-shadow: 2px 2px 0 $v-deep; margin-right: 6px; } }
+.lib-hero-in { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 44px 28px 40px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.lib-kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-family: $px; font-size: 10px; letter-spacing: 1px; color: $v-hi; animation: riseIn .7s $ease both; }
+.lib-led { width: 10px; height: 10px; background: #fff; animation: blink 1.2s steps(2) infinite; }
+.lib-title {
+  font-size: clamp(56px, 7vw, 104px); line-height: .94; letter-spacing: 1px; color: $paper; text-shadow: 4px 4px 0 $v-deep;
+  span { display: block; animation: lineIn .8s $ease both; &:nth-child(1) { animation-delay: .1s; } &:nth-child(2) { animation-delay: .25s; } }
+}
+.lib-hl { display: inline-block !important; margin-top: 8px; padding: 0 .15em; color: #fff; background: $v; text-shadow: none; box-shadow: 6px 6px 0 $v-deep; transform: rotate(-1.5deg); }
+.lib-sub { margin-top: 22px; max-width: 420px; font-size: 16px; line-height: 1.7; color: $muted; animation: riseIn .8s $ease .5s both; }
 
-// ── Ferramentas ──
+.lib-counter { display: flex; align-items: flex-end; gap: 14px; padding: 18px 24px; border: 2px dashed rgba($v-hi, .35); animation: riseIn .8s $ease .6s both; }
+.lib-num { font-family: $big; font-size: 110px; line-height: .8; color: #fff; text-shadow: 4px 4px 0 $v-deep; }
+.lib-num-lbl { padding-bottom: 6px; font-family: $px; font-size: 9px; line-height: 1.8; color: $muted; text-transform: uppercase; }
+
+.lib-ticker { position: relative; z-index: 1; overflow: hidden; padding: 13px 0; background: $v; border-top: 2px solid #fff; border-bottom: 2px solid $v-deep; }
+.lib-ticker-track { display: flex; width: max-content; font-family: $px; font-size: 11px; color: #fff; animation: tick 34s linear infinite; span { white-space: nowrap; &::after { content: '✦'; margin: 0 34px; color: $v-hi; } } }
+
+// ══ FERRAMENTAS ══
 .toolbar {
-  position: sticky; top: 0; z-index: 12; max-width: 1400px; margin: 0 auto; padding: 22px 28px 16px;
-  display: flex; flex-direction: column; gap: 14px; background: linear-gradient(180deg, $bg 70%, transparent);
-  animation: riseIn .7s $ease .25s both;
+  position: sticky; top: 0; z-index: 12; max-width: 1400px; margin: 0 auto; padding: 24px 28px 18px;
+  display: flex; flex-direction: column; gap: 14px; background: linear-gradient(180deg, $bg 75%, transparent);
 }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
 .chip {
-  font-family: $px; font-size: 9px; padding: 11px 14px; cursor: pointer; color: $muted; background: $card; border: 2px solid rgba($v-hi, .25);
+  padding: 10px 18px; font-size: 13px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; cursor: pointer; color: $muted; background: $card; border: 2px solid rgba($v-hi, .25);
   transition: transform .12s, box-shadow .12s, color .15s, border-color .15s, background .15s;
   &:hover { color: #fff; border-color: $v-hi; transform: translateY(-2px); }
   &.active { color: #fff; background: $v; border-color: #fff; box-shadow: 3px 3px 0 $v-deep; }
 }
 .toolbar-row { display: flex; flex-wrap: wrap; gap: 14px; }
 .search {
-  flex: 1; min-width: 220px; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: $card; border: 2px solid rgba($v-hi, .3);
+  flex: 1; min-width: 220px; display: flex; align-items: center; gap: 12px; padding: 0 18px; background: $card; border: 2px solid rgba($v-hi, .3);
   transition: border-color .15s, box-shadow .15s;
   &:focus-within { border-color: #fff; box-shadow: 4px 4px 0 $v-deep; }
 }
-.search-icon { font-size: 20px; color: $v-hi; }
-.search-input { flex: 1; padding: 15px 0; background: transparent; border: 0; outline: 0; font-family: $px; font-size: 10px; letter-spacing: 1px; color: #fff; &::placeholder { color: $dim; } }
+.search-icon { font-size: 22px; color: $v-hi; }
+.search-input { flex: 1; padding: 15px 0; background: transparent; border: 0; outline: 0; font-family: inherit; font-size: 15px; color: #fff; &::placeholder { color: $dim; } }
 .search-clear { cursor: pointer; color: $dim; transition: color .15s, transform .15s; &:hover { color: #fff; transform: scale(1.2); } }
 .fav-toggle {
-  font-family: $px; font-size: 9px; padding: 0 18px; cursor: pointer; color: $paper; background: $card; border: 2px solid rgba($v-hi, .3);
+  padding: 0 22px; font-size: 13px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; cursor: pointer; color: $paper; background: $card; border: 2px solid rgba($v-hi, .3);
   transition: transform .12s, box-shadow .12s, background .15s, border-color .15s;
   &:hover { border-color: $v-hi; transform: translateY(-2px); }
   &.active { color: #fff; background: $v; border-color: #fff; box-shadow: 3px 3px 0 $v-deep; }
 }
 
-// ── Corpo ──
-.lib-body { max-width: 1400px; margin: 0 auto; padding: 12px 28px 80px; }
+// ══ CORPO ══
+.lib-body { max-width: 1400px; margin: 0 auto; padding: 18px 28px 90px; }
 
 .state { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 90px 0; text-align: center; }
-.state-title { font-size: 56px; line-height: 1; color: #fff; text-shadow: 3px 3px 0 $v-deep; }
+.state-title { font-size: 60px; line-height: 1; color: #fff; text-shadow: 3px 3px 0 $v-deep; }
 .state-txt { font-family: $px; font-size: 10px; line-height: 1.8; color: $muted; }
 .blink { animation: blink 1s steps(2) infinite; }
 .loader { display: flex; gap: 10px; i { width: 18px; height: 18px; background: $v; animation: hop 1s steps(4) infinite; &:nth-child(2) { animation-delay: .15s; background: $v-hi; } &:nth-child(3) { animation-delay: .3s; background: #fff; } &:nth-child(4) { animation-delay: .45s; background: $v-hi; } } }
 
-// ── Grade ──
-.games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 24px; }
+.games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 34px 26px; }
 .no-results { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 70px 0; }
 
-.game-card {
-  position: relative; overflow: hidden; cursor: pointer; background: $card; border: 2px solid rgba($v-hi, .22);
-  animation: cardIn .55s $ease both; animation-delay: calc(var(--i, 0) * 45ms);
-  transition: transform .15s $ease, box-shadow .15s, border-color .15s;
-  &:hover { transform: translate(-4px, -4px); border-color: #fff; box-shadow: 6px 6px 0 $v-deep; .card-overlay { opacity: 1; } .game-thumb img { transform: scale(1.08); } }
-  &:active { transform: translate(2px, 2px); box-shadow: none; }
+// ══ CARTUCHO ══
+.game-slot {
+  filter: drop-shadow(5px 6px 0 rgba($v-deep, .9));
+  animation: cardIn .55s $ease both; animation-delay: calc(var(--i, 0) * 50ms);
+  transition: transform .18s steps(4), filter .18s;
+  &:hover { transform: translateY(-8px); filter: drop-shadow(5px 6px 0 $v) drop-shadow(0 0 22px rgba($v, .5)); }
 }
+.game-card {
+  position: relative; display: block; padding: 34px 12px 22px; cursor: pointer; background: $cart;
+  clip-path: polygon(0 0, 100% 0, 100% 92%, 94% 100%, 6% 100%, 0 92%);
+  &::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 4; border: 2px solid rgba($v-hi, .35); clip-path: inherit; transition: border-color .15s; }
+}
+.game-slot:hover .game-card::after { border-color: #fff; }
+.game-slot:hover .card-overlay { opacity: 1; }
+.game-slot:hover .game-thumb img { transform: scale(1.08); }
+
+.game-grip { position: absolute; top: 10px; left: 14px; right: 14px; height: 16px; background: repeating-linear-gradient(90deg, #14152a 0 6px, transparent 6px 12px); }
+.game-pins { position: absolute; left: 22px; right: 22px; bottom: 6px; height: 5px; background: repeating-linear-gradient(90deg, rgba($v-hi, .55) 0 4px, transparent 4px 7px); }
+.game-label { background: $bg; border: 2px solid #fff; }
+
 .game-thumb { position: relative; aspect-ratio: 4/3; overflow: hidden; background: $bg; img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s $ease; } }
-.card-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba($v-deep, .72); opacity: 0; transition: opacity .2s; span { font-family: $px; font-size: 11px; color: #fff; padding: 10px 14px; border: 2px solid #fff; background: $v; box-shadow: 3px 3px 0 $v-deep; } }
-.console-badge { position: absolute; bottom: 8px; left: 8px; z-index: 2; padding: 5px 8px; font-family: $px; font-size: 8px; color: $bg; background: #fff; text-transform: uppercase; }
+.card-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba($v-deep, .75); opacity: 0; transition: opacity .2s; span { font-family: $px; font-size: 11px; color: #fff; padding: 10px 14px; border: 2px solid #fff; background: $v; box-shadow: 3px 3px 0 $v-deep; } }
+.console-badge { position: absolute; bottom: 0; left: 0; z-index: 2; padding: 5px 9px; font-family: $px; font-size: 8px; color: $bg; background: #fff; text-transform: uppercase; }
 .favorite-btn {
-  position: absolute; top: 8px; right: 8px; z-index: 3; width: 30px; height: 30px; display: grid; place-items: center; font-size: 15px; line-height: 1; cursor: pointer;
-  color: $v-hi; background: rgba($bg, .75); border: 2px solid rgba($v-hi, .45); transition: transform .12s, background .15s, color .15s, border-color .15s;
+  position: absolute; top: 6px; right: 6px; z-index: 3; width: 28px; height: 28px; display: grid; place-items: center; font-size: 14px; line-height: 1; cursor: pointer;
+  color: $v-hi; background: rgba($bg, .78); border: 2px solid rgba($v-hi, .45); transition: transform .12s, background .15s, color .15s, border-color .15s;
   &:hover { transform: scale(1.12); border-color: #fff; color: #fff; }
   &.active { color: #fff; background: $v; border-color: #fff; animation: pop .4s $ease; }
 }
-.game-info { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; }
-.game-title { font-size: 24px; line-height: 1; color: $paper; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.game-id { font-size: 11px; color: $dim; font-family: 'Share Tech Mono', monospace; }
+.game-info { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; background: $v; }
+.game-title { font-size: 26px; line-height: 1; color: #fff; text-shadow: 2px 2px 0 $v-deep; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.game-id { font-size: 11px; color: rgba(#fff, .75); font-family: 'Share Tech Mono', monospace; }
 
 // ── Keyframes ──
 @keyframes blink  { 50% { opacity: 0; } }
+@keyframes twinkle { 50% { opacity: .55; } }
+@keyframes tick   { to { transform: translateX(-50%); } }
 @keyframes riseIn { from { opacity: 0; transform: translateY(20px); } }
 @keyframes lineIn { from { opacity: 0; transform: translateX(-30px) skewX(-10deg); filter: blur(4px); } }
-@keyframes grow   { from { transform: scaleX(0); } }
-@keyframes cardIn { from { opacity: 0; transform: translateY(30px) scale(.96); } }
+@keyframes cardIn { from { opacity: 0; transform: translateY(34px) scale(.95); } }
 @keyframes hop    { 50% { transform: translateY(-14px); } }
 @keyframes pop    { 0% { transform: scale(.7); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
 
@@ -153,16 +188,15 @@ button { font-family: inherit; }
 @media (max-width: 768px) {
   .sidebar { width: 60px; }
   .nav-btn { width: 42px; height: 42px; svg { width: 18px; height: 18px; } }
-  .lib-head, .toolbar, .lib-body { padding-left: 18px; padding-right: 18px; }
-  .games-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+  .lib-hero-in, .toolbar, .lib-body { padding-left: 18px; padding-right: 18px; }
+  .games-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 26px 18px; }
+  .lib-num { font-size: 80px; }
 }
 @media (max-width: 480px) {
   .sidebar { display: none; }
   .topbar-brand { font-size: 8px; }
-  .lib-count { margin-left: 0; }
 }
 
-// ── Sem movimento ──
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }

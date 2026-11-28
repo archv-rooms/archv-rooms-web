@@ -84,15 +84,33 @@
     <div class="lib-scroll">
 
       <!-- CABEÇALHO -->
-      <div class="lib-head">
-        <span class="lib-tag">LIB</span>
-        <h1 class="lib-title">Biblioteca</h1>
-        <span class="lib-count" *ngIf="isLoggedIn && !loadingGames && !gamesError">
-          <b>{{ filteredGames.length }}</b> jogos
-        </span>
-      </div>
+      <section class="lib-hero">
+        <div class="lib-hero-in">
+          <div class="lib-copy">
+            <p class="lib-kicker"><span class="lib-led"></span>SELECT GAME</p>
+            <h1 class="lib-title">
+              <span>Sua</span>
+              <span class="lib-hl">biblioteca</span>
+            </h1>
+            <p class="lib-sub">Escolha um cartucho, abra a sala e chame a galera.</p>
+          </div>
 
-      <!-- BARRA DE FERRAMENTAS -->
+          <div class="lib-counter" *ngIf="isLoggedIn && !loadingGames && !gamesError">
+            <span class="lib-num">{{ filteredGames.length.toString().padStart(2, '0') }}</span>
+            <span class="lib-num-lbl">jogos<br>na tela</span>
+          </div>
+        </div>
+
+        <div class="lib-ticker">
+          <div class="lib-ticker-track">
+            <ng-container *ngFor="let n of [1,2,3,4]">
+              <span *ngFor="let f of filters">{{ f.label }}</span>
+            </ng-container>
+          </div>
+        </div>
+      </section>
+
+      <!-- FERRAMENTAS -->
       <div class="toolbar" *ngIf="isLoggedIn">
         <div class="chips">
           <button class="chip" *ngFor="let f of filters"
@@ -104,13 +122,13 @@
         <div class="toolbar-row">
           <label class="search">
             <span class="search-icon">⌕</span>
-            <input class="search-input" type="text" placeholder="BUSCAR JOGO..."
+            <input class="search-input" type="text" placeholder="Buscar jogo..."
                    [(ngModel)]="searchQuery" (input)="onSearch()" />
             <span class="search-clear" *ngIf="searchQuery" (click)="clearSearch()">✕</span>
           </label>
 
           <button class="fav-toggle" [class.active]="showOnlyFavorites" (click)="toggleShowFavorites()">
-            ★ FAVORITOS
+            ★ Favoritos
           </button>
         </div>
       </div>
@@ -139,22 +157,30 @@
           <div class="no-results" *ngIf="filteredGames.length === 0">
             <p class="state-title">SEM RESULTADO</p>
             <p class="state-txt" *ngIf="searchQuery">Nada encontrado para "{{ searchQuery }}".</p>
-            <p class="state-txt" *ngIf="!searchQuery && showOnlyFavorites">Você ainda não favoritou nada neste filtro.</p>
+            <p class="state-txt" *ngIf="!searchQuery && showOnlyFavorites">Nenhum favorito neste filtro.</p>
             <p class="state-txt" *ngIf="!searchQuery && !showOnlyFavorites">Nenhum jogo nesta plataforma.</p>
           </div>
 
-          <div class="game-card" *ngFor="let game of filteredGames; let i = index"
-               [style.--i]="i % 14" (click)="onGameClick(game)">
-            <div class="game-thumb">
-              <img [src]="game.image" [alt]="game.title" (error)="onImgError($event)" />
-              <div class="card-overlay"><span>▶ JOGAR</span></div>
-              <span class="console-badge">{{ game.console }}</span>
-              <button class="favorite-btn" [class.active]="isFavorite(game.id)"
-                      (click)="toggleFavorite(game, $event)" aria-label="Favoritar">★</button>
-            </div>
-            <div class="game-info">
-              <p class="game-title">{{ game.title }}</p>
-              <span class="game-id">#{{ game.id.toString().padStart(6, '0') }}</span>
+          <div class="game-slot" *ngFor="let game of filteredGames; let i = index" [style.--i]="i % 14">
+            <div class="game-card" (click)="onGameClick(game)">
+              <span class="game-grip"></span>
+
+              <div class="game-label">
+                <div class="game-thumb">
+                  <img [src]="game.image" [alt]="game.title" (error)="onImgError($event)" />
+                  <div class="card-overlay"><span>▶ JOGAR</span></div>
+                  <span class="console-badge">{{ game.console }}</span>
+                  <button class="favorite-btn" [class.active]="isFavorite(game.id)"
+                          (click)="toggleFavorite(game, $event)" aria-label="Favoritar">★</button>
+                </div>
+
+                <div class="game-info">
+                  <p class="game-title">{{ game.title }}</p>
+                  <span class="game-id">#{{ game.id.toString().padStart(6, '0') }}</span>
+                </div>
+              </div>
+
+              <span class="game-pins"></span>
             </div>
           </div>
 
