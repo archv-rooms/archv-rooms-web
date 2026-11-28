@@ -100,10 +100,6 @@ export class AdmComponent implements OnInit {
     this.loadActiveTheme();
   }
 
-  trackById(_: number, item: { id: number }): number {
-  return item.id;
-  }
-  
   private get authHeaders() {
     return { Authorization: `Bearer ${this.authService.getToken()}` };
   }
