@@ -1,4 +1,13 @@
-<div class="home-wrapper">
+<div class="home-wrapper" appCursor>
+
+  <!-- BOOT -->
+  <div class="boot" [class.boot--out]="bootOut" *ngIf="booting" aria-hidden="true">
+    <div class="boot-box">
+      <p class="boot-kicker">ARCHV.ROOMS</p>
+      <div class="boot-bar"><i></i></div>
+      <p class="boot-txt">CARREGANDO<span class="blink">_</span></p>
+    </div>
+  </div>
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
@@ -101,6 +110,8 @@
 
       <!-- HERO -->
       <section class="rh">
+        <canvas class="rh-stars" appStarfield aria-hidden="true"></canvas>
+
         <div class="rh-grid">
 
           <div class="rh-copy">
@@ -121,10 +132,10 @@
             </p>
 
             <div class="rh-actions">
-              <button class="px-btn px-btn--main" (click)="onInitializeLink()">
+              <button class="px-btn px-btn--main" appMagnetic (click)="onInitializeLink()">
                 ▶ {{ isLoggedIn ? 'Abrir biblioteca' : 'Começar grátis' }}
               </button>
-              <button class="px-btn" (click)="navigate(isLoggedIn ? '/pricing' : '/library')">
+              <button class="px-btn" appMagnetic (click)="navigate(isLoggedIn ? '/pricing' : '/library')">
                 {{ isLoggedIn ? 'Ver planos' : 'Ver catálogo' }}
               </button>
             </div>
@@ -137,7 +148,7 @@
           </div>
 
           <!-- FLIPERAMA -->
-          <div class="arc" [class.is-paused]="arcPaused"
+          <div class="arc" [appParallax]="40" [class.is-paused]="arcPaused"
                (mouseenter)="onArcEnter()" (mousemove)="onArcMove($event)" (mouseleave)="onArcLeave($event)">
             <div class="cab">
 
@@ -212,7 +223,7 @@
       <section class="section cf-section" *ngIf="isLoggedIn">
         <div class="section-header" appReveal>
           <span class="section-tag">01</span>
-          <h2 class="section-title">Sua estante</h2>
+          <h2 class="section-title" appSplit>Sua estante</h2>
           <span class="section-meta" *ngIf="!loadingGames">{{ games.length }} títulos</span>
           <span class="section-link" (click)="navigate('/library')">ver tudo →</span>
         </div>
@@ -221,7 +232,7 @@
 
         <div class="cf" *ngIf="!loadingGames && !gamesError && coverGames.length > 0" appReveal>
 
-          <div class="cf-amb">
+          <div class="cf-amb" [appParallax]="60">
             <i *ngFor="let g of coverGames; let i = index" [class.on]="i === coverIndex"
                [style.background-image]="'url(&quot;' + g.image + '&quot;)'"></i>
           </div>
@@ -257,9 +268,9 @@
             </ng-container>
 
             <div class="cf-actions">
-              <button class="cf-nav" (click)="coverPrev()" [disabled]="coverIndex === 0" aria-label="Anterior">‹</button>
-              <button class="px-btn px-btn--main px-btn--xl" (click)="coverCurrent && onGameClick(coverCurrent)">▶ Jogar</button>
-              <button class="cf-nav" (click)="coverNext()" [disabled]="coverIndex >= coverGames.length - 1" aria-label="Próximo">›</button>
+              <button class="cf-nav" appMagnetic="0.2" (click)="coverPrev()" [disabled]="coverIndex === 0" aria-label="Anterior">‹</button>
+              <button class="px-btn px-btn--main px-btn--xl" appMagnetic (click)="coverCurrent && onGameClick(coverCurrent)">▶ Jogar</button>
+              <button class="cf-nav" appMagnetic="0.2" (click)="coverNext()" [disabled]="coverIndex >= coverGames.length - 1" aria-label="Próximo">›</button>
             </div>
 
             <div class="cf-dots">
@@ -293,7 +304,7 @@
       <section class="section" *ngIf="platforms.length > 0">
         <div class="section-header" appReveal>
           <span class="section-tag">02</span>
-          <h2 class="section-title">Escolha o console</h2>
+          <h2 class="section-title" appSplit>Escolha o console</h2>
           <span class="section-meta">{{ platforms.length }} disponíveis</span>
           <span class="section-link" (click)="navigate('/library')">ver biblioteca →</span>
         </div>
@@ -375,7 +386,7 @@
       <section class="section">
         <div class="section-header" appReveal>
           <span class="section-tag">03</span>
-          <h2 class="section-title">Do clique ao jogo</h2>
+          <h2 class="section-title" appSplit>Do clique ao jogo</h2>
         </div>
 
         <div class="steps">
@@ -401,7 +412,7 @@
       <section class="section">
         <div class="section-header" appReveal>
           <span class="section-tag">04</span>
-          <h2 class="section-title">Por que ficar</h2>
+          <h2 class="section-title" appSplit>Por que ficar</h2>
         </div>
 
         <div class="features-grid">
@@ -435,16 +446,16 @@
       <section class="cta-section">
         <div class="cta-inner" appReveal>
           <p class="cta-kicker">CONTINUE? 9</p>
-          <h2 class="cta-title">Tem sala aberta. Chega mais.</h2>
+          <h2 class="cta-title" appSplit>Tem sala aberta. Chega mais.</h2>
           <p class="cta-body">
             Crie a conta, escolha um jogo e chame alguém.
             O resto a gente guarda pra você.
           </p>
           <div class="cta-actions">
-            <button class="px-btn px-btn--light" (click)="onInitializeLink()">
+            <button class="px-btn px-btn--light" appMagnetic (click)="onInitializeLink()">
               ▶ {{ isLoggedIn ? 'Abrir biblioteca' : 'Começar grátis' }}
             </button>
-            <button class="px-btn px-btn--ghost" (click)="navigate('/pricing')">Ver planos</button>
+            <button class="px-btn px-btn--ghost" appMagnetic (click)="navigate('/pricing')">Ver planos</button>
           </div>
         </div>
       </section>
