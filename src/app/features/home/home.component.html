@@ -71,12 +71,12 @@
             <span class="notif-badge" *ngIf="unreadCount > 0"></span>
           </button>
           <span class="topbar-user" (click)="navigate('/profile')" title="Ver perfil">{{ userName }}</span>
-          <button class="btn btn-ghost btn-sm" (click)="logout()">sair</button>
+          <button class="btn-sm" (click)="logout()">sair</button>
         </ng-container>
 
         <ng-container *ngIf="!isLoggedIn">
-          <button class="btn btn-ghost btn-sm" (click)="navigate('/login')">entrar</button>
-          <button class="btn btn-solid btn-sm" (click)="navigate('/register')">criar conta</button>
+          <button class="btn-sm" (click)="navigate('/login')">entrar</button>
+          <button class="btn-sm btn-sm--solid" (click)="navigate('/register')">criar conta</button>
         </ng-container>
 
       </div>
@@ -86,50 +86,80 @@
       <div class="scroll-progress"></div>
 
       <!-- HERO -->
-      <section class="hero" (mousemove)="onHeroMove($event)">
-        <div class="hero-bg">
-          <span class="blob blob-a"></span>
-          <span class="blob blob-b"></span>
-          <div class="grid-floor"></div>
+      <section class="rh">
+        <div class="rh-grid">
+
+          <div class="rh-copy">
+            <p class="rh-kicker">
+              <span class="rh-led"></span>PLAYER 1 READY<span *ngIf="totalGames > 0"> · {{ totalGames }} JOGOS</span>
+            </p>
+
+            <h1 class="rh-title">
+              <span>Os clássicos</span>
+              <span class="rh-hl">voltaram</span>
+              <span>pro navegador.</span>
+            </h1>
+
+            <p class="rh-sub">
+              Abra um cartucho, chame os amigos e jogue em tempo real.
+              Sem instalar nada, com seus saves guardados.
+            </p>
+
+            <div class="rh-actions">
+              <button class="px-btn px-btn--main" (click)="onInitializeLink()">
+                ▶ {{ isLoggedIn ? 'Abrir biblioteca' : 'Começar grátis' }}
+              </button>
+              <button class="px-btn" (click)="navigate(isLoggedIn ? '/pricing' : '/library')">
+                {{ isLoggedIn ? 'Ver planos' : 'Ver catálogo' }}
+              </button>
+            </div>
+
+            <ul class="rh-points">
+              <li>Multiplayer online</li>
+              <li>Placar global</li>
+              <li>Saves na nuvem</li>
+            </ul>
+          </div>
+
+          <div class="rh-screen">
+            <div class="rh-bezel">
+              <div class="rh-display">
+                <div class="rh-hud"><span>1UP 004200</span><span>HI 099999</span></div>
+
+                <div class="rh-list">
+                  <div class="rh-row" *ngFor="let p of platforms.slice(0, 5); let i = index"
+                       [class.is-first]="i === 0" [style.--i]="i" (click)="navigate('/library')">
+                    <span class="rh-cursor">▶</span>
+                    <span class="rh-name">{{ p.name }}</span>
+                    <span class="rh-dots"></span>
+                    <span class="rh-n">{{ p.count }}</span>
+                  </div>
+                  <div class="rh-row is-first" *ngIf="platforms.length === 0">
+                    <span class="rh-cursor">▶</span><span class="rh-name">CARREGANDO</span>
+                  </div>
+                </div>
+
+                <p class="rh-press">PRESS START<span class="blink">_</span></p>
+              </div>
+            </div>
+            <div class="rh-stand"></div>
+          </div>
+
         </div>
 
-        <div class="hero-content">
-          <span class="hero-chip" *ngIf="totalGames > 0">
-            <span class="live-dot"></span>{{ totalGames }} jogos disponíveis
-          </span>
-
-          <h1 class="hero-title">archv.rooms</h1>
-
-          <p class="hero-sub">
-            Jogue os clássicos direto no navegador,
-            <span class="rotator">
-              <span class="rotator-list">
-                <span>com amigos</span>
-                <span>sem instalar nada</span>
-                <span>de qualquer lugar</span>
-                <span>com seus saves</span>
-                <span>com amigos</span>
-              </span>
-            </span>
-          </p>
-
-          <div class="hero-actions">
-            <button class="btn btn-solid btn-lg" (click)="onInitializeLink()">
-              {{ isLoggedIn ? 'Abrir biblioteca' : 'Criar conta grátis' }}
-            </button>
-            <button class="btn btn-ghost btn-lg" (click)="navigate(isLoggedIn ? '/pricing' : '/library')">
-              {{ isLoggedIn ? 'Ver planos' : 'Ver catálogo' }}
-            </button>
+        <div class="rh-ticker" *ngIf="platforms.length > 0">
+          <div class="rh-ticker-track">
+            <span *ngFor="let p of platforms">{{ p.name }}</span>
+            <span *ngFor="let p of platforms" aria-hidden="true">{{ p.name }}</span>
           </div>
         </div>
-
-        <div class="scroll-hint"><span class="scroll-hint__dot"></span></div>
       </section>
 
       <!-- ACERVO -->
       <section class="section" *ngIf="isLoggedIn">
         <div class="section-header" appReveal>
-          <h2 class="section-title">Acervo</h2>
+          <span class="section-tag">01</span>
+          <h2 class="section-title">Seu acervo</h2>
           <span class="section-meta" *ngIf="!loadingGames">{{ games.length }} títulos</span>
           <span class="section-link" (click)="navigate('/library')">ver tudo →</span>
         </div>
@@ -181,7 +211,7 @@
           <span class="stat-lbl">plataformas</span>
         </div>
         <div class="stat" appReveal [style.--i]="2">
-          <span class="stat-num stat-live"><span class="live-dot"></span>online</span>
+          <span class="stat-num stat-live"><span class="live-dot"></span>ONLINE</span>
           <span class="stat-lbl">catálogo atualizado</span>
         </div>
       </section>
@@ -189,6 +219,7 @@
       <!-- PLATAFORMAS -->
       <section class="section platforms-section" *ngIf="platforms.length > 0">
         <div class="section-header" appReveal>
+          <span class="section-tag">02</span>
           <h2 class="section-title">Plataformas</h2>
           <span class="section-meta">{{ platforms.length }} disponíveis</span>
           <span class="section-link" (click)="navigate('/library')">ver biblioteca →</span>
@@ -209,18 +240,48 @@
         >
           <div class="platforms-track" [class.paused]="carouselPaused" [class.dragging]="isDragging">
             <div class="platform-card" *ngFor="let p of platforms" (click)="navigate('/library')">
-              <div class="platform-info">
-                <span class="platform-name">{{ p.name }}</span>
-                <span class="platform-count">{{ p.count }} títulos</span>
-              </div>
+              <span class="platform-notch"></span>
+              <span class="platform-name">{{ p.name }}</span>
+              <span class="platform-count">{{ p.count }} títulos</span>
               <div class="platform-bar"><div class="platform-bar-fill" [style.width.%]="p.pct"></div></div>
             </div>
             <div class="platform-card" *ngFor="let p of platforms" (click)="navigate('/library')" aria-hidden="true">
-              <div class="platform-info">
-                <span class="platform-name">{{ p.name }}</span>
-                <span class="platform-count">{{ p.count }} títulos</span>
-              </div>
+              <span class="platform-notch"></span>
+              <span class="platform-name">{{ p.name }}</span>
+              <span class="platform-count">{{ p.count }} títulos</span>
               <div class="platform-bar"><div class="platform-bar-fill" [style.width.%]="p.pct"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMO FUNCIONA -->
+      <section class="section">
+        <div class="section-header" appReveal>
+          <span class="section-tag">03</span>
+          <h2 class="section-title">Como funciona</h2>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-slot" appReveal>
+            <div class="step-card">
+              <span class="step-n">1</span>
+              <h3>Escolha um jogo</h3>
+              <p>Navegue pelo catálogo de cartuchos clássicos e abra o que quiser.</p>
+            </div>
+          </div>
+          <div class="step-slot" appReveal [style.--i]="1">
+            <div class="step-card">
+              <span class="step-n">2</span>
+              <h3>Crie uma sala</h3>
+              <p>Gere um link, chame os amigos e comecem a partida juntos.</p>
+            </div>
+          </div>
+          <div class="step-slot" appReveal [style.--i]="2">
+            <div class="step-card">
+              <span class="step-n">3</span>
+              <h3>Jogue e dispute</h3>
+              <p>Salve o progresso e compare seus recordes no placar global.</p>
             </div>
           </div>
         </div>
@@ -229,6 +290,7 @@
       <!-- RECURSOS -->
       <section class="section features">
         <div class="section-header" appReveal>
+          <span class="section-tag">04</span>
           <h2 class="section-title">Feito para jogar junto</h2>
         </div>
 
@@ -262,16 +324,17 @@
       <!-- CTA -->
       <section class="cta-section">
         <div class="cta-inner" appReveal>
+          <p class="cta-kicker">INSERT COIN</p>
           <h2 class="cta-title">Um arquivo vivo da história dos games.</h2>
           <p class="cta-body">
-            O <span class="cta-brand">archv.rooms</span> cataloga e distribui ROMs verificadas,
+            O archv.rooms cataloga e distribui ROMs verificadas,
             exatamente como foram concebidas. Conecte-se e faça parte.
           </p>
           <div class="cta-actions">
-            <button class="btn btn-solid btn-lg" (click)="onInitializeLink()">
-              {{ isLoggedIn ? 'Abrir biblioteca' : 'Criar conta grátis' }}
+            <button class="px-btn px-btn--light" (click)="onInitializeLink()">
+              ▶ {{ isLoggedIn ? 'Abrir biblioteca' : 'Começar grátis' }}
             </button>
-            <button class="btn btn-ghost btn-lg" (click)="navigate('/pricing')">Ver planos</button>
+            <button class="px-btn px-btn--ghost" (click)="navigate('/pricing')">Ver planos</button>
           </div>
         </div>
       </section>
