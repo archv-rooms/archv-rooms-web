@@ -147,7 +147,6 @@
       <!-- ESTANTE -->
       <section class="section cf-section" *ngIf="isLoggedIn">
         <div class="section-header" appReveal>
-          <span class="section-tag">▣</span>
           <h2 class="section-title">Sua estante</h2>
           <button class="section-link" (click)="navigate('/library')">Ver tudo →</button>
         </div>
@@ -162,6 +161,7 @@
             <div class="cf-cover" *ngFor="let g of coverGames; let i = index; trackBy: trackIdx"
                  [class.is-center]="i === coverIndex"
                  [class.cf-far]="coverOp(i) === 0"
+                 [class.cf-jump]="coverJump[i]"
                  [style.transform]="coverTf(i)"
                  [style.opacity]="coverOp(i)"
                  [style.z-index]="coverZ(i)"
@@ -205,7 +205,6 @@
       <!-- COMO FUNCIONA -->
       <section class="section">
         <div class="section-header" appReveal>
-          <span class="section-tag">▣</span>
           <h2 class="section-title">Do clique ao jogo</h2>
         </div>
 

@@ -60,8 +60,10 @@ export class HomeComponent implements OnInit, OnDestroy {
   // ── Estante (cover flow 3D, em loop) ──
   coverBase: Game[] = [];   // jogos reais
   coverGames: Game[] = [];  // lista usada no carrossel (repete se forem poucos)
-  coverPos = 0;
+  coverJump: boolean[] = []; // capas que acabaram de dar a volta (sem animação)
   coverDragging = false;
+  private _coverPos = 0;
+  private coverPrevOff: number[] = [];
   private coverStartX = 0;
   private coverStartPos = 0;
   private coverLastX = 0;
@@ -70,7 +72,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   private coverMoved = false;
   private coverWheelT = 0;
   private readonly coverStep = 170;
-  private readonly coverMin = 8; // mínimo de capas para o loop ficar suave
+  private readonly coverMin = 12; // mínimo de capas para o loop ficar suave
   private stageEl?: HTMLElement;
   private stageRaf = 0;
   private renderRaf = 0;
@@ -238,11 +240,42 @@ export class HomeComponent implements OnInit, OnDestroy {
       for (let r = 0; r < reps; r++) full = full.concat(list);
     }
     this.coverGames = full;
+    this.coverPrevOff = [];
+    this.coverJump = [];
     this.coverPos = 0;
   }
 
   private mod(a: number, n: number): number {
     return ((a % n) + n) % n;
+  }
+
+  // Posição do carrossel. Ao mudar, descobre quais capas deram a volta
+  // (pulam de um lado para o outro) para elas não "voarem" pela tela.
+  get coverPos(): number {
+    return this._coverPos;
+  }
+
+  set coverPos(v: number) {
+    const old = this._coverPos;
+    const n = this.coverGames.length;
+
+    if (this.coverLoop && n && this.coverPrevOff.length === n) {
+      const jump: boolean[] = [];
+      const prev: number[] = [];
+      for (let i = 0; i < n; i++) {
+        const now = this.offsetAt(i, v);
+        const expected = this.coverPrevOff[i] - (v - old);
+        jump.push(Math.abs(now - expected) > 0.01);
+        prev.push(now);
+      }
+      this.coverJump = jump;
+      this.coverPrevOff = prev;
+    } else {
+      this.coverJump = [];
+      this.coverPrevOff = n ? this.coverGames.map((_, i) => this.offsetAt(i, v)) : [];
+    }
+
+    this._coverPos = v;
   }
 
   get coverLoop(): boolean {
@@ -278,12 +311,16 @@ export class HomeComponent implements OnInit, OnDestroy {
   trackGame = (_: number, g: Game) => g.id;
   trackIdx = (i: number) => i;
 
-  // Distância da capa i até o centro (com volta no loop)
-  private coverOffset(i: number): number {
-    const raw = i - this.coverPos;
+  // Distância da capa i até o centro, para uma posição pos (com volta no loop)
+  private offsetAt(i: number, pos: number): number {
+    const raw = i - pos;
     if (!this.coverLoop) return raw;
     const n = this.coverGames.length;
     return this.mod(raw + n / 2, n) - n / 2;
+  }
+
+  private coverOffset(i: number): number {
+    return this.offsetAt(i, this._coverPos);
   }
 
   coverTf(i: number): string {
