@@ -1,14 +1,15 @@
-import { Component, inject, OnInit, OnDestroy, signal, HostListener } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, signal, computed, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LeaderboardService } from '../../core/services/leaderboard.service';
 import { FriendService } from '../../core/services/friend.service';
+import { RevealDirective } from '../../shared/scroll-fx.directive';
 
 @Component({
   selector: 'app-leaderboard',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RevealDirective],
   templateUrl: './leaderboard.component.html',
   styleUrls: ['./leaderboard.component.scss']
 })
@@ -21,6 +22,7 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   isLoggedIn = false;
   userName = '';
   isAdmin = false;
+  menuOpen = false;
 
   jumpscareActive = false;
   jumpscareVideoUrl = '/videos/hihi.mp4';
@@ -38,12 +40,30 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   isLoadingRanking = signal(false);
   isLoadingHistory = signal(false);
   isLoadingGames = signal(false);
+  rankingError = signal(false);
+  historyError = signal(false);
 
-  private animatedPositions = new Set<number>();
+  // pódio: ordem visual 2º, 1º, 3º (só com 3 ou mais jogadores)
+  podium = computed(() => {
+    const r = this.ranking();
+    if (r.length < 3) return [];
+    return [
+      { place: 2, entry: r[1] },
+      { place: 1, entry: r[0] },
+      { place: 3, entry: r[2] },
+    ];
+  });
+
+  // tabela: pula o top 3 só quando o pódio existe
+  tableRows = computed(() => {
+    const r = this.ranking();
+    const start = r.length >= 3 ? 3 : 0;
+    return r.slice(start).map((entry, i) => ({ pos: start + i, entry }));
+  });
 
   currentUser: any = this.parseCurrentUser();
 
-  // ── Player Profile Modal ──
+  // ── Modal do jogador ──
   playerProfile = signal<any>(null);
   isLoadingProfile = signal(false);
   showProfileModal = signal(false);
@@ -87,7 +107,28 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     localStorage.removeItem('@archv:user');
     this.isLoggedIn = false;
     this.userName = '';
+    this.menuOpen = false;
     this.router.navigate(['/home']);
+  }
+
+  // ── Menu do usuário ──
+  get userInitial(): string {
+    return (this.userName || '?').trim().charAt(0).toUpperCase();
+  }
+
+  toggleMenu(e: Event): void {
+    e.stopPropagation();
+    this.menuOpen = !this.menuOpen;
+  }
+
+  go(path: string): void {
+    this.menuOpen = false;
+    this.navigate(path);
+  }
+
+  @HostListener('document:click')
+  closeMenu(): void {
+    this.menuOpen = false;
   }
 
   navigate(path: string): void {
@@ -98,6 +139,7 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     return this.router.url === path;
   }
 
+  // ── Easter egg: 3 cliques rápidos no ícone Home ──
   onHomeIconClick(): void {
     this.eggClickCount++;
     clearTimeout(this.eggClickTimer);
@@ -123,7 +165,7 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     clearTimeout(this.jumpscareTimer);
   }
 
-  // ── Leaderboard ──
+  // ── Dados ──
   loadGames(): void {
     this.isLoadingGames.set(true);
     this.leaderboardService.getGames().subscribe({
@@ -137,26 +179,35 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
 
   loadRanking(): void {
     this.isLoadingRanking.set(true);
+    this.rankingError.set(false);
     this.ranking.set([]);
-    this.animatedPositions.clear();
     this.leaderboardService.getRanking(this.selectedGameId()).subscribe({
       next: (res) => {
         this.ranking.set(res.success && res.data.length > 0 ? res.data : []);
         this.isLoadingRanking.set(false);
       },
-      error: () => { this.ranking.set([]); this.isLoadingRanking.set(false); }
+      error: () => {
+        this.ranking.set([]);
+        this.rankingError.set(true);
+        this.isLoadingRanking.set(false);
+      }
     });
   }
 
   loadHistory(): void {
     this.isLoadingHistory.set(true);
+    this.historyError.set(false);
     this.history.set([]);
     this.leaderboardService.getHistory(this.selectedGameId()).subscribe({
       next: (res) => {
         this.history.set(res.success && res.data.length > 0 ? res.data : []);
         this.isLoadingHistory.set(false);
       },
-      error: () => { this.history.set([]); this.isLoadingHistory.set(false); }
+      error: () => {
+        this.history.set([]);
+        this.historyError.set(true);
+        this.isLoadingHistory.set(false);
+      }
     });
   }
 
@@ -167,28 +218,22 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     this.loadHistory();
   }
 
+  clearGameFilter(): void {
+    this.selectedGameId.set(undefined);
+    this.loadRanking();
+    this.loadHistory();
+  }
+
+  trackById = (_: number, item: any) => item?.id;
+  trackPod = (_: number, p: { place: number }) => p.place;
+  trackRow = (_: number, r: { pos: number; entry: any }) => r.entry?.userId ?? r.pos;
+
   formatTime(seconds: number): string {
     if (!seconds || seconds <= 0) return '00:00:00';
     const h = Math.floor(seconds / 3600);
     const m = Math.floor((seconds % 3600) / 60);
     const s = Math.floor(seconds % 60);
     return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
-  }
-
-  getAnimatedTime(seconds: number, position: number): string {
-    const formatted = this.formatTime(seconds);
-    const alreadyAnimated = this.animatedPositions.has(position);
-    if (!alreadyAnimated) {
-      this.animatedPositions.add(position);
-    }
-    return formatted
-      .split('')
-      .map((char, i) => {
-        if (char === ':') return `<span class="time-sep">:</span>`;
-        const delay = alreadyAnimated ? 0 : (i * 60);
-        return `<span class="time-digit" style="animation-delay:${delay}ms">${char}</span>`;
-      })
-      .join('');
   }
 
   getRankLabel(index: number): string {
@@ -203,7 +248,7 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     if (gameId) this.router.navigate(['/rooms', gameId]);
   }
 
-  // ── Player Profile Modal ──
+  // ── Modal do jogador ──
   openPlayerProfile(username: string, event?: Event): void {
     if (event) event.stopPropagation();
     if (!username) return;
@@ -241,6 +286,7 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
 
   @HostListener('document:keydown.escape')
   onEscPress(): void {
+    this.menuOpen = false;
     if (this.showProfileModal()) this.closeProfileModal();
   }
 }

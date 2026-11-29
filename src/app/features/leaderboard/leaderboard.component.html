@@ -1,62 +1,53 @@
-<div class="home-wrapper">
+<div class="lb-wrapper">
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
     <nav class="sidebar-nav">
 
-      <button class="nav-btn" [class.active]="isActive('/home')" title="Home" (click)="onHomeIconClick()">
+      <button class="nav-btn" [class.active]="isActive('/home')" data-label="Home" aria-label="Home" (click)="onHomeIconClick()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
           <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
         </svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/library')" title="Biblioteca" (click)="navigate('/library')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M3 6h18M3 10h18M3 14h12M3 18h8"/>
-        </svg>
+      <button class="nav-btn" [class.active]="isActive('/library')" data-label="Biblioteca" aria-label="Biblioteca" (click)="navigate('/library')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M3 10h18M3 14h12M3 18h8"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/pricing')" title="Planos" (click)="navigate('/pricing')">
+      <button class="nav-btn" [class.active]="isActive('/pricing')" data-label="Planos" aria-label="Planos" (click)="navigate('/pricing')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="12" cy="12" r="3"/>
           <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
         </svg>
       </button>
 
-      <button class="nav-btn" [class.donate-active]="isActive('/donate')" title="Apoiar" (click)="navigate('/donate')">
+      <button class="nav-btn" [class.donate-active]="isActive('/donate')" data-label="Apoiar" aria-label="Apoiar" (click)="navigate('/donate')">
         <svg class="heart-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 21C12 21 3 14.5 3 8.5a4.5 4.5 0 0 1 9-0.5 4.5 4.5 0 0 1 9 .5c0 6-9 12.5-9 12.5z"/>
         </svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/profile')" title="Perfil" *ngIf="isLoggedIn" (click)="navigate('/profile')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="8" r="4"/>
-          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-        </svg>
+      <button class="nav-btn" [class.active]="isActive('/profile')" data-label="Perfil" aria-label="Perfil" *ngIf="isLoggedIn" (click)="navigate('/profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/friends')" title="Amigos" *ngIf="isLoggedIn" (click)="navigate('/friends')">
+      <button class="nav-btn" [class.active]="isActive('/friends')" data-label="Amigos" aria-label="Amigos" *ngIf="isLoggedIn" (click)="navigate('/friends')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
           <path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/>
         </svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/leaderboard')" title="Placar" (click)="navigate('/leaderboard')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/>
-        </svg>
+      <button class="nav-btn" [class.active]="isActive('/leaderboard')" data-label="Placar" aria-label="Placar" (click)="navigate('/leaderboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/history')" title="Histórico" *ngIf="isLoggedIn" (click)="navigate('/history')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
-        </svg>
+      <button class="nav-btn" [class.active]="isActive('/history')" data-label="Histórico" aria-label="Histórico" *ngIf="isLoggedIn" (click)="navigate('/history')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
       </button>
 
-      <button class="nav-btn" title="Admin" *ngIf="isAdmin" (click)="navigate('/admin')">
+      <button class="nav-btn" [class.active]="isActive('/admin')" data-label="Admin" aria-label="Admin" *ngIf="isAdmin" (click)="navigate('/admin')">
         <svg class="star-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 2l3 7h7l-6 4.5 2.3 7L12 17l-6.3 3.5L8 13 2 8.5h7z"/>
         </svg>
@@ -68,267 +59,265 @@
   <!-- MAIN -->
   <main class="main-content">
 
-    <!-- TOPBAR -->
     <header class="topbar">
       <span class="topbar-brand">▣ ARCHV.ROOMS</span>
       <div class="topbar-right">
+
         <ng-container *ngIf="isLoggedIn">
-          <span class="topbar-user" (click)="navigate('/profile')">{{ userName }}</span>
-          <button class="btn btn-ghost btn-sm" (click)="logout()">sair</button>
+          <div class="user-menu">
+            <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
+              <span class="user-avatar">{{ userInitial }}</span>
+              <span class="user-name">{{ userName }}</span>
+              <span class="user-caret" [class.open]="menuOpen">▾</span>
+            </button>
+            <div class="user-drop" *ngIf="menuOpen" role="menu" (click)="$event.stopPropagation()">
+              <button role="menuitem" (click)="go('/profile')">Perfil</button>
+              <button role="menuitem" (click)="go('/history')">Histórico</button>
+              <button role="menuitem" (click)="go('/friends')">Amigos</button>
+              <button role="menuitem" *ngIf="isAdmin" (click)="go('/admin')">Admin</button>
+              <hr />
+              <button role="menuitem" class="danger" (click)="menuOpen = false; logout()">Sair</button>
+            </div>
+          </div>
         </ng-container>
+
         <ng-container *ngIf="!isLoggedIn">
-          <button class="btn btn-ghost btn-sm" (click)="navigate('/login')">entrar</button>
-          <button class="btn btn-outline btn-sm" (click)="navigate('/register')">cadastrar</button>
+          <button class="btn-sm" (click)="navigate('/login')">entrar</button>
+          <button class="btn-sm btn-sm--solid" (click)="navigate('/register')">criar conta</button>
         </ng-container>
+
       </div>
     </header>
 
     <div class="scroll-body">
 
-      <!-- FILTRO -->
-      <div class="section filter-section">
-        <div class="filter-bar">
-          <span class="section-label">placar global</span>
-          <select class="select-retro" (change)="onGameFilterChange($event)" [disabled]="isLoadingGames()">
-            <option value="">todos os jogos</option>
-            <option *ngFor="let game of games()" [value]="game.id">{{ game.title }}</option>
-          </select>
+      <!-- CABEÇALHO -->
+      <section class="lb-wrap lb-head">
+        <p class="lb-kicker"><span class="lb-led"></span>HIGH SCORES</p>
+        <h1 class="lb-title">Placar <span class="lb-hl">global</span></h1>
+        <p class="lb-sub">Quem passou mais tempo dentro dos jogos. Sobe no ranking jogando.</p>
+      </section>
+
+      <!-- FILTRO (fixo no topo ao rolar) -->
+      <div class="toolbar">
+        <div class="lb-wrap toolbar-in">
+          <label class="select">
+            <span>JOGO</span>
+            <select (change)="onGameFilterChange($event)" [disabled]="isLoadingGames()" aria-label="Filtrar por jogo">
+              <option value="">Todos os jogos</option>
+              <option *ngFor="let game of games(); trackBy: trackById" [value]="game.id" [selected]="selectedGameId() === game.id">{{ game.title }}</option>
+            </select>
+          </label>
+          <button class="link-btn" *ngIf="selectedGameId() !== undefined" (click)="clearGameFilter()">limpar filtro</button>
         </div>
       </div>
 
-      <div class="section leaderboard-layout">
+      <!-- CONTEÚDO -->
+      <section class="lb-wrap lb-grid">
 
         <!-- RANKING -->
-        <div class="panel ranking-panel">
-          <h3 class="panel-title">▶ ranking — top 50</h3>
+        <div class="card" appReveal>
+          <h3 class="card-title">Ranking <small>top 50</small></h3>
 
-          <p class="loading" *ngIf="isLoadingRanking()">carregando ranking...</p>
-          <p class="empty-state" *ngIf="!isLoadingRanking() && ranking().length === 0">
-            Nenhum dado de ranking disponível.
-          </p>
+          <div class="skel" *ngIf="isLoadingRanking()" aria-busy="true"><i></i><i></i><i></i><i></i><i></i></div>
 
-          <div *ngIf="!isLoadingRanking() && ranking().length > 0">
+          <div class="state" *ngIf="!isLoadingRanking() && rankingError()">
+            <span class="state-ico">!</span>
+            <b>Falha ao carregar</b>
+            <button class="px-btn px-btn--main px-btn--sm" (click)="loadRanking()">▶ Tentar de novo</button>
+          </div>
+
+          <div class="state" *ngIf="!isLoadingRanking() && !rankingError() && ranking().length === 0">
+            <span class="state-ico">?</span>
+            <b>Ninguém no ranking ainda</b>
+            <small>Jogue uma partida para aparecer aqui.</small>
+          </div>
+
+          <ng-container *ngIf="!isLoadingRanking() && !rankingError() && ranking().length > 0">
 
             <!-- PÓDIO -->
-            <div class="podium" *ngIf="ranking().length >= 3">
-              <div class="podium-grid">
-
-                <div class="podium-slot c2" (click)="openPlayerProfile(ranking()[1]?.username)">
-                  <div class="block b2">
-                    <div class="corner corner-tl"></div>
-                    <div class="corner corner-tr"></div>
-                    <div class="podium-avatar silver">{{ ranking()[1]?.username?.charAt(0)?.toUpperCase() }}</div>
-                    <span class="podium-name">{{ ranking()[1]?.username }}</span>
-                    <span class="podium-time" [innerHTML]="getAnimatedTime(ranking()[1]?.totalSeconds, 1)"></span>
-                  </div>
+            <div class="podium" *ngIf="podium().length === 3">
+              <div class="pod" *ngFor="let p of podium(); trackBy: trackPod" [ngClass]="'pod--' + p.place"
+                   tabindex="0" (click)="openPlayerProfile(p.entry.username)" (keydown.enter)="openPlayerProfile(p.entry.username)"
+                   [attr.aria-label]="'Ver perfil de ' + p.entry.username">
+                <div class="pod-block">
+                  <span class="pod-crown" *ngIf="p.place === 1" aria-hidden="true">★</span>
+                  <div class="pod-av">{{ p.entry.username?.charAt(0)?.toUpperCase() }}</div>
+                  <span class="pod-name">{{ p.entry.username }}</span>
+                  <span class="pod-time">{{ formatTime(p.entry.totalSeconds) }}</span>
                 </div>
-
-                <div class="podium-slot c1" (click)="openPlayerProfile(ranking()[0]?.username)">
-                  <div class="block b1">
-                    <div class="corner corner-tl"></div>
-                    <div class="corner corner-tr"></div>
-                    <div class="podium-avatar gold">{{ ranking()[0]?.username?.charAt(0)?.toUpperCase() }}</div>
-                    <span class="podium-name">{{ ranking()[0]?.username }}</span>
-                    <span class="podium-time" [innerHTML]="getAnimatedTime(ranking()[0]?.totalSeconds, 0)"></span>
-                  </div>
-                </div>
-
-                <div class="podium-slot c3" (click)="openPlayerProfile(ranking()[2]?.username)">
-                  <div class="block b3">
-                    <div class="corner corner-tl"></div>
-                    <div class="corner corner-tr"></div>
-                    <div class="podium-avatar bronze">{{ ranking()[2]?.username?.charAt(0)?.toUpperCase() }}</div>
-                    <span class="podium-name">{{ ranking()[2]?.username }}</span>
-                    <span class="podium-time" [innerHTML]="getAnimatedTime(ranking()[2]?.totalSeconds, 2)"></span>
-                  </div>
-                </div>
-
-              </div>
-
-              <div class="podium-floor"></div>
-
-              <div class="podium-base-row">
-                <div class="podium-base"><span class="medal silver">02</span><span class="medal-label">silver</span></div>
-                <div class="podium-base"><span class="medal gold">01</span><span class="medal-label">gold</span></div>
-                <div class="podium-base"><span class="medal bronze">03</span><span class="medal-label">bronze</span></div>
+                <span class="pod-place">{{ p.place }}º</span>
               </div>
             </div>
 
             <!-- TABELA -->
-            <div class="ranking-table">
-              <div class="ranking-row"
-                *ngFor="let entry of ranking(); let i = index"
-                [class.highlight]="isCurrentUser(entry.userId)"
-                [class.top3]="i < 3"
-                (click)="openPlayerProfile(entry.username)">
-                <span class="rank-position">{{ getRankLabel(i) }}</span>
-                <div class="rank-avatar">{{ entry.username?.charAt(0)?.toUpperCase() }}</div>
+            <div class="rank-list">
+              <div class="rank-row" *ngFor="let r of tableRows(); trackBy: trackRow"
+                   [class.me]="isCurrentUser(r.entry.userId)"
+                   [style.--i]="r.pos % 12"
+                   tabindex="0" (click)="openPlayerProfile(r.entry.username)" (keydown.enter)="openPlayerProfile(r.entry.username)">
+                <span class="rank-pos">{{ getRankLabel(r.pos) }}</span>
+                <div class="av">{{ r.entry.username?.charAt(0)?.toUpperCase() }}</div>
                 <div class="rank-info">
-                  <span class="rank-username">
-                    {{ entry.username }}
-                    <span class="you-tag" *ngIf="isCurrentUser(entry.userId)">você</span>
+                  <span class="rank-name">
+                    {{ r.entry.username }}
+                    <span class="you" *ngIf="isCurrentUser(r.entry.userId)">VOCÊ</span>
                   </span>
-                  <span class="rank-game" *ngIf="entry.gameName">{{ entry.gameName }}</span>
+                  <span class="rank-game" *ngIf="r.entry.gameName">{{ r.entry.gameName }}</span>
                 </div>
-                <span class="rank-time">{{ formatTime(entry.totalSeconds) }}</span>
+                <span class="rank-time">{{ formatTime(r.entry.totalSeconds) }}</span>
               </div>
             </div>
 
-          </div>
+          </ng-container>
         </div>
 
-        <!-- HISTÓRICO -->
-        <div class="panel history-panel">
-          <h3 class="panel-title">▶ partidas recentes</h3>
+        <!-- PARTIDAS RECENTES -->
+        <div class="card" appReveal [style.--i]="1">
+          <h3 class="card-title">Partidas recentes</h3>
 
-          <p class="loading" *ngIf="isLoadingHistory()">carregando...</p>
-          <p class="empty-state" *ngIf="!isLoadingHistory() && history().length === 0">
-            Nenhuma partida registrada.
-          </p>
+          <div class="skel" *ngIf="isLoadingHistory()" aria-busy="true"><i></i><i></i><i></i></div>
 
-          <div class="history-list" *ngIf="!isLoadingHistory() && history().length > 0">
-            <div class="history-card" *ngFor="let match of history()" (click)="navigateToGame(match.gameId)">
-              <div class="history-header">
-                <span class="history-game">{{ match.gameName || 'jogo desconhecido' }}</span>
-                <span class="history-time">{{ formatTime(match.durationSeconds) }}</span>
+          <div class="state" *ngIf="!isLoadingHistory() && historyError()">
+            <span class="state-ico">!</span>
+            <b>Falha ao carregar</b>
+            <button class="px-btn px-btn--main px-btn--sm" (click)="loadHistory()">▶ Tentar de novo</button>
+          </div>
+
+          <div class="state" *ngIf="!isLoadingHistory() && !historyError() && history().length === 0">
+            <span class="state-ico">?</span>
+            <b>Nenhuma partida registrada</b>
+          </div>
+
+          <div class="hist-list" *ngIf="!isLoadingHistory() && !historyError() && history().length > 0">
+            <div class="hist" *ngFor="let match of history(); let i = index"
+                 [style.--i]="i % 12" tabindex="0"
+                 (click)="navigateToGame(match.gameId)" (keydown.enter)="navigateToGame(match.gameId)">
+              <div class="hist-top">
+                <span class="hist-game">{{ match.gameName || 'jogo desconhecido' }}</span>
+                <span class="hist-time">{{ formatTime(match.durationSeconds) }}</span>
               </div>
-              <div class="history-footer">
-                <span class="history-user" (click)="openPlayerProfile(match.username, $event)">
-                  {{ match.username }}
-                </span>
-                <div class="history-footer-right">
-                  <span class="history-date">{{ match.playedAt | date:'dd/MM/yyyy HH:mm' }}</span>
-                  <span class="history-play-btn">▶ jogar</span>
-                </div>
+              <div class="hist-bot">
+                <button class="hist-user" (click)="openPlayerProfile(match.username, $event)">{{ match.username }}</button>
+                <span class="hist-date">{{ match.playedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                <span class="hist-go">▶ JOGAR</span>
               </div>
             </div>
           </div>
-
         </div>
 
-      </div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <div class="footer-brand-block">
+            <span class="footer-brand">▣ ARCHV.ROOMS</span>
+            <span class="footer-tagline">preservando a história dos games</span>
+          </div>
+          <div class="footer-links">
+            <span class="footer-link" (click)="navigate('/home')">home</span>
+            <span class="footer-link" (click)="navigate('/library')">biblioteca</span>
+            <span class="footer-link" (click)="navigate('/pricing')">planos</span>
+            <span class="footer-link" (click)="navigate('/about')">sobre</span>
+            <span class="footer-link" (click)="navigate('/terms')">termos</span>
+            <span class="footer-link" (click)="navigate('/privacy')">privacidade</span>
+          </div>
+          <span class="footer-copy">© 2026 archv.rooms</span>
+        </div>
+      </footer>
+
     </div>
   </main>
 
-  <div class="crt-overlay"></div>
-  <div class="scanlines"></div>
-
+  <!-- EASTER EGG -->
   <div class="jumpscare-overlay" *ngIf="jumpscareActive" (click)="dismissJumpscare()">
     <video class="jumpscare-video" [src]="jumpscareVideoUrl" autoplay playsinline></video>
   </div>
 
-  <!-- PLAYER PROFILE MODAL -->
-  <div class="modal-backdrop" *ngIf="showProfileModal()" (click)="closeProfileModal()">
-    <div class="profile-modal" (click)="$event.stopPropagation()">
+  <!-- MODAL DO JOGADOR -->
+  <div class="overlay" *ngIf="showProfileModal()" (click)="closeProfileModal()">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Perfil do jogador" (click)="$event.stopPropagation()">
 
-      <div class="modal-topbar">
-        <div class="modal-topbar-dots">
-          <span class="dot r"></span>
-          <span class="dot y"></span>
-          <span class="dot g"></span>
-          <span class="modal-topbar-title">ARCHV.ROOMS — PERFIL DO JOGADOR</span>
-        </div>
-        <button class="modal-close" (click)="closeProfileModal()">✕ fechar</button>
+      <div class="modal-head">
+        <span class="modal-tag">PLAYER</span>
+        <button class="ic" (click)="closeProfileModal()" aria-label="Fechar">✕</button>
       </div>
 
-      <div class="modal-loading" *ngIf="isLoadingProfile()">
-        carregando perfil...
+      <div class="skel skel--modal" *ngIf="isLoadingProfile()" aria-busy="true"><i></i><i></i><i></i></div>
+
+      <div class="state state--modal" *ngIf="!isLoadingProfile() && !playerProfile()">
+        <span class="state-ico">!</span>
+        <b>Não foi possível carregar o perfil</b>
       </div>
 
-      <ng-container *ngIf="!isLoadingProfile() && playerProfile()">
+      <ng-container *ngIf="!isLoadingProfile() && playerProfile() as pp">
 
-        <div class="mp-header">
-          <div class="mp-rank-badge"
-            [class.rank-1]="playerProfile().rank === 1"
-            [class.rank-2]="playerProfile().rank === 2"
-            [class.rank-3]="playerProfile().rank === 3">
-            # {{ playerProfile().rank < 10 ? '0' + playerProfile().rank : playerProfile().rank }} GLOBAL
+        <!-- topo -->
+        <div class="mp-top">
+          <div class="mp-av">
+            {{ pp.username?.charAt(0)?.toUpperCase() }}
+            <i class="mp-rank">{{ pp.rank }}</i>
           </div>
-          <div class="mp-avatar-wrap">
-            <div class="mp-avatar">{{ playerProfile().username?.charAt(0)?.toUpperCase() }}</div>
-            <div class="mp-avatar-rank">{{ playerProfile().rank }}</div>
+          <div class="mp-who">
+            <span class="mp-badge" [class.mp-badge--top]="pp.rank <= 3">#{{ pp.rank < 10 ? '0' + pp.rank : pp.rank }} GLOBAL</span>
+            <h2 class="mp-name">{{ pp.username }}</h2>
+            <p class="mp-meta">
+              favorito: <b>{{ pp.favoriteGame || '—' }}</b> · membro desde {{ pp.memberSince | date:'MMM yyyy' }}
+            </p>
           </div>
-          <div class="mp-info">
-            <div class="mp-name">{{ playerProfile().username }}</div>
-            <div class="mp-meta">
-              favorito: <span>{{ playerProfile().favoriteGame || '—' }}</span>
-              · membro desde {{ playerProfile().memberSince | date:'MMM yyyy' }}
+        </div>
+
+        <!-- números -->
+        <div class="mp-stats">
+          <div class="mp-stat"><b>{{ formatTime(pp.bestTime) }}</b><small>melhor tempo</small></div>
+          <div class="mp-stat"><b>{{ pp.totalMatches }}</b><small>partidas</small></div>
+          <div class="mp-stat"><b>{{ pp.totalGames }}</b><small>jogos</small></div>
+          <div class="mp-stat"><b>#{{ pp.rank }}</b><small>ranking</small></div>
+        </div>
+
+        <!-- histórico -->
+        <div class="mp-sec">
+          <h3 class="mp-title">Histórico de jogos</h3>
+          <div class="mp-game" *ngFor="let g of pp.recentMatches; let i = index"
+               tabindex="0" (click)="navigateToGame(g.gameId); closeProfileModal()" (keydown.enter)="navigateToGame(g.gameId); closeProfileModal()">
+            <span class="mp-pos">{{ (i + 1) < 10 ? '0' + (i + 1) : (i + 1) }}</span>
+            <span class="mp-gname">{{ g.gameName }}</span>
+            <span class="mp-fav" *ngIf="g.gameName === pp.favoriteGame">FAVORITO</span>
+            <span class="mp-gtime">{{ formatTime(g.durationSeconds) }}</span>
+            <span class="mp-gdate">{{ g.playedAt | date:'dd/MM/yy' }}</span>
+          </div>
+          <p class="mp-empty" *ngIf="!pp.recentMatches?.length">Nenhuma partida registrada.</p>
+        </div>
+
+        <!-- comparar -->
+        <div class="mp-sec" *ngIf="isLoggedIn && !isCurrentUser(pp.userId)">
+          <h3 class="mp-title">Comparar com você</h3>
+          <p class="mp-empty" *ngIf="!pp.commonGames?.length">Nenhum jogo em comum ainda.</p>
+
+          <div class="vs" *ngFor="let g of pp.commonGames">
+            <div class="vs-side">
+              <span class="vs-lbl">você</span>
+              <span class="vs-time" [class.win]="g.yourTime <= g.theirTime">{{ formatTime(g.yourTime) }}</span>
+            </div>
+            <div class="vs-mid"><b>VS</b><small>{{ g.gameName }}</small></div>
+            <div class="vs-side vs-side--r">
+              <span class="vs-lbl">{{ pp.username }}</span>
+              <span class="vs-time" [class.win]="g.theirTime <= g.yourTime">{{ formatTime(g.theirTime) }}</span>
             </div>
           </div>
         </div>
 
-        <div class="mp-section">
-          <div class="mp-section-header">estatísticas gerais</div>
-          <div class="mp-stats-grid">
-            <div class="mp-stat">
-              <div class="mp-stat-num">{{ formatTime(playerProfile().bestTime) }}</div>
-              <div class="mp-stat-lbl">melhor tempo</div>
-            </div>
-            <div class="mp-stat">
-              <div class="mp-stat-num">{{ playerProfile().totalMatches }}</div>
-              <div class="mp-stat-lbl">partidas</div>
-            </div>
-            <div class="mp-stat">
-              <div class="mp-stat-num">{{ playerProfile().totalGames }}</div>
-              <div class="mp-stat-lbl">jogos</div>
-            </div>
-            <div class="mp-stat">
-              <div class="mp-stat-num">#{{ playerProfile().rank }}</div>
-              <div class="mp-stat-lbl">ranking</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="mp-section">
-          <div class="mp-section-header">histórico de jogos</div>
-          <div class="mp-games">
-            <div class="mp-game-row"
-              *ngFor="let g of playerProfile().recentMatches; let i = index"
-              (click)="navigateToGame(g.gameId); closeProfileModal()">
-              <span class="mp-game-pos">{{ (i + 1) < 10 ? '0' + (i + 1) : (i + 1) }}</span>
-              <span class="mp-game-name">{{ g.gameName }}</span>
-              <span class="mp-game-fav" *ngIf="g.gameName === playerProfile().favoriteGame">favorito</span>
-              <span class="mp-game-time">{{ formatTime(g.durationSeconds) }}</span>
-              <span class="mp-game-date">{{ g.playedAt | date:'dd/MM/yy' }}</span>
-              <span class="mp-game-arrow">▶</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="mp-section" *ngIf="isLoggedIn && !isCurrentUser(playerProfile().userId)">
-          <div class="mp-section-header">comparar com você</div>
-
-          <div class="mp-empty-compare" *ngIf="!playerProfile().commonGames?.length">
-            nenhum jogo em comum ainda
-          </div>
-
-          <div class="mp-compare-row" *ngFor="let g of playerProfile().commonGames">
-            <div class="mp-compare-side">
-              <div class="mp-compare-game">{{ g.gameName }}</div>
-              <div class="mp-compare-time" [class.win]="g.yourTime <= g.theirTime" [class.lose]="g.yourTime > g.theirTime">
-                {{ formatTime(g.yourTime) }}
-              </div>
-            </div>
-            <div class="mp-compare-vs">VS</div>
-            <div class="mp-compare-side right">
-              <div class="mp-compare-game">{{ playerProfile().username }}</div>
-              <div class="mp-compare-time" [class.win]="g.theirTime <= g.yourTime" [class.lose]="g.theirTime > g.yourTime">
-                {{ formatTime(g.theirTime) }}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- BOTÃO ADICIONAR AMIGO -->
-        <div class="mp-actions" *ngIf="isLoggedIn && !isCurrentUser(playerProfile().userId)">
-          <button
-            class="mp-btn mp-btn-friend"
-            (click)="sendFriendRequest()"
-            [disabled]="friendRequestStatus() === 'loading' || friendRequestStatus() === 'sent'">
-            <span *ngIf="friendRequestStatus() === 'idle'">+ adicionar amigo</span>
-            <span *ngIf="friendRequestStatus() === 'loading'">enviando...</span>
-            <span *ngIf="friendRequestStatus() === 'sent'">✓ convite enviado</span>
-            <span *ngIf="friendRequestStatus() === 'error'">erro — tentar novamente</span>
+        <!-- ação -->
+        <div class="mp-actions" *ngIf="isLoggedIn && !isCurrentUser(pp.userId)">
+          <button class="px-btn px-btn--main" (click)="sendFriendRequest()"
+                  [disabled]="friendRequestStatus() === 'loading' || friendRequestStatus() === 'sent'">
+            <ng-container [ngSwitch]="friendRequestStatus()">
+              <span *ngSwitchCase="'loading'">Enviando…</span>
+              <span *ngSwitchCase="'sent'">✓ Convite enviado</span>
+              <span *ngSwitchCase="'error'">Erro · tentar de novo</span>
+              <span *ngSwitchDefault>+ Adicionar amigo</span>
+            </ng-container>
           </button>
         </div>
 
