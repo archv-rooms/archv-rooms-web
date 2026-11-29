@@ -4,67 +4,50 @@
   <aside class="sidebar">
     <nav class="sidebar-nav">
 
-      <!-- Home -->
-      <button class="nav-btn" title="Home" (click)="navigate('/home')">
+      <button class="nav-btn" [class.active]="isActive('/home')" data-label="Home" aria-label="Home" (click)="navigate('/home')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
           <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
         </svg>
       </button>
 
-      <!-- Biblioteca -->
-      <button class="nav-btn active" title="Biblioteca" (click)="navigate('/library')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M3 6h18M3 10h18M3 14h12M3 18h8"/>
-        </svg>
+      <button class="nav-btn" [class.active]="isActive('/library')" data-label="Biblioteca" aria-label="Biblioteca" (click)="navigate('/library')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M3 10h18M3 14h12M3 18h8"/></svg>
       </button>
 
-      <!-- Planos -->
-      <button class="nav-btn" title="Planos" (click)="navigate('/pricing')">
+      <button class="nav-btn" [class.active]="isActive('/pricing')" data-label="Planos" aria-label="Planos" (click)="navigate('/pricing')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="12" cy="12" r="3"/>
           <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
         </svg>
       </button>
 
-      <!-- Apoiar -->
-      <button class="nav-btn" [class.donate-active]="isActive('/donate')" title="Apoiar" (click)="navigate('/donate')">
+      <button class="nav-btn" [class.donate-active]="isActive('/donate')" data-label="Apoiar" aria-label="Apoiar" (click)="navigate('/donate')">
         <svg class="heart-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 21C12 21 3 14.5 3 8.5a4.5 4.5 0 0 1 9-0.5 4.5 4.5 0 0 1 9 .5c0 6-9 12.5-9 12.5z"/>
         </svg>
       </button>
 
-      <!-- Perfil (só quando logado) -->
-      <button class="nav-btn" title="Perfil" *ngIf="isLoggedIn" (click)="navigate('/profile')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="8" r="4"/>
-          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-        </svg>
+      <button class="nav-btn" [class.active]="isActive('/profile')" data-label="Perfil" aria-label="Perfil" *ngIf="isLoggedIn" (click)="navigate('/profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/friends')" title="Amigos" *ngIf="isLoggedIn" (click)="navigate('/friends')">
+      <button class="nav-btn" [class.active]="isActive('/friends')" data-label="Amigos" aria-label="Amigos" *ngIf="isLoggedIn" (click)="navigate('/friends')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
           <path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/>
         </svg>
       </button>
 
-      <!-- Leaderboard -->
-<button class="nav-btn" [class.active]="isActive('/leaderboard')" title="Leaderboard" *ngIf="isLoggedIn" (click)="navigate('/leaderboard')">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-  <path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/>
-</svg>
-</button>
-
-      <button class="nav-btn" title="Histórico" *ngIf="isLoggedIn" (click)="navigate('/history')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
-        </svg>
+      <button class="nav-btn" [class.active]="isActive('/leaderboard')" data-label="Leaderboard" aria-label="Leaderboard" *ngIf="isLoggedIn" (click)="navigate('/leaderboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/></svg>
       </button>
 
+      <button class="nav-btn" [class.active]="isActive('/history')" data-label="Histórico" aria-label="Histórico" *ngIf="isLoggedIn" (click)="navigate('/history')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      </button>
 
-      <!-- Admin -->
-      <button class="nav-btn" title="Admin" *ngIf="isAdmin" (click)="navigate('/admin')">
+      <button class="nav-btn" [class.active]="isActive('/admin')" data-label="Admin" aria-label="Admin" *ngIf="isAdmin" (click)="navigate('/admin')">
         <svg class="star-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 2l3 7h7l-6 4.5 2.3 7L12 17l-6.3 3.5L8 13 2 8.5h7z"/>
         </svg>
@@ -73,121 +56,181 @@
     </nav>
   </aside>
 
-  <div class="main-content">
+  <!-- MAIN -->
+  <main class="main-content">
 
     <header class="topbar">
       <span class="topbar-brand">▣ ARCHV.ROOMS</span>
       <div class="topbar-right">
 
         <ng-container *ngIf="isLoggedIn">
-          <button class="notif-btn" (click)="navigate('/notifications')" title="Notificações">
+          <button class="notif-btn" (click)="navigate('/notifications')" title="Notificações" aria-label="Notificações">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="20" height="20">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
             </svg>
             <span class="notif-badge" *ngIf="unreadCount > 0"></span>
           </button>
-          <span class="topbar-user" (click)="navigate('/profile')" title="Ver perfil">{{ userName }}</span>
-          <button class="btn btn-ghost btn-sm" (click)="logout()">sair</button>
+
+          <div class="user-menu">
+            <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
+              <span class="user-avatar">{{ userInitial }}</span>
+              <span class="user-name">{{ userName }}</span>
+              <span class="user-caret" [class.open]="menuOpen">▾</span>
+            </button>
+            <div class="user-drop" *ngIf="menuOpen" role="menu" (click)="$event.stopPropagation()">
+              <button role="menuitem" (click)="go('/profile')">Perfil</button>
+              <button role="menuitem" (click)="go('/history')">Histórico</button>
+              <button role="menuitem" (click)="go('/friends')">Amigos</button>
+              <button role="menuitem" *ngIf="isAdmin" (click)="go('/admin')">Admin</button>
+              <hr />
+              <button role="menuitem" class="danger" (click)="menuOpen = false; logout()">Sair</button>
+            </div>
+          </div>
         </ng-container>
 
         <ng-container *ngIf="!isLoggedIn">
-          <button class="btn btn-ghost btn-sm" (click)="navigate('/login')">entrar</button>
-          <button class="btn btn-outline btn-sm" (click)="navigate('/register')">cadastrar</button>
+          <button class="btn-sm" (click)="navigate('/login')">entrar</button>
+          <button class="btn-sm btn-sm--solid" (click)="navigate('/register')">criar conta</button>
         </ng-container>
 
       </div>
     </header>
 
-    <div class="filter-bar">
-      <div class="filter-left">
-        <span class="filter-icon">▼</span>
-        <span class="filter-label">FILTRAR_POR_PLATAFORMA:</span>
-        <button
-          class="filter-btn"
-          *ngFor="let f of filters"
-          [class.active]="activeFilter === f.value"
-          (click)="setFilter(f.value)">
-          {{ f.label }}
-        </button>
-      </div>
-      <div class="filter-right">
-        <button
-          class="filter-btn"
-          [class.active]="showOnlyFavorites"
-          (click)="toggleShowFavorites()">
-          ★ FAVORITOS
-        </button>
-        <span class="result-count">{{ filteredGames.length }} JOGOS_ENCONTRADOS</span>
-      </div>
-    </div>
+    <div class="scroll-body">
 
-    <div class="search-bar">
-      <span class="search-icon">⌕</span>
-      <input
-        class="search-input"
-        type="text"
-        placeholder="BUSCAR_JOGO..."
-        [(ngModel)]="searchQuery"
-        (input)="onSearch()" />
-      <span class="search-clear" *ngIf="searchQuery" (click)="clearSearch()">✕</span>
-    </div>
+      <!-- CABEÇALHO -->
+      <section class="lib-wrap lib-head">
+        <p class="lib-kicker"><span class="lib-led"></span>SELECT GAME</p>
+        <h1 class="lib-title">Escolha seu <span class="lib-hl">cartucho</span></h1>
 
-    <div class="library-body">
+        <ul class="lib-stats" *ngIf="isLoggedIn && !loadingGames && !gamesError && games.length > 0">
+          <li><b>{{ games.length }}</b> jogos</li>
+          <li><b>{{ filters.length - 1 }}</b> consoles</li>
+          <li><b>{{ favoriteIds.size }}</b> favoritos</li>
+        </ul>
+      </section>
 
-      <div class="loading-state" *ngIf="loadingGames">
-        <div class="loading-dots">
-          <span></span><span></span><span></span>
-        </div>
-        <p class="loading-text">CARREGANDO ACERVO...</p>
-      </div>
+      <!-- TOOLBAR (fixa no topo ao rolar) -->
+      <div class="toolbar" *ngIf="isLoggedIn && !gamesError">
+        <div class="lib-wrap toolbar-in">
 
-      <div class="error-state" *ngIf="gamesError && !loadingGames">
-        <span class="error-icon">⚠</span>
-        <p>{{ gamesError }}</p>
-        <button class="btn btn-outline btn-sm" (click)="loadGames()">TENTAR_NOVAMENTE</button>
-      </div>
+          <div class="toolbar-row">
+            <label class="search">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input #searchInput class="search-input" type="text" placeholder="Buscar jogo ou console…"
+                     [ngModel]="searchQuery" (ngModelChange)="onSearchChange($event)"
+                     (keydown.escape)="clearSearch()" aria-label="Buscar jogo" />
+              <kbd *ngIf="!searchQuery">/</kbd>
+              <button class="search-clear" *ngIf="searchQuery" (click)="clearSearch()" aria-label="Limpar busca">✕</button>
+            </label>
 
-      <div class="locked-state" *ngIf="!isLoggedIn && !loadingGames">
-        <p class="lock-title">ACESSO NEGADO</p>
-        <p class="lock-sub">Faça login para acessar sua biblioteca.</p>
-        <button class="btn btn-outline" (click)="navigate('/login')">ENTRAR</button>
-      </div>
+            <label class="sort">
+              <span>ORDEM</span>
+              <select [ngModel]="sortBy" (ngModelChange)="setSort($event)" aria-label="Ordenar por">
+                <option value="default">Padrão</option>
+                <option value="az">A → Z</option>
+                <option value="za">Z → A</option>
+              </select>
+            </label>
 
-      <div class="games-grid" *ngIf="isLoggedIn && !loadingGames && !gamesError">
-
-        <div class="no-results" *ngIf="filteredGames.length === 0">
-          <p class="no-results-text">Nenhum jogo encontrado para "{{ searchQuery }}"</p>
-        </div>
-
-        <div class="game-card" *ngFor="let game of filteredGames" (click)="onGameClick(game)">
-          <div class="game-thumb">
-            <img [src]="game.image" [alt]="game.title" (error)="onImgError($event)" />
-            <div class="card-scanline"></div>
-            <div class="card-overlay">
-              <span class="overlay-text">ABRIR</span>
-            </div>
-            <span class="console-badge">{{ game.console }}</span>
-            <button
-              class="favorite-btn"
-              [class.active]="isFavorite(game.id)"
-              (click)="toggleFavorite(game, $event)">
-              ★
+            <button class="fav-toggle" [class.on]="showOnlyFavorites" [attr.aria-pressed]="showOnlyFavorites" (click)="toggleShowFavorites()">
+              ★ Favoritos
             </button>
           </div>
-          <div class="game-info">
-            <p class="game-title">{{ game.title }}</p>
-            <div class="game-meta">
-              <span class="meta-item">{{ game.console }}</span>
+
+          <div class="toolbar-row toolbar-row--chips">
+            <div class="chips" role="group" aria-label="Filtrar por console">
+              <button class="chip" *ngFor="let f of filters; trackBy: trackFilter"
+                      [class.on]="activeFilter === f.value" (click)="setFilter(f.value)">
+                {{ f.label }}<small>{{ f.count }}</small>
+              </button>
             </div>
+
+            <div class="toolbar-count">
+              <span>{{ filteredGames.length }} de {{ games.length }}</span>
+              <button class="link-btn" *ngIf="hasActiveFilters" (click)="clearFilters()">limpar filtros</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- CONTEÚDO -->
+      <section class="lib-wrap lib-body">
+
+        <!-- carregando -->
+        <div class="games-grid" *ngIf="loadingGames" aria-busy="true">
+          <div class="card card--skel" *ngFor="let s of skeletons">
+            <div class="card-thumb"></div>
+            <div class="card-info"><i></i><i></i></div>
           </div>
         </div>
 
-      </div>
+        <!-- erro -->
+        <div class="state" *ngIf="gamesError && !loadingGames">
+          <span class="state-ico">!</span>
+          <h2 class="state-title">Falha ao carregar</h2>
+          <p class="state-sub">{{ gamesError }}</p>
+          <button class="px-btn px-btn--main" (click)="loadGames()">▶ Tentar de novo</button>
+        </div>
+
+        <!-- deslogado -->
+        <div class="state" *ngIf="!isLoggedIn && !loadingGames">
+          <span class="state-ico">⌧</span>
+          <h2 class="state-title">Acesso negado</h2>
+          <p class="state-sub">Faça login para abrir sua biblioteca.</p>
+          <button class="px-btn px-btn--main" (click)="navigate('/login')">▶ Entrar</button>
+        </div>
+
+        <ng-container *ngIf="isLoggedIn && !loadingGames && !gamesError">
+
+          <!-- vazio -->
+          <div class="state" *ngIf="filteredGames.length === 0">
+            <span class="state-ico">{{ showOnlyFavorites && favoriteIds.size === 0 ? '★' : '?' }}</span>
+            <h2 class="state-title">{{ showOnlyFavorites && favoriteIds.size === 0 ? 'Nenhum favorito ainda' : 'Nada encontrado' }}</h2>
+            <p class="state-sub">
+              {{ showOnlyFavorites && favoriteIds.size === 0
+                  ? 'Clique na estrela de um jogo para guardar ele aqui.'
+                  : 'Tente outro nome ou limpe os filtros.' }}
+            </p>
+            <button class="px-btn" *ngIf="hasActiveFilters" (click)="clearFilters()">Limpar filtros</button>
+          </div>
+
+          <!-- grade -->
+          <div class="games-grid" *ngIf="filteredGames.length > 0">
+            <div class="card-slot" *ngFor="let game of filteredGames; let i = index; trackBy: trackGame"
+                 appReveal [style.--i]="i % 6">
+              <article class="card" appTilt tabindex="0"
+                       [attr.aria-label]="'Abrir ' + game.title"
+                       (click)="onGameClick(game)" (keydown.enter)="onGameClick(game)">
+
+                <div class="card-thumb">
+                  <img [src]="game.image" [alt]="game.title" loading="lazy" draggable="false" (error)="onImgError($event)" />
+                  <span class="card-badge">{{ game.console }}</span>
+
+                  <button class="card-fav" [class.active]="isFavorite(game.id)"
+                          [attr.aria-pressed]="isFavorite(game.id)" aria-label="Favoritar"
+                          (click)="toggleFavorite(game, $event)">★</button>
+
+                  <div class="card-play"><span>▶ JOGAR</span></div>
+                  <span class="card-glow"></span>
+                </div>
+
+                <div class="card-info">
+                  <h3 class="card-title">{{ game.title }}</h3>
+                  <div class="card-meta">
+                    <span>{{ game.console }}</span>
+                    <span>#{{ game.id.toString().padStart(6, '0') }}</span>
+                  </div>
+                </div>
+
+              </article>
+            </div>
+          </div>
+
+        </ng-container>
+      </section>
+
     </div>
-
-  </div>
-
-  <div class="crt-overlay"></div>
-  <div class="scanlines"></div>
+  </main>
 </div>

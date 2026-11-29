@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, HostListener, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -7,6 +7,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../../environments/environments';
 import { AuthService } from '../../core/services/auth.service';
 import { NotificationService } from '../../core/services/notification.service';
+import { RevealDirective, TiltDirective } from '../../shared/scroll-fx.directive';
 
 interface Game {
   id: number;
@@ -17,19 +18,51 @@ interface Game {
   planId?: number;
 }
 
+interface FilterChip {
+  value: string;
+  label: string;
+  count: number;
+}
+
+type SortBy = 'default' | 'az' | 'za';
+
+// apelidos de cada plataforma (o backend manda siglas como SFC, FC, GBC, MD…)
+const PLATFORMS: { key: string; label: string; aliases: string[] }[] = [
+  { key: 'nes',  label: 'NES',        aliases: ['nes', 'fc', 'famicom'] },
+  { key: 'snes', label: 'SNES',       aliases: ['snes', 'sfc', 'superfamicom', 'supernintendo'] },
+  { key: 'gb',   label: 'GAME BOY',   aliases: ['gb', 'gbc', 'gameboy', 'gameboycolor'] },
+  { key: 'gba',  label: 'GBA',        aliases: ['gba', 'gameboyadvance'] },
+  { key: 'n64',  label: 'N64',        aliases: ['n64', 'nintendo64'] },
+  { key: 'ps1',  label: 'PS1',        aliases: ['ps1', 'psx', 'playstation'] },
+  { key: 'md',   label: 'MEGA DRIVE', aliases: ['md', 'megadrive', 'genesis', 'segagenesis'] },
+];
+
+const norm = (s: string): string => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+function platformOf(consoleName: string): { key: string; label: string } {
+  const n = norm(consoleName);
+  const p = PLATFORMS.find(x => x.aliases.includes(n));
+  return p
+    ? { key: p.key, label: p.label }
+    : { key: n || 'outros', label: (consoleName || 'OUTROS').toUpperCase() };
+}
+
 @Component({
   selector: 'app-library',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RevealDirective, TiltDirective],
   templateUrl: './library.component.html',
   styleUrls: ['./library.component.scss']
 })
 export class LibraryComponent implements OnInit {
 
+  @ViewChild('searchInput') searchInput?: ElementRef<HTMLInputElement>;
+
   isLoggedIn = false;
   userName = '';
   isAdmin = false;
   unreadCount = 0;
+  menuOpen = false;
 
   games: Game[] = [];
   filteredGames: Game[] = [];
@@ -42,17 +75,10 @@ export class LibraryComponent implements OnInit {
 
   searchQuery = '';
   activeFilter = 'all';
+  sortBy: SortBy = 'default';
 
-  filters = [
-    { label: 'TODOS', value: 'all' },
-    { label: 'NES',   value: 'nes' },
-    { label: 'SNES',  value: 'snes' },
-    { label: 'GBA',   value: 'gba' },
-    { label: 'PS1',   value: 'ps1' },
-    { label: 'N64',   value: 'n64' },
-    { label: 'MEGA DRIVE', value: 'mega drive' },
-    { label: 'GAME BOY',   value: 'game boy'  },
-  ];
+  filters: FilterChip[] = [{ value: 'all', label: 'TODOS', count: 0 }];
+  skeletons = Array.from({ length: 12 });
 
   constructor(
     private router: Router,
@@ -78,6 +104,7 @@ export class LibraryComponent implements OnInit {
     this.notificationService.getUnreadCount().subscribe({
       next: (res) => {
         if (res.success) this.unreadCount = res.data.count;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -88,6 +115,38 @@ export class LibraryComponent implements OnInit {
     this.userName = '';
     this.games = [];
     this.filteredGames = [];
+    this.menuOpen = false;
+  }
+
+  // ── Menu do usuário ──
+  get userInitial(): string {
+    return (this.userName || '?').trim().charAt(0).toUpperCase();
+  }
+
+  toggleMenu(e: Event): void {
+    e.stopPropagation();
+    this.menuOpen = !this.menuOpen;
+  }
+
+  go(path: string): void {
+    this.menuOpen = false;
+    this.navigate(path);
+  }
+
+  @HostListener('document:click')
+  @HostListener('document:keydown.escape')
+  closeMenu(): void {
+    this.menuOpen = false;
+  }
+
+  // atalho "/" foca a busca
+  @HostListener('document:keydown', ['$event'])
+  onGlobalKey(e: KeyboardEvent): void {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target as HTMLElement)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    e.preventDefault();
+    this.searchInput?.nativeElement.focus();
   }
 
   isActive(path: string): boolean {
@@ -99,6 +158,7 @@ export class LibraryComponent implements OnInit {
     return new HttpHeaders({ Authorization: `Bearer ${token}` });
   }
 
+  // ── Dados ──
   loadGames(): void {
     const token = this.authService.getToken();
     if (!token) return;
@@ -114,6 +174,7 @@ export class LibraryComponent implements OnInit {
       next: (res) => {
         if (res.success) {
           this.games = res.data.games;
+          this.buildFilters();
           this.applyFilters();
         } else {
           this.gamesError = res.message;
@@ -122,7 +183,7 @@ export class LibraryComponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: () => {
-        this.gamesError = 'FALHA AO CARREGAR ACERVO.';
+        this.gamesError = 'Não foi possível carregar o acervo.';
         this.loadingGames = false;
         this.cdr.detectChanges();
       }
@@ -172,52 +233,75 @@ export class LibraryComponent implements OnInit {
     return this.favoriteIds.has(gameId);
   }
 
-  toggleShowFavorites(): void {
-    this.showOnlyFavorites = !this.showOnlyFavorites;
-    this.applyFilters();
+  // ── Filtros ──
+  private buildFilters(): void {
+    const map = new Map<string, FilterChip>();
+    for (const g of this.games) {
+      const p = platformOf(g.console);
+      const chip = map.get(p.key);
+      if (chip) chip.count++;
+      else map.set(p.key, { value: p.key, label: p.label, count: 1 });
+    }
+    const rest = [...map.values()].sort((a, b) => b.count - a.count);
+    this.filters = [{ value: 'all', label: 'TODOS', count: this.games.length }, ...rest];
+  }
+
+  get hasActiveFilters(): boolean {
+    return this.activeFilter !== 'all' || !!this.searchQuery.trim() || this.showOnlyFavorites;
   }
 
   applyFilters(): void {
-    const query = this.searchQuery.toLowerCase().trim();
+    const q = this.searchQuery.toLowerCase().trim();
 
-    const filterMap: Record<string, string[]> = {
-      'mega drive': ['md', 'mega drive', 'genesis'],
-      'game boy':   ['gb', 'game boy', 'gbc', 'gameboy'],
-    };
-
-    this.filteredGames = this.games.filter(game => {
-      const consoleLC = game.console.toLowerCase();
-      const filterLC = this.activeFilter.toLowerCase();
-
-      const matchesFilter =
-        this.activeFilter === 'all' ||
-        consoleLC === filterLC ||
-        (filterMap[filterLC]?.includes(consoleLC) ?? false);
-
-      const matchesSearch =
-        !query ||
-        game.title.toLowerCase().includes(query) ||
-        consoleLC.includes(query);
-
-      const matchesFavorites = !this.showOnlyFavorites || this.favoriteIds.has(game.id);
-
-      return matchesFilter && matchesSearch && matchesFavorites;
+    const list = this.games.filter(g => {
+      const okFilter = this.activeFilter === 'all' || platformOf(g.console).key === this.activeFilter;
+      const okSearch = !q || g.title.toLowerCase().includes(q) || g.console.toLowerCase().includes(q);
+      const okFav = !this.showOnlyFavorites || this.favoriteIds.has(g.id);
+      return okFilter && okSearch && okFav;
     });
+
+    if (this.sortBy === 'az') list.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
+    else if (this.sortBy === 'za') list.sort((a, b) => b.title.localeCompare(a.title, 'pt-BR'));
+
+    this.filteredGames = list;
   }
 
   setFilter(value: string): void {
     this.activeFilter = value;
     this.applyFilters();
-    this.cdr.detectChanges();
   }
 
-  onSearch(): void { this.applyFilters(); }
+  setSort(value: SortBy): void {
+    this.sortBy = value;
+    this.applyFilters();
+  }
+
+  toggleShowFavorites(): void {
+    this.showOnlyFavorites = !this.showOnlyFavorites;
+    this.applyFilters();
+  }
+
+  onSearchChange(value: string): void {
+    this.searchQuery = value ?? '';
+    this.applyFilters();
+  }
 
   clearSearch(): void {
     this.searchQuery = '';
     this.applyFilters();
   }
 
+  clearFilters(): void {
+    this.searchQuery = '';
+    this.activeFilter = 'all';
+    this.showOnlyFavorites = false;
+    this.applyFilters();
+  }
+
+  trackGame = (_: number, g: Game) => g.id;
+  trackFilter = (_: number, f: FilterChip) => f.value;
+
+  // ── Navegação ──
   onImgError(event: Event): void {
     const img = event.target as HTMLImageElement;
     img.src = 'assets/placeholder-game.png';
