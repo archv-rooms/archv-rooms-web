@@ -124,8 +124,7 @@
           </div>
 
           <!-- FLIPERAMA -->
-          <div class="arc" [class.is-paused]="arcPaused"
-               (mouseenter)="onArcEnter()" (mousemove)="onArcMove($event)" (mouseleave)="onArcLeave($event)">
+          <div class="arc" #arc>
             <div class="cab">
 
               <div class="cab-marquee">
@@ -161,7 +160,6 @@
                       </button>
                     </div>
 
-                    <div class="crt-glare"></div>
                   </div>
                 </div>
               </div>
@@ -203,9 +201,8 @@
                [style.background-image]="'url(&quot;' + g.image + '&quot;)'"></i>
           </div>
 
-          <div class="cf-stage" tabindex="0" [class.dragging]="coverDragging"
-               (pointerdown)="onCoverDown($event)" (wheel)="onCoverWheel($event)" (keydown)="onCoverKey($event)"
-               (mousemove)="onCoverHover($event)" (mouseleave)="onCoverLeave($event)">
+          <div class="cf-stage" #stage tabindex="0" [class.dragging]="coverDragging"
+               (pointerdown)="onCoverDown($event)" (wheel)="onCoverWheel($event)" (keydown)="onCoverKey($event)">
 
             <div class="cf-cover" *ngFor="let g of coverGames; let i = index; trackBy: trackGame"
                  [class.is-center]="i === coverIndex"

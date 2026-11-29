@@ -16,8 +16,6 @@ $big:    'VT323', monospace;
 $ease:   cubic-bezier(.2, .7, .2, 1);
 $spring: linear(0, .2 8%, .62 18%, .94 30%, 1.05 42%, 1.04 52%, .99 70%, 1 100%);
 
-$noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.14'/></svg>");
-
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 button { font-family: inherit; }
 
@@ -32,7 +30,7 @@ button { font-family: inherit; }
 .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
 .scroll-body {
   flex: 1; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; scroll-behavior: smooth;
-  background-color: $bg; background-image: $noise;
+  background: $bg; // fundo liso (o ruído pesava)
   > * { flex-shrink: 0; }
   &::-webkit-scrollbar { width: 8px; }
   &::-webkit-scrollbar-track { background: $bg; }
@@ -156,8 +154,9 @@ button { font-family: inherit; }
 // ══ HERO ══
 .rh {
   position: relative; min-height: calc(100vh - 52px); display: flex; align-items: center; overflow: hidden;
+  // estrelinhas estáticas
   &::before {
-    content: ''; position: absolute; inset: 0; pointer-events: none; animation: twinkle 4s steps(2) infinite;
+    content: ''; position: absolute; inset: 0; pointer-events: none;
     background-image:
       radial-gradient(circle, rgba(#fff, .55) 1px, transparent 1.6px),
       radial-gradient(circle, rgba($v-hi, .45) 1px, transparent 1.6px);
@@ -171,7 +170,7 @@ button { font-family: inherit; }
 .rh-px {
   position: absolute; inset: 0; pointer-events: none; overflow: hidden;
   i {
-    position: absolute; bottom: -20px; width: 10px; height: 10px; background: $v; opacity: 0;
+    position: absolute; bottom: -20px; width: 10px; height: 10px; background: $v; opacity: 0; will-change: transform, opacity;
     animation: pxRise 9s steps(18) infinite;
     &:nth-child(1) { left: 8%;  animation-delay: 0s; }
     &:nth-child(2) { left: 20%; animation-delay: 2.2s; width: 6px; height: 6px; background: $v-hi; }
@@ -210,23 +209,19 @@ button { font-family: inherit; }
 
 .rh-cue { position: absolute; z-index: 1; left: 50%; bottom: 20px; font-family: $px; font-size: 12px; color: $v-hi; animation: cueBob 1s steps(2) infinite; }
 
-@supports (animation-timeline: view()) {
-  .rh-grid { animation: heroOut linear both; animation-timeline: view(); animation-range: exit 10% exit 90%; }
-}
-
 // ══ FLIPERAMA ══
 .arc {
   position: relative; display: flex; justify-content: center; padding-bottom: 1.2rem; animation: cabIn 1s steps(10) .3s both;
   &::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: .2rem; height: 1.2rem; background: radial-gradient(ellipse at center, rgba(0, 0, 0, .7), transparent 70%); }
 }
 .cab {
-  position: relative; z-index: 1; width: 23em; display: flex; flex-direction: column; align-items: center;
+  position: relative; z-index: 1; width: 23em; display: flex; flex-direction: column; align-items: center; will-change: transform;
   font-size: clamp(11px, calc((100vh - 190px) / 36), 16px); animation: floaty 6s ease-in-out 1.4s infinite;
 }
 
 .cab-marquee {
   position: relative; width: 76%; height: 3.6em; display: flex; align-items: center; justify-content: center; gap: .7em;
-  background: $v-hi; clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); animation: flicker 5s steps(1) infinite;
+  background: $v-hi; clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
   &::before { content: ''; position: absolute; inset: .3em .4em; background: #14092a; clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); }
   span { position: relative; font-family: $px; font-size: .9em; letter-spacing: .1em; text-shadow: .1em .1em 0 #000; }
   .mq-a { color: #fff; }
@@ -242,13 +237,13 @@ button { font-family: inherit; }
 .cab-bezel { padding: .7em; background: #0d0716; border-radius: .5em; box-shadow: inset 0 0 0 .15em #3b2a63; }
 .crt {
   position: relative; overflow: hidden; min-height: 14.4em; padding: .8em; border-radius: 1em; background: #06060d; font-family: $px;
-  box-shadow: inset 0 0 2.4em rgba(0, 0, 0, .85); transition: filter .2s; animation: crtFlick 6s steps(1) infinite;
+  box-shadow: inset 0 0 2.4em rgba(0, 0, 0, .85);
+  // linha de varredura de TV
   &::after {
     content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2.4em; pointer-events: none; z-index: 3;
     background: linear-gradient(180deg, transparent, rgba(#fff, .09), transparent); animation: scan 4.5s linear infinite;
   }
 }
-.arc:hover .crt { filter: brightness(1.12) saturate(1.15); }
 
 .crt-feat {
   position: relative; display: grid; grid-template-columns: 6.6em 1fr; gap: .9em; align-items: center; padding-bottom: .8em; cursor: pointer;
@@ -283,7 +278,6 @@ button { font-family: inherit; }
   &.on { opacity: 1; border-color: #fff; transform: translateY(-.2em); }
   &:hover { opacity: 1; }
 }
-.crt-glare { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--gx, 30%) var(--gy, 20%), rgba(255, 255, 255, .1), transparent 45%); }
 
 .cab-deck {
   position: relative; z-index: 2; width: 108%; height: 5.6em; display: flex; align-items: center; justify-content: space-between; padding: .6em 3.2em 0;
@@ -441,7 +435,6 @@ button { font-family: inherit; }
 
 // ── Keyframes ──
 @keyframes blink     { 50% { opacity: 0; } }
-@keyframes twinkle   { 50% { opacity: .55; } }
 @keyframes typeIn    { from { clip-path: inset(-12px 100% -12px -12px); } to { clip-path: inset(-12px -12px -12px -12px); } }
 @keyframes riseIn    { from { opacity: 0; transform: translateY(22px); } }
 @keyframes cabIn     { from { opacity: 0; transform: translateY(80px); } }
@@ -450,10 +443,9 @@ button { font-family: inherit; }
 @keyframes scan      { from { transform: translateY(-100%); } to { transform: translateY(520%); } }
 @keyframes cueBob    { 50% { transform: translateY(6px); } }
 @keyframes bobPx     { 50% { transform: translateY(-5px); } }
-@keyframes heroOut   { to { opacity: 0; transform: translateY(-50px) scale(.96); } }
 @keyframes ledAlt    { 50% { border-color: $v-hi; } }
 @keyframes fill      { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes tvIn      { 0% { opacity: 0; transform: scaleY(.04); filter: brightness(3); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes tvIn      { from { opacity: 0; transform: scaleY(.04); } to { opacity: 1; transform: none; } }
 @keyframes sheen     { 0% { background-position: 140% 0; } 60%, 100% { background-position: -40% 0; } }
 @keyframes shimmer   { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
 @keyframes flash     { 0% { opacity: 0; transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
@@ -467,12 +459,8 @@ button { font-family: inherit; }
 @keyframes dropIn    { from { opacity: 0; transform: translateY(-8px) scale(.97); } }
 @keyframes ring      { 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
 @keyframes hlSweep   { 0% { transform: translateX(-120%); } 45%, 100% { transform: translateX(120%); } }
-
-// extras (só translate/opacity em elementos pequenos)
 @keyframes joyWiggle { 0%, 100% { translate: 0 0; } 20% { translate: -.5em 0; } 40% { translate: .5em 0; } 60% { translate: 0 .4em; } 80% { translate: 0 -.4em; } }
 @keyframes btnPress  { 0%, 60%, 100% { translate: 0 0; } 70% { translate: 0 .3em; } }
-@keyframes flicker   { 0%, 92%, 100% { opacity: 1; } 93% { opacity: .55; } 95% { opacity: 1; } 97% { opacity: .7; } }
-@keyframes crtFlick  { 0%, 95%, 100% { opacity: 1; } 96% { opacity: .9; } }
 @keyframes bob       { 50% { translate: 0 -3px; } }
 @keyframes tagBlink  { 50% { background: $v-hi; } }
 @keyframes jump      { 50% { translate: 0 -10px; } }
@@ -511,30 +499,3 @@ button { font-family: inherit; }
   .reveal { opacity: 1; transform: none; }
   .rh-title .ln > span { clip-path: none; }
 }
-
-// ══ PERFORMANCE: hero sem travar ══
-
-// 1. fundo liso no lugar do ruído (era o maior custo)
-.scroll-body { background-image: none; }
-
-// 2. estrelinhas estáticas e hero sem animação ligada ao scroll
-.rh::before { animation: none; }
-@supports (animation-timeline: view()) {
-  .rh-grid { animation: none; }
-}
-
-// 3. fliperama: tira o que repinta área recortada
-.cab-marquee { animation: none; }
-.crt { animation: none; transition: none; }
-.arc:hover .crt { filter: none; }
-.crt-glare { display: none; }
-
-// 4. a TV liga só com transform e opacity (sem filter)
-@keyframes tvIn {
-  from { opacity: 0; transform: scaleY(.04); }
-  to   { opacity: 1; transform: none; }
-}
-
-// 5. avisa o navegador o que se move, para usar a GPU
-.cab { will-change: transform; }
-.rh-px i { will-change: transform, opacity; }

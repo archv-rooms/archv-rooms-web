@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener, NgZone, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -6,7 +6,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../../environments/environments';
 import { AuthService } from '../../core/services/auth.service';
 import { NotificationService } from '../../core/services/notification.service';
-import { RevealDirective, TiltDirective, CountUpDirective } from '../../shared/scroll-fx.directive';
+import { RevealDirective } from '../../shared/scroll-fx.directive';
 
 interface Game {
   id: number;
@@ -37,10 +37,12 @@ interface ArcItem {
   game?: Game;
 }
 
+type ArcFeat = ArcItem & { k: string };
+
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RevealDirective, TiltDirective, CountUpDirective],
+  imports: [CommonModule, RevealDirective],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss']
 })
@@ -51,7 +53,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   isAdmin = false;
   unreadCount = 0;
 
-  // ── Menu do usuário (topbar) ──
   menuOpen = false;
 
   games: Game[] = [];
@@ -67,6 +68,14 @@ export class HomeComponent implements OnInit, OnDestroy {
   private arcNonce = 0;
   private arcTimer: any;
   private readonly arcDelay = 3500;
+  private arcEl?: HTMLElement;
+  private arcRaf = 0;
+  private arcPt = { x: 0, y: 0 };
+
+  // cache (antes eram getters que criavam array novo a cada checagem)
+  private _arcItems: ArcItem[] = [];
+  private _arcFeat: ArcFeat[] = [];
+  private _arcFeatKey = '';
 
   // ── Estante (cover flow 3D) ──
   coverGames: Game[] = [];
@@ -80,6 +89,9 @@ export class HomeComponent implements OnInit, OnDestroy {
   private coverMoved = false;
   private coverWheelT = 0;
   private readonly coverStep = 170;
+  private stageEl?: HTMLElement;
+  private stageRaf = 0;
+  private renderRaf = 0;
 
   jumpscareActive = false;
   jumpscareVideoUrl = '/videos/hihi.mp4';
@@ -87,12 +99,20 @@ export class HomeComponent implements OnInit, OnDestroy {
   private eggClickCount = 0;
   private eggClickTimer: any;
 
+  @ViewChild('arc') set arcRef(ref: ElementRef<HTMLElement> | undefined) {
+    if (ref) this.bindArc(ref.nativeElement);
+  }
+  @ViewChild('stage') set stageRef(ref: ElementRef<HTMLElement> | undefined) {
+    if (ref) this.bindStage(ref.nativeElement);
+  }
+
   constructor(
     private router: Router,
     private http: HttpClient,
     private authService: AuthService,
     private cdr: ChangeDetectorRef,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private ngZone: NgZone
   ) {}
 
   ngOnInit(): void {
@@ -105,6 +125,12 @@ export class HomeComponent implements OnInit, OnDestroy {
     clearTimeout(this.jumpscareTimer);
     clearTimeout(this.eggClickTimer);
     clearInterval(this.arcTimer);
+    cancelAnimationFrame(this.arcRaf);
+    cancelAnimationFrame(this.stageRaf);
+    cancelAnimationFrame(this.renderRaf);
+    window.removeEventListener('pointermove', this.onWinMove);
+    window.removeEventListener('pointerup', this.onWinUp);
+    window.removeEventListener('pointercancel', this.onWinUp);
   }
 
   private checkAuth(): void {
@@ -136,9 +162,9 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.games = [];
     this.coverGames = [];
     this.menuOpen = false;
+    this.buildArc();
   }
 
-  // ── Menu do usuário ──
   get userInitial(): string {
     return (this.userName || '?').trim().charAt(0).toUpperCase();
   }
@@ -165,6 +191,7 @@ export class HomeComponent implements OnInit, OnDestroy {
         if (res.success) {
           this.platforms = res.data.platforms;
           this.totalGames = res.data.totalGames;
+          this.buildArc();
         }
         this.cdr.detectChanges();
       },
@@ -190,6 +217,7 @@ export class HomeComponent implements OnInit, OnDestroy {
           this.games = res.data.games;
           this.coverGames = this.games.slice(0, 12);
           this.coverPos = Math.max(0, Math.floor((this.coverGames.length - 1) / 2));
+          this.buildArc();
         } else {
           this.gamesError = res.message;
         }
@@ -203,7 +231,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     });
   }
 
-  // ── Ícone de hardware por plataforma ──
   platformIcon(name: string): 'nes' | 'snes' | 'gb' | 'cart' {
     const n = (name || '').toUpperCase().replace(/[^A-Z]/g, '');
     if (n === 'NES' || n === 'FAMICOM' || n === 'FC') return 'nes';
@@ -212,37 +239,51 @@ export class HomeComponent implements OnInit, OnDestroy {
     return 'cart';
   }
 
-  // ── Fliperama: troca automática e reação ao mouse ──
+  // ── Fliperama ──
+  private buildArc(): void {
+    if (this.isLoggedIn && this.games.length > 0) {
+      this._arcItems = this.games.slice(0, 6).map(g => ({ title: g.title, sub: g.console, image: g.image, game: g }));
+    } else {
+      this._arcItems = this.platforms.slice(0, 6).map(p => ({ title: p.name, sub: `${p.count} títulos`, image: '' }));
+    }
+    this._arcFeatKey = '';
+  }
+
+  // o timer roda fora do Angular e só atualiza este componente
   private startArc(): void {
     if (typeof window === 'undefined') return;
     clearInterval(this.arcTimer);
-    this.arcTimer = setInterval(() => {
-      const n = this.arcItems.length;
-      if (!this.arcPaused && n > 1) {
-        this.arcIndex = (this.arcIndex + 1) % n;
-        this.cdr.detectChanges();
-      }
-    }, this.arcDelay);
+    this.ngZone.runOutsideAngular(() => {
+      this.arcTimer = setInterval(() => {
+        const n = this._arcItems.length;
+        if (!this.arcPaused && n > 1) {
+          this.arcIndex = (this.arcIndex + 1) % n;
+          this.cdr.detectChanges();
+        }
+      }, this.arcDelay);
+    });
   }
 
   get arcItems(): ArcItem[] {
-    if (this.isLoggedIn && this.games.length > 0) {
-      return this.games.slice(0, 6).map(g => ({ title: g.title, sub: g.console, image: g.image, game: g }));
-    }
-    return this.platforms.slice(0, 6).map(p => ({ title: p.name, sub: `${p.count} títulos`, image: '' }));
+    return this._arcItems;
   }
 
-  get arcFeatured(): (ArcItem & { k: string })[] {
-    const items = this.arcItems;
-    if (!items.length) return [];
+  get arcFeatured(): ArcFeat[] {
+    const items = this._arcItems;
+    if (!items.length) return this._arcFeat.length ? (this._arcFeat = []) : this._arcFeat;
     const i = this.arcIndex % items.length;
-    return [{ ...items[i], k: `${i}-${this.arcNonce}` }];
+    const k = `${i}-${this.arcNonce}-${items.length}`;
+    if (k !== this._arcFeatKey) {
+      this._arcFeatKey = k;
+      this._arcFeat = [{ ...items[i], k }];
+    }
+    return this._arcFeat;
   }
 
   trackArc = (_: number, it: { k: string }) => it.k;
 
   arcActive(i: number): boolean {
-    const n = this.arcItems.length;
+    const n = this._arcItems.length;
     return n > 0 && i === this.arcIndex % n;
   }
 
@@ -256,26 +297,42 @@ export class HomeComponent implements OnInit, OnDestroy {
     else this.navigate('/library');
   }
 
-  onArcEnter(): void { this.arcPaused = true; }
+  // mouse do fliperama: fora da zona do Angular, uma atualização por quadro
+  private bindArc(el: HTMLElement): void {
+    if (this.arcEl === el) return;
+    this.arcEl = el;
 
-  onArcMove(event: MouseEvent): void {
-    const el = event.currentTarget as HTMLElement;
-    const r = el.getBoundingClientRect();
-    const x = (event.clientX - r.left) / r.width;
-    const y = (event.clientY - r.top) / r.height;
-    el.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
-    el.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
-    el.style.setProperty('--jx', ((x - 0.5) * 2).toFixed(2));
-    el.style.setProperty('--jy', ((y - 0.5) * 2).toFixed(2));
-  }
+    this.ngZone.runOutsideAngular(() => {
+      el.addEventListener('mouseenter', () => {
+        this.arcPaused = true;
+        el.classList.add('is-paused');
+      });
 
-  onArcLeave(event: MouseEvent): void {
-    const el = event.currentTarget as HTMLElement;
-    el.style.setProperty('--jx', '0');
-    el.style.setProperty('--jy', '0');
-    this.arcPaused = false;
-    this.arcNonce++;
-    this.startArc();
+      el.addEventListener('mousemove', (e: MouseEvent) => {
+        this.arcPt.x = e.clientX;
+        this.arcPt.y = e.clientY;
+        if (this.arcRaf) return;
+        this.arcRaf = requestAnimationFrame(() => {
+          this.arcRaf = 0;
+          const r = el.getBoundingClientRect();
+          const x = (this.arcPt.x - r.left) / r.width;
+          const y = (this.arcPt.y - r.top) / r.height;
+          el.style.setProperty('--jx', ((x - 0.5) * 2).toFixed(2));
+          el.style.setProperty('--jy', ((y - 0.5) * 2).toFixed(2));
+        });
+      });
+
+      el.addEventListener('mouseleave', () => {
+        el.style.setProperty('--jx', '0');
+        el.style.setProperty('--jy', '0');
+        el.classList.remove('is-paused');
+        this.arcPaused = false;
+        this.ngZone.run(() => {
+          this.arcNonce++;
+          this.startArc();
+        });
+      });
+    });
   }
 
   // ── Estante: cover flow 3D ──
@@ -301,7 +358,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     const c = Math.max(-1, Math.min(1, o));
     const x = a <= 1 ? o * 78 : Math.sign(o) * (78 + (a - 1) * 34);
     const z = -Math.min(a, 1) * 140 - Math.max(a - 1, 0) * 70;
-    const s = 1 - Math.min(a, 2) * 0.07;           // capas distantes encolhem
+    const s = 1 - Math.min(a, 2) * 0.07;
     return `translateX(${x.toFixed(2)}%) translateZ(${z.toFixed(1)}px) rotateY(${(-c * 52).toFixed(1)}deg) scale(${s.toFixed(3)})`;
   }
 
@@ -316,7 +373,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     return 100 - Math.round(Math.abs(i - this.coverPos) * 10);
   }
 
-  // sem blur: só escurece as capas laterais (bem mais leve)
   coverFilter(i: number): string {
     const b = Math.min(Math.abs(i - this.coverPos), 1);
     return `brightness(${(1 - b * 0.5).toFixed(2)})`;
@@ -330,6 +386,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   coverPrev(): void { this.coverGo(this.coverIndex - 1); }
   coverNext(): void { this.coverGo(this.coverIndex + 1); }
 
+  // arrasto: os listeners da janela só existem enquanto você arrasta
   onCoverDown(e: PointerEvent): void {
     if (e.button !== 0) return;
     this.coverDragging = true;
@@ -339,10 +396,15 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.coverLastX = e.clientX;
     this.coverLastT = e.timeStamp;
     this.coverVel = 0;
+
+    this.ngZone.runOutsideAngular(() => {
+      window.addEventListener('pointermove', this.onWinMove);
+      window.addEventListener('pointerup', this.onWinUp);
+      window.addEventListener('pointercancel', this.onWinUp);
+    });
   }
 
-  @HostListener('window:pointermove', ['$event'])
-  onCoverMove(e: PointerEvent): void {
+  private onWinMove = (e: PointerEvent): void => {
     if (!this.coverDragging) return;
     const dx = e.clientX - this.coverStartX;
     if (Math.abs(dx) > 6) this.coverMoved = true;
@@ -357,17 +419,32 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (dt > 0) this.coverVel = (e.clientX - this.coverLastX) / dt;
     this.coverLastX = e.clientX;
     this.coverLastT = e.timeStamp;
-  }
 
-  @HostListener('window:pointerup')
-  @HostListener('window:pointercancel')
-  onCoverUp(): void {
+    this.queueRender();
+  };
+
+  private onWinUp = (): void => {
+    window.removeEventListener('pointermove', this.onWinMove);
+    window.removeEventListener('pointerup', this.onWinUp);
+    window.removeEventListener('pointercancel', this.onWinUp);
     if (!this.coverDragging) return;
-    this.coverDragging = false;
-    if (this.coverMoved) {
-      const projected = this.coverPos - (this.coverVel * 160) / this.coverStep;
-      this.coverGo(Math.round(projected));
-    }
+
+    this.ngZone.run(() => {
+      this.coverDragging = false;
+      if (this.coverMoved) {
+        const projected = this.coverPos - (this.coverVel * 160) / this.coverStep;
+        this.coverGo(Math.round(projected));
+      }
+    });
+  };
+
+  // atualiza só este componente, no máximo uma vez por quadro
+  private queueRender(): void {
+    if (this.renderRaf) return;
+    this.renderRaf = requestAnimationFrame(() => {
+      this.renderRaf = 0;
+      this.cdr.detectChanges();
+    });
   }
 
   onCoverClick(i: number): void {
@@ -398,18 +475,30 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   }
 
-  // inclinação 3D da capa central + parallax da perspectiva
-  onCoverHover(e: MouseEvent): void {
-    const el = e.currentTarget as HTMLElement;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--sx', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(2));
-    el.style.setProperty('--ty', (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(2));
-  }
+  // inclinação da capa central: fora da zona, uma atualização por quadro
+  private bindStage(el: HTMLElement): void {
+    if (this.stageEl === el) return;
+    this.stageEl = el;
 
-  onCoverLeave(e: MouseEvent): void {
-    const el = e.currentTarget as HTMLElement;
-    el.style.setProperty('--sx', '0');
-    el.style.setProperty('--ty', '0');
+    let px = 0, py = 0;
+    this.ngZone.runOutsideAngular(() => {
+      el.addEventListener('mousemove', (e: MouseEvent) => {
+        px = e.clientX;
+        py = e.clientY;
+        if (this.stageRaf) return;
+        this.stageRaf = requestAnimationFrame(() => {
+          this.stageRaf = 0;
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--sx', (((px - r.left) / r.width - 0.5) * 2).toFixed(2));
+          el.style.setProperty('--ty', (((py - r.top) / r.height - 0.5) * 2).toFixed(2));
+        });
+      });
+
+      el.addEventListener('mouseleave', () => {
+        el.style.setProperty('--sx', '0');
+        el.style.setProperty('--ty', '0');
+      });
+    });
   }
 
   // ── Navegação ──
@@ -428,7 +517,6 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   isActive(path: string): boolean { return this.router.url === path; }
 
-  // easter egg: 3 cliques rápidos no ícone Home
   onHomeIconClick(): void {
     this.navigate('/home');
     this.eggClickCount++;
