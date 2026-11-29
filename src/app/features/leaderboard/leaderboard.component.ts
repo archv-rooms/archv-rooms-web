@@ -244,6 +244,16 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     return !!(this.currentUser?.id && this.currentUser.id === userId);
   }
 
+  // ── Foto de perfil ──
+  avatarOf(e: any): string {
+    const u = e?.avatarUrl ?? e?.avatar ?? e?.photoUrl ?? e?.photo ?? e?.profileImage ?? e?.picture ?? '';
+    return typeof u === 'string' ? u : '';
+  }
+
+  onAvatarError(e: Event): void {
+    (e.target as HTMLImageElement).style.display = 'none'; // foto quebrada: some e fica a inicial
+  }
+
   navigateToGame(gameId: number): void {
     if (gameId) this.router.navigate(['/rooms', gameId]);
   }
