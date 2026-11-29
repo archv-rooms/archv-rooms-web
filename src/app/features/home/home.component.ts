@@ -124,6 +124,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.notificationService.getUnreadCount().subscribe({
       next: (res) => {
         if (res.success) this.unreadCount = res.data.count;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -195,11 +196,13 @@ export class HomeComponent implements OnInit, OnDestroy {
           this.gamesError = res.message;
         }
         this.loadingGames = false;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error(err);
         this.gamesError = 'Falha ao carregar acervo.';
         this.loadingGames = false;
+        this.cdr.detectChanges();
       }
     });
   }
