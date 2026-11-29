@@ -136,6 +136,45 @@ button { font-family: inherit; }
 // ══ HERO ══
 .rh { position: relative; min-height: calc(100vh - 52px); display: flex; align-items: center; }
 
+// HUD de arcade (topo da hero)
+.hud {
+  position: absolute; top: 18px; left: 0; right: 0; max-width: 1200px; margin: 0 auto; padding: 0 28px;
+  display: flex; justify-content: space-between; gap: 24px; pointer-events: none;
+  font-family: $px; font-size: 9px; letter-spacing: 1px; color: $muted;
+  .hud-item { display: flex; align-items: center; gap: 10px; }
+  i { font-style: normal; color: $paper; }
+  .hud-1up { font-weight: 400; color: #fff; animation: blink 1s steps(1, end) infinite; }
+  .hud-score::after { content: '000000'; animation: score 24s steps(1, end) infinite; }
+}
+
+// sprites no vão entre o texto e o fliperama
+.rh-sprites { position: absolute; inset: 0; pointer-events: none; }
+.spr { position: absolute; display: block; height: auto; }
+.spr-coin  { left: 47%; top: 24%; width: 32px; animation: hop 1.2s steps(1, end) infinite, spin .8s steps(1, end) infinite; }
+.spr-heart { left: 42%; top: 62%; width: 28px; animation: hop 1.6s steps(1, end) .3s infinite; }
+.spr-star  { width: 20px; animation: blink 1.4s steps(1, end) infinite; }
+.spr-star--a { left: 53%; top: 13%; }
+.spr-star--b { left: 40%; top: 36%; animation-duration: 1.9s; animation-delay: .5s; }
+
+// chão da fase: faixa que rola em passos + slime caminhando
+.rh-ground {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 18px; pointer-events: none;
+  .gt { position: absolute; inset: 0; overflow: hidden; border-top: 4px solid $v-deep; }
+  .gt i {
+    position: absolute; left: 0; top: 0; bottom: 0; width: calc(100% + 32px);
+    background:
+      linear-gradient(90deg, rgba($v-hi, .22) 0 8px, transparent 8px 32px) 0 4px / 32px 4px repeat-x,
+      linear-gradient(90deg, transparent 0 16px, rgba($v-hi, .12) 16px 24px, transparent 24px 32px) 0 10px / 32px 4px repeat-x;
+    animation: ground .8s steps(4) infinite;
+  }
+  .slime {
+    position: absolute; left: -60px; bottom: 100%; margin-bottom: -4px; width: 40px; height: auto;
+    animation: walk 26s steps(130, end) infinite;
+    .f1 { animation: blink .5s steps(1, end) infinite; }
+    .f2 { opacity: 0; animation: blinkInv .5s steps(1, end) infinite; }
+  }
+}
+
 .rh-grid {
   position: relative; width: 100%; max-width: 1200px; margin: 0 auto; padding: 28px 28px 56px;
   display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 40px; align-items: center;
@@ -146,7 +185,8 @@ button { font-family: inherit; }
   .ln { display: block; }
   .ln > span { display: inline-block; animation: riseIn .5s steps(5, end) both; }
   .ln:nth-child(1) > span { animation-delay: .1s; }
-  .ln:nth-child(2) > span { animation-delay: .35s; }
+  // o bloco roxo entra e de vez em quando dá um glitch curto
+  .ln:nth-child(2) > span { animation: riseIn .5s steps(5, end) .35s both, hlGlitch 7s steps(1, end) 2.4s infinite; }
 }
 .rh-hl {
   display: inline-block; margin: 10px 0; padding: 0 .15em; color: #fff; background: $v;
@@ -164,13 +204,28 @@ button { font-family: inherit; }
 .cab {
   width: 23em; display: flex; flex-direction: column; align-items: center;
   font-size: clamp(11px, calc((100vh - 190px) / 36), 16px);
+  // reage ao mouse em passos (usa --jx/--jy que o TS já atualiza; propriedade separada de transform)
+  translate: calc(var(--jx, 0) * .3em) calc(var(--jy, 0) * .2em);
+  transition: translate .2s steps(4, end);
+
+  // sombra no chão
+  &::after {
+    content: ''; width: 92%; height: .5em; margin-top: .25em; background: rgba(#000, .5);
+    clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%);
+  }
 }
 
 .cab-marquee {
   position: relative; width: 76%; height: 3.6em; display: flex; align-items: center; justify-content: center; gap: .7em;
   background: $v-hi; clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
-  &::before { content: ''; position: absolute; inset: .3em .4em; background: #14092a; clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); }
-  span { position: relative; font-family: $px; font-size: .9em; letter-spacing: .1em; text-shadow: .1em .1em 0 #000; }
+  // lâmpadas correndo na moldura (2 fases, em passos)
+  &::after {
+    content: ''; position: absolute; left: -.6em; right: 0; top: 0; bottom: 0; z-index: 0;
+    background: repeating-linear-gradient(90deg, #fff 0 .3em, transparent .3em .6em);
+    animation: chase .8s steps(1, end) infinite;
+  }
+  &::before { content: ''; position: absolute; inset: .3em .4em; z-index: 1; background: #14092a; clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); }
+  span { position: relative; z-index: 2; font-family: $px; font-size: .9em; letter-spacing: .1em; text-shadow: .1em .1em 0 #000; }
   .mq-a { color: #fff; }
   .mq-b { color: $v-hi; }
 }
@@ -184,7 +239,8 @@ button { font-family: inherit; }
 .cab-bezel { padding: .7em; background: #0d0716; border-radius: .5em; box-shadow: inset 0 0 0 .15em #3b2a63; }
 
 .crt {
-  position: relative; overflow: hidden; min-height: 14.4em; padding: .8em; border-radius: 1em; background: #06060d; font-family: $px;
+  position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+  min-height: 14.4em; padding: .8em; border-radius: 1em; background: #06060d; font-family: $px;
 
   // linhas de varredura (estáticas)
   &::after {
@@ -199,18 +255,25 @@ button { font-family: inherit; }
   }
 }
 
+// barra de cima da tela
+.crt-top {
+  display: flex; justify-content: space-between; align-items: center; padding-bottom: .6em;
+  font-size: .42em; letter-spacing: .08em; color: $v-hi; border-bottom: .2em dashed rgba($v-hi, .25);
+}
+
 .crt-feat {
-  position: relative; display: grid; grid-template-columns: 6.6em 1fr; gap: .9em; align-items: center; padding-bottom: .8em; cursor: pointer;
+  position: relative; display: grid; grid-template-columns: 7.4em 1fr; gap: .9em; align-items: center; padding-bottom: .8em; cursor: pointer;
   animation: tune .45s steps(1, end) both;
   &:hover .crt-name { color: $v-hi; }
 }
 .crt-cover {
-  width: 6.6em; aspect-ratio: 1; overflow: hidden; background: $v-deep; border: .15em solid $paper;
+  width: 7.4em; aspect-ratio: 1; overflow: hidden; background: $v-deep; border: .15em solid $paper;
   animation: scanIn .5s steps(6, end) both;
   img { width: 100%; height: 100%; object-fit: cover; display: block; }
   &--txt { display: grid; place-items: center; span { padding: .4em; font-size: .55em; line-height: 1.5; text-align: center; color: $paper; } }
 }
-.crt-meta { display: flex; flex-direction: column; gap: .7em; min-width: 0; }
+.crt-meta { display: flex; flex-direction: column; align-items: flex-start; gap: .5em; min-width: 0; }
+.crt-tag { padding: .35em .55em; font-size: .4em; line-height: 1; text-transform: uppercase; color: $bg; background: $v-hi; }
 .crt-name {
   font-size: 2.1em; line-height: .9; color: $paper; text-shadow: .08em .08em 0 $v-deep; word-break: break-word;
   display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
@@ -376,16 +439,17 @@ button { font-family: inherit; }
 .jumpscare-overlay { position: fixed; inset: 0; z-index: 9999; background: #000; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .jumpscare-video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 
-// ── Keyframes (só transform/opacity/clip-path) ──
+// ── Keyframes ──
 @keyframes fill    { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes fadeIn  { from { opacity: 0; } }
 @keyframes riseIn  { from { opacity: 0; transform: translateY(22px); } }
 @keyframes cabIn   { from { opacity: 0; transform: translateY(70px); } }
 
-@keyframes blink  { 50% { opacity: 0; } }
-@keyframes roll   { from { transform: translateY(-100%); } to { transform: translateY(360%); } }
-@keyframes scanIn { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
-@keyframes typeOn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes blink    { 50% { opacity: 0; } }
+@keyframes blinkInv { 50% { opacity: 1; } }
+@keyframes roll     { from { transform: translateY(-100%); } to { transform: translateY(360%); } }
+@keyframes scanIn   { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes typeOn   { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
 @keyframes tune {
   0%   { opacity: 0;  transform: translateX(-.5em); }
@@ -408,9 +472,64 @@ button { font-family: inherit; }
   6%   { translate: 0 0; }
 }
 
+// lâmpadas do letreiro: a faixa de pontos desloca meio período
+@keyframes chase {
+  0%   { transform: none; }
+  50%  { transform: translateX(.3em); }
+}
+
+// sprites
+@keyframes hop  { 50% { translate: 0 -6px; } }
+@keyframes spin {
+  0%   { transform: scaleX(1); }
+  25%  { transform: scaleX(.6); }
+  50%  { transform: scaleX(.2); }
+  75%  { transform: scaleX(.6); }
+}
+@keyframes walk   { to { transform: translateX(calc(100vw + 120px)); } }
+@keyframes ground { to { transform: translateX(-32px); } }
+
+// glitch curto do bloco "dá o play."
+@keyframes hlGlitch {
+  0%, 94%, 100% { transform: none; }
+  95% { transform: translateX(-.05em); }
+  96% { transform: translateX(.07em) skewX(-4deg); }
+  97% { transform: translateX(-.03em); }
+  98% { transform: none; }
+}
+
+// placar do HUD (troca de valor em passos)
+// placar do HUD (troca de valor em passos)
+@keyframes score {
+  0%   { content: '000000'; }
+  5%   { content: '000150'; }
+  10%  { content: '000300'; }
+  15%  { content: '000450'; }
+  20%  { content: '000600'; }
+  25%  { content: '000750'; }
+  30%  { content: '000900'; }
+  35%  { content: '001050'; }
+  40%  { content: '001200'; }
+  45%  { content: '001350'; }
+  50%  { content: '001500'; }
+  55%  { content: '001650'; }
+  60%  { content: '001800'; }
+  65%  { content: '001950'; }
+  70%  { content: '002100'; }
+  75%  { content: '002250'; }
+  80%  { content: '002400'; }
+  85%  { content: '002550'; }
+  90%  { content: '002700'; }
+  95%  { content: '002850'; }
+  100% { content: '000000'; }
+}
+
 // ── Responsivo ──
+@media (max-width: 1100px) {
+  .rh-sprites { display: none; }
+}
 @media (max-width: 900px) {
-  .rh-grid { grid-template-columns: 1fr; padding-top: 32px; gap: 48px; }
+  .rh-grid { grid-template-columns: 1fr; padding-top: 48px; gap: 48px; }
   .step::after { display: none; }
 }
 @media (max-width: 768px) {
@@ -427,6 +546,8 @@ button { font-family: inherit; }
   .user-chip { padding-right: 8px; }
   .footer-inner { flex-direction: column; align-items: flex-start; }
   .cta-inner { padding: 36px 20px; }
+  .hud { font-size: 7px; gap: 10px; padding: 0 18px; }
+  .cab { translate: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
