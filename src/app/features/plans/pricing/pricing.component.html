@@ -1,71 +1,53 @@
-<!-- pricing.component.html -->
-<div class="home-wrapper">
+<div class="pricing-wrapper">
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
     <nav class="sidebar-nav">
 
-      <!-- Home -->
-      <button class="nav-btn" title="Home" (click)="navigate('/home')">
+      <button class="nav-btn" [class.active]="isActive('/home')" data-label="Home" aria-label="Home" (click)="navigate('/home')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
           <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
         </svg>
       </button>
 
-      <!-- Biblioteca -->
-      <button class="nav-btn" title="Biblioteca" (click)="navigate('/library')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M3 6h18M3 10h18M3 14h12M3 18h8"/>
-        </svg>
+      <button class="nav-btn" [class.active]="isActive('/library')" data-label="Biblioteca" aria-label="Biblioteca" (click)="navigate('/library')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M3 10h18M3 14h12M3 18h8"/></svg>
       </button>
 
-      <!-- Planos -->
-      <button class="nav-btn active" title="Planos" (click)="navigate('/pricing')">
+      <button class="nav-btn" [class.active]="isActive('/pricing')" data-label="Planos" aria-label="Planos" (click)="navigate('/pricing')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="12" cy="12" r="3"/>
           <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
         </svg>
       </button>
 
-      <!-- Apoiar -->
-      <button class="nav-btn" [class.donate-active]="isActive('/donate')" title="Apoiar" (click)="navigate('/donate')">
+      <button class="nav-btn" [class.donate-active]="isActive('/donate')" data-label="Apoiar" aria-label="Apoiar" (click)="navigate('/donate')">
         <svg class="heart-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 21C12 21 3 14.5 3 8.5a4.5 4.5 0 0 1 9-0.5 4.5 4.5 0 0 1 9 .5c0 6-9 12.5-9 12.5z"/>
         </svg>
       </button>
 
-      <!-- Perfil (só quando logado) -->
-      <button class="nav-btn" title="Perfil" *ngIf="isLoggedIn" (click)="navigate('/profile')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="8" r="4"/>
-          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-        </svg>
+      <button class="nav-btn" [class.active]="isActive('/profile')" data-label="Perfil" aria-label="Perfil" *ngIf="isLoggedIn" (click)="navigate('/profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/friends')" title="Amigos" *ngIf="isLoggedIn" (click)="navigate('/friends')">
+      <button class="nav-btn" [class.active]="isActive('/friends')" data-label="Amigos" aria-label="Amigos" *ngIf="isLoggedIn" (click)="navigate('/friends')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
           <path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/>
         </svg>
       </button>
 
-      <!-- Leaderboard -->
-<button class="nav-btn" [class.active]="isActive('/leaderboard')" title="Leaderboard" *ngIf="isLoggedIn" (click)="navigate('/leaderboard')">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-  <path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/>
-</svg>
-</button>
-
-      <button class="nav-btn" title="Histórico" *ngIf="isLoggedIn" (click)="navigate('/history')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
-        </svg>
+      <button class="nav-btn" [class.active]="isActive('/leaderboard')" data-label="Leaderboard" aria-label="Leaderboard" *ngIf="isLoggedIn" (click)="navigate('/leaderboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/></svg>
       </button>
 
+      <button class="nav-btn" [class.active]="isActive('/history')" data-label="Histórico" aria-label="Histórico" *ngIf="isLoggedIn" (click)="navigate('/history')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      </button>
 
-      <!-- Admin -->
-      <button class="nav-btn" title="Admin" *ngIf="isAdmin" (click)="navigate('/admin')">
+      <button class="nav-btn" [class.active]="isActive('/admin')" data-label="Admin" aria-label="Admin" *ngIf="isAdmin" (click)="navigate('/admin')">
         <svg class="star-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 2l3 7h7l-6 4.5 2.3 7L12 17l-6.3 3.5L8 13 2 8.5h7z"/>
         </svg>
@@ -73,135 +55,166 @@
 
     </nav>
   </aside>
-  <!-- MAIN CONTENT -->
+
+  <!-- MAIN -->
   <main class="main-content">
 
-    <!-- TOP BAR -->
     <header class="topbar">
       <span class="topbar-brand">▣ ARCHV.ROOMS</span>
       <div class="topbar-right">
 
-        <!-- Logado -->
         <ng-container *ngIf="isLoggedIn">
-          <span class="topbar-user" (click)="navigate('/profile')" style="cursor:pointer" title="Ver perfil">{{ userName }}</span>
-          <button class="btn btn-ghost btn-sm" (click)="logout()">LOGOUT</button>
+          <div class="user-menu">
+            <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
+              <span class="user-avatar">{{ userInitial }}</span>
+              <span class="user-name">{{ userName }}</span>
+              <span class="user-caret" [class.open]="menuOpen">▾</span>
+            </button>
+            <div class="user-drop" *ngIf="menuOpen" role="menu" (click)="$event.stopPropagation()">
+              <button role="menuitem" (click)="go('/profile')">Perfil</button>
+              <button role="menuitem" (click)="go('/history')">Histórico</button>
+              <button role="menuitem" (click)="go('/friends')">Amigos</button>
+              <button role="menuitem" *ngIf="isAdmin" (click)="go('/admin')">Admin</button>
+              <hr />
+              <button role="menuitem" class="danger" (click)="menuOpen = false; logout()">Sair</button>
+            </div>
+          </div>
         </ng-container>
 
-        <!-- Não logado -->
         <ng-container *ngIf="!isLoggedIn">
-          <button class="btn btn-ghost btn-sm" (click)="navigate('/login')">LOGIN</button>
-          <button class="btn btn-outline btn-sm" (click)="navigate('/register')">REGISTER</button>
+          <button class="btn-sm" (click)="navigate('/login')">entrar</button>
+          <button class="btn-sm btn-sm--solid" (click)="navigate('/register')">criar conta</button>
         </ng-container>
 
       </div>
     </header>
 
-    <!-- SCROLLABLE BODY -->
     <div class="scroll-body">
 
       <!-- HERO -->
-      <section class="hero">
-        <div class="boot-line">
-        </div>
-        <h1 class="hero-title">PLANOS</h1>
-        <p class="hero-sub">
-          Escolha sua classe de acesso ao arquivo principal.<br>
-          Biblioteca expandida. Transmissão prioritária.
+      <section class="pr-wrap pr-head">
+        <p class="pr-kicker"><span class="pr-led"></span>SELECT PLAN</p>
+        <h1 class="pr-title">Escolha seu <span class="pr-hl">plano</span></h1>
+        <p class="pr-sub">
+          Biblioteca expandida, save na nuvem e prioridade de sinal.
+          Cancele quando quiser.
         </p>
       </section>
 
-      <!-- LOADING -->
-      <div class="section" *ngIf="isLoading">
-        <span class="blink-text">LOADING ACCESS TIERS...</span>
-      </div>
+      <!-- CARREGANDO -->
+      <section class="pr-wrap pr-body" *ngIf="isLoading" aria-busy="true">
+        <div class="plans-grid">
+          <div class="plan plan--skel" *ngFor="let s of [1, 2, 3]">
+            <i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+      </section>
 
-      <!-- ERROR -->
-      <div class="section" *ngIf="errorMessage">
-        <p class="error-msg">{{ errorMessage }}</p>
-      </div>
+      <!-- ERRO -->
+      <section class="pr-wrap pr-body" *ngIf="errorMessage && !isLoading">
+        <div class="state">
+          <span class="state-ico">!</span>
+          <h2 class="state-title">Falha ao carregar</h2>
+          <p class="state-sub">{{ errorMessage }}</p>
+          <button class="px-btn px-btn--main" (click)="loadPlans()">▶ Tentar de novo</button>
+        </div>
+      </section>
 
-      <!-- PLANS GRID -->
-      <section class="section" *ngIf="!isLoading && !errorMessage">
+      <!-- PLANOS -->
+      <section class="pr-wrap pr-body" *ngIf="!isLoading && !errorMessage">
 
-        <div class="section-header">
-          <span class="section-label">PLANOS</span>
-          <span class="section-meta">{{ plans.length }} PLANOS DISPONÍVEIS</span>
+        <div class="section-header" appReveal>
+          <span class="section-tag">01</span>
+          <h2 class="section-title">Planos</h2>
+          <span class="section-meta">{{ plans.length }} disponíveis</span>
         </div>
 
         <div class="plans-grid">
+          <div class="plan-slot" *ngFor="let plan of plans; let i = index; trackBy: trackPlan"
+               appReveal [style.--i]="i">
 
-          <div
-            class="plan-card"
-            *ngFor="let plan of plans; let i = index"
-            [attr.data-tier]="i">
+            <article class="plan" appTilt [class.plan--feat]="isFeatured(i)" [attr.data-tier]="i">
 
-            <!-- CARD HEADER -->
-            <div class="card-header">
-              <div class="card-dots">
-                <span class="cdot"></span>
-                <span class="cdot"></span>
-                <span class="cdot"></span>
-              </div>
-              <span class="card-label">TIER_{{ i + 1 }}</span>
-            </div>
+              <span class="plan-flag" *ngIf="isFeatured(i)">★ MAIS POPULAR</span>
+              <span class="plan-no">TIER {{ i + 1 }}</span>
 
-            <!-- CARD HERO -->
-            <div class="card-hero">
-              <div class="plan-icon">{{ plan.icon }}</div>
-              <h2 class="plan-name">{{ plan.name }}</h2>
+              <div class="plan-icon" aria-hidden="true">{{ plan.icon }}</div>
+              <h3 class="plan-name">{{ plan.name }}</h3>
               <p class="plan-desc">{{ plan.description }}</p>
-            </div>
 
-            <!-- PRICE -->
-            <div class="price-block">
-              <div class="divider-line">────────────────────</div>
-              <div class="price-display">
-                <span class="currency">R$</span>
-                <span class="amount">{{ plan.price }}</span>
-                <span class="period">/mês</span>
+              <div class="plan-price">
+                <span class="cur">R$</span>
+                <span class="amt">{{ plan.price }}</span>
+                <span class="per">/mês</span>
               </div>
-            </div>
 
-            <!-- BENEFITS -->
-            <div class="benefits-block">
-              <div class="divider-line">────────────────────</div>
-              <ul class="benefits-list">
-                <li *ngFor="let benefit of plan.benefits">
-                  <span class="bullet">▶</span>
-                  {{ benefit }}
-                </li>
+              <ul class="plan-list">
+                <li *ngFor="let b of plan.benefits">{{ b }}</li>
               </ul>
-            </div>
 
-            <!-- BUTTON -->
-            <button
-              class="btn btn-outline btn-plan"
-              (click)="onSelectPlan(plan)">
-              {{ plan.buttonText }}
-            </button>
+              <button class="px-btn plan-btn" [class.px-btn--main]="isFeatured(i)" [class.px-btn--light]="!isFeatured(i)"
+                      (click)="onSelectPlan(plan)">
+                ▶ {{ plan.buttonText }}
+              </button>
+
+              <span class="plan-glow"></span>
+            </article>
 
           </div>
-
         </div>
-
       </section>
 
-<!-- FOOTER -------------------------------------------------- -->
+      <!-- TODOS INCLUEM -->
+      <section class="pr-wrap pr-all" *ngIf="!isLoading && !errorMessage">
+        <div class="all-band" appReveal>
+          <span class="all-title">Todos os planos incluem</span>
+          <ul>
+            <li>Jogos direto no navegador</li>
+            <li>Salas com amigos</li>
+            <li>Placar global</li>
+            <li>Cancelamento a qualquer hora</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="pr-wrap pr-faq">
+        <div class="section-header" appReveal>
+          <span class="section-tag">02</span>
+          <h2 class="section-title">Dúvidas rápidas</h2>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq" *ngFor="let q of faqs; let i = index" appReveal [style.--i]="i" [class.open]="openFaq === i">
+            <button class="faq-q" (click)="toggleFaq(i)" [attr.aria-expanded]="openFaq === i">
+              <span>{{ q.q }}</span>
+              <i aria-hidden="true">+</i>
+            </button>
+            <div class="faq-a"><p>{{ q.a }}</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FOOTER -->
       <footer class="site-footer">
-        <span class="footer-links">
-          <span (click)="navigate('/')"        class="footer-link">home</span>
-          <span (click)="navigate('/library')" class="footer-link">biblioteca</span>
-          <span (click)="navigate('/pricing')" class="footer-link">planos</span>
-          <span (click)="navigate('/about')"   class="footer-link">sobre</span>
-          <span (click)="navigate('/terms')"   class="footer-link">termos</span>
-          <span (click)="navigate('/privacy')" class="footer-link">privacidade</span>
-        </span>
-        <span>© 2026 archv.rooms</span>
+        <div class="footer-inner">
+          <div class="footer-brand-block">
+            <span class="footer-brand">▣ ARCHV.ROOMS</span>
+            <span class="footer-tagline">preservando a história dos games</span>
+          </div>
+          <div class="footer-links">
+            <span class="footer-link" (click)="navigate('/home')">home</span>
+            <span class="footer-link" (click)="navigate('/library')">biblioteca</span>
+            <span class="footer-link" (click)="navigate('/pricing')">planos</span>
+            <span class="footer-link" (click)="navigate('/about')">sobre</span>
+            <span class="footer-link" (click)="navigate('/terms')">termos</span>
+            <span class="footer-link" (click)="navigate('/privacy')">privacidade</span>
+            <span class="footer-link" (click)="navigate('/faq')">faq</span>
+          </div>
+          <span class="footer-copy">© 2026 archv.rooms</span>
+        </div>
       </footer>
+
     </div>
   </main>
-
-  <div class="crt-overlay"></div>
-  <div class="scanlines"></div>
-
 </div>
