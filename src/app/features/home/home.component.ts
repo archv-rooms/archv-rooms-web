@@ -290,7 +290,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.arcIndex = i;
   }
 
-  // clique na tela: transição cinematográfica e depois abre
+  // clique na tela: ficha, câmera, pixels, boot, CRT desliga e abre
   async arcOpen(): Promise<void> {
     if (this.arcZooming) return;
 
@@ -304,90 +304,158 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.arcPaused = true;
 
     const it = this.arcFeatured[0];
-    const r = crt.getBoundingClientRect();
-    const c = cab.getBoundingClientRect();
-    const vw = window.innerWidth, vh = window.innerHeight;
-    const ZOOM = 1.7;
+    const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
+    const mk = (css: Partial<CSSStyleDeclaration>, text = ''): HTMLElement => {
+      const d = document.createElement('div');
+      Object.assign(d.style, css);
+      if (text) d.textContent = text;
+      return d;
+    };
+    const anim = (n: HTMLElement, kf: Keyframe[], o: KeyframeAnimationOptions) =>
+      n.animate(kf, { fill: 'forwards', ...o }).finished;
 
-    // retângulo do CRT já com o zoom da câmera aplicado
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const hw = (r.width * ZOOM) / 2, hh = (r.height * ZOOM) / 2;
-    const from = `inset(${cy - hh}px ${vw - (cx + hw)}px ${vh - (cy + hh)}px ${cx - hw}px round 24px)`;
-    const to = 'inset(0px 0px 0px 0px round 0px)';
+    let ov: HTMLElement | null = null;
+    let grid: HTMLElement | null = null;
 
-    // painel que nasce sobre o CRT
-    const ov = document.createElement('div');
-    Object.assign(ov.style, {
-      position: 'fixed', inset: '0', zIndex: '9998', background: '#06060d',
-      overflow: 'hidden', clipPath: from, opacity: '0', pointerEvents: 'all'
-    });
+    try {
+      // ── 1) ficha: slots piscam e o gabinete treme ──
+      const blink = [{ opacity: 1 }, { opacity: .15 }, { opacity: 1 }, { opacity: .15 }, { opacity: 1 }];
+      el.querySelectorAll('.coin-slot, .coin-txt').forEach(n =>
+        (n as HTMLElement).animate(blink, { duration: 380, easing: 'steps(1, end)' })
+      );
+      await anim(el, [
+        { transform: 'translate(0,0)' }, { transform: 'translate(-6px,2px)' },
+        { transform: 'translate(5px,-3px)' }, { transform: 'translate(-4px,-2px)' },
+        { transform: 'translate(3px,3px)' }, { transform: 'translate(0,0)' }
+      ], { duration: 280, fill: 'none' });
 
-    const bg = document.createElement('div');
-    Object.assign(bg.style, { position: 'absolute', inset: '0', opacity: '.4', filter: 'blur(14px)', transform: 'scale(1.1)' });
-    if (it?.image) bg.style.background = `url(${JSON.stringify(it.image)}) center / cover`;
+      // ── 2) câmera entra na tela ──
+      const r = crt.getBoundingClientRect();
+      const c = cab.getBoundingClientRect();
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
 
-    const lines = document.createElement('div');
-    Object.assign(lines.style, {
-      position: 'absolute', inset: '0',
-      background: 'repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 2px, transparent 2px 4px)'
-    });
+      cab.style.transformOrigin = `${cx - c.left}px ${cy - c.top}px`;
+      cab.animate(
+        [{ transform: 'scale(1)' }, { transform: 'scale(2.2)' }],
+        { duration: 750, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' }
+      );
+      document.querySelectorAll('.rh-copy').forEach(n =>
+        (n as HTMLElement).animate(
+          [{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: 'translateX(-60px)' }],
+          { duration: 400, easing: 'ease-in', fill: 'forwards' }
+        )
+      );
 
-    const title = document.createElement('div');
-    title.textContent = it?.title ?? '';
-    Object.assign(title.style, {
-      position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)',
-      fontFamily: "'VT323', monospace", fontSize: 'clamp(48px, 9vw, 120px)', color: '#fff',
-      textTransform: 'uppercase', textAlign: 'center', textShadow: '4px 4px 0 #4c1d95', opacity: '0', padding: '0 5vw'
-    });
+      // ── tela de boot (fica por baixo da grade de pixels) ──
+      ov = mk({
+        position: 'fixed', inset: '0', zIndex: '9998', background: '#06060d',
+        overflow: 'hidden', opacity: '0', pointerEvents: 'all'
+      });
 
-    const flash = document.createElement('div');
-    Object.assign(flash.style, { position: 'absolute', inset: '0', background: '#fff', opacity: '0' });
+      const bg = mk({ position: 'absolute', inset: '0', opacity: '.35', transform: 'scale(1.1)' });
+      if (it?.image) {
+        bg.style.background = `url(${JSON.stringify(it.image)}) center / cover`;
+        bg.style.filter = 'blur(16px)';
+      }
 
-    ov.append(bg, lines, title, flash);
-    document.body.appendChild(ov);
+      const col = mk({
+        position: 'absolute', inset: '0', display: 'flex', flexDirection: 'column',
+        alignItems: 'center', justifyContent: 'center', gap: '28px', padding: '0 5vw'
+      });
 
-    // 1) câmera entra na tela
-    cab.style.transformOrigin = `${cx - c.left}px ${cy - c.top}px`;
-    cab.animate(
-      [{ transform: 'scale(1)' }, { transform: `scale(${ZOOM})` }],
-      { duration: 600, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' }
-    );
-    document.querySelectorAll('.rh-copy').forEach(n =>
-      (n as HTMLElement).animate(
-        [{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: 'translateX(-40px)' }],
-        { duration: 400, easing: 'ease-in', fill: 'forwards' }
-      )
-    );
-    ov.animate(
-      [{ opacity: 0 }, { opacity: 1 }],
-      { duration: 400, delay: 200, easing: 'ease-out', fill: 'forwards' }
-    );
+      if (it?.image) {
+        const img = document.createElement('img');
+        img.src = it.image;
+        Object.assign(img.style, {
+          width: 'clamp(150px, 20vw, 260px)', aspectRatio: '1', objectFit: 'cover',
+          border: '4px solid #fff', boxShadow: '8px 8px 0 #4c1d95', imageRendering: 'pixelated'
+        });
+        img.onerror = () => img.remove();
+        col.appendChild(img);
+      }
 
-    // 2) a tela se expande até a janela inteira
-    await ov.animate(
-      [{ clipPath: from }, { clipPath: to }],
-      { duration: 650, delay: 500, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }
-    ).finished;
+      const title = mk({
+        fontFamily: "'VT323', monospace", fontSize: 'clamp(48px, 9vw, 120px)', lineHeight: '.95',
+        color: '#fff', textTransform: 'uppercase', textAlign: 'center',
+        textShadow: '-5px 0 #ff2bd6, 5px 0 #22e6ff, 0 6px 0 #4c1d95'
+      }, it?.title ?? '');
 
-    // título "liga" na tela
-    await title.animate(
-      [{ opacity: 0, transform: 'translate(-50%, -40%) scale(.9)' }, { opacity: 1, transform: 'translate(-50%, -50%) scale(1)' }],
-      { duration: 220, easing: 'steps(4, end)', fill: 'forwards' }
-    ).finished;
+      const label = mk({ fontFamily: "'Press Start 2P', monospace", fontSize: '12px', color: '#c4b5fd' }, 'CARREGANDO_');
+      const barBox = mk({ width: 'min(420px, 60vw)', height: '20px', border: '3px solid #fff', padding: '3px' });
+      const bar = mk({ width: '100%', height: '100%', background: '#fff', transform: 'scaleX(0)', transformOrigin: '0 50%' });
+      barBox.appendChild(bar);
+      col.append(title, label, barBox);
 
-    // 3) CRT desliga (colapsa numa linha) e acende (flash)
-    await Promise.all([
-      bg.animate([{ transform: 'scale(1.1)' }, { transform: 'scale(1.1, .004)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished,
-      title.animate([{ transform: 'translate(-50%, -50%) scale(1)' }, { transform: 'translate(-50%, -50%) scale(1, .004)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished
-    ]);
-    await flash.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' }).finished;
+      const lines = mk({
+        position: 'absolute', inset: '0', pointerEvents: 'none',
+        background: 'repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 2px, transparent 2px 4px)'
+      });
+      const flash = mk({ position: 'absolute', inset: '0', background: '#fff', opacity: '0' });
+      ov.append(bg, col, lines, flash);
 
-    // 4) troca a rota por baixo e dissolve o painel
-    this.arcGo();
-    setTimeout(async () => {
-      await ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out', fill: 'forwards' }).finished;
-      ov.remove();
-    }, 250);
+      // ── 3) grade de pixels, do centro da tela para fora ──
+      const COLS = 16, ROWS = 10;
+      grid = mk({
+        position: 'fixed', inset: '0', zIndex: '9999', display: 'grid', pointerEvents: 'none',
+        gridTemplateColumns: `repeat(${COLS}, 1fr)`, gridTemplateRows: `repeat(${ROWS}, 1fr)`
+      });
+      const pal = ['#8b5cf6', '#c4b5fd', '#4c1d95', '#ffffff', '#1b0d3f'];
+      const tiles: HTMLElement[] = [];
+      for (let i = 0; i < COLS * ROWS; i++) {
+        const t = mk({ background: pal[(Math.random() * pal.length) | 0], opacity: '0' });
+        tiles.push(t);
+        grid.appendChild(t);
+      }
+      const ccx = (cx / vw) * COLS, ccy = (cy / vh) * ROWS;
+      const maxD = Math.hypot(Math.max(ccx, COLS - ccx), Math.max(ccy, ROWS - ccy));
+      const delayOf = (i: number) => {
+        const x = (i % COLS) + .5, y = Math.floor(i / COLS) + .5;
+        return (Math.hypot(x - ccx, y - ccy) / maxD) * 420 + Math.random() * 60;
+      };
+
+      document.body.append(ov, grid);
+
+      await wait(380);
+      await Promise.all(tiles.map((t, i) =>
+        anim(t, [{ opacity: 0 }, { opacity: 1 }], { duration: 90, delay: delayOf(i), easing: 'steps(2, end)' })
+      ));
+
+      // tudo coberto: mostra o boot por baixo e revela a tela
+      ov.style.opacity = '1';
+      await Promise.all(tiles.map((t, i) =>
+        anim(t, [{ opacity: 1 }, { opacity: 0 }], { duration: 90, delay: delayOf(i), easing: 'steps(2, end)' })
+      ));
+      grid.remove();
+      grid = null;
+
+      // ── 4) boot: título com glitch + barra enchendo ──
+      title.animate([
+        { transform: 'translateX(0)' }, { transform: 'translateX(-10px) skewX(-6deg)' },
+        { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }
+      ], { duration: 260, iterations: 3, easing: 'steps(4, end)' });
+      label.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, iterations: 3, easing: 'steps(1, end)' });
+      await anim(bar, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 850, easing: 'steps(14, end)' });
+
+      // ── 5) CRT desliga numa linha, flash, troca a rota e dissolve ──
+      await Promise.all([
+        anim(col, [{ transform: 'scale(1,1)', opacity: 1 }, { transform: 'scale(1,.004)', opacity: 1 }], { duration: 240, easing: 'ease-in' }),
+        anim(bg, [{ transform: 'scale(1.1)' }, { transform: 'scale(1.1,.004)' }], { duration: 240, easing: 'ease-in' })
+      ]);
+      await anim(flash, [{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-out', fill: 'none' });
+
+      this.arcGo();
+      const done = ov;
+      setTimeout(async () => {
+        try { await anim(done, [{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out' }); } catch {}
+        done.remove();
+      }, 250);
+    } catch {
+      // se algo falhar no meio, limpa e abre direto
+      ov?.remove();
+      grid?.remove();
+      this.arcGo();
+    }
   }
 
   // abre a página de fato
