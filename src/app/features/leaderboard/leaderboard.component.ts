@@ -254,6 +254,14 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     (e.target as HTMLImageElement).style.display = 'none'; // foto quebrada: some e fica a inicial
   }
 
+  modalAvatar(pp: any): string {
+  const own = this.avatarOf(pp);
+  if (own) return own;
+  // o perfil não trouxe foto: usa a do ranking (mesmo jogador)
+  const entry = this.ranking().find(r => r.userId === pp?.userId || r.username === pp?.username);
+  return this.avatarOf(entry);
+  }
+
   navigateToGame(gameId: number): void {
     if (gameId) this.router.navigate(['/rooms', gameId]);
   }

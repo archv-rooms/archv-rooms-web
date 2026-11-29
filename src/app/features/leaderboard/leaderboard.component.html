@@ -257,7 +257,7 @@
         <div class="mp-top">
           <div class="mp-av">
             {{ pp.username?.charAt(0)?.toUpperCase() }}
-            <img *ngIf="avatarOf(pp) as src" [src]="src" alt="" (error)="onAvatarError($event)" />
+            <img *ngIf="modalAvatar(pp) as src" [src]="src" alt="" (error)="onAvatarError($event)" />
             <i class="mp-rank">{{ pp.rank }}</i>
           </div>
           <div class="mp-who">
