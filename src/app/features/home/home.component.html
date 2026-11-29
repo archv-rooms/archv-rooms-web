@@ -120,48 +120,31 @@
             </div>
           </div>
 
-          <!-- CARTUCHO + CONSOLE -->
+          <!-- CAPAS -->
           <div class="arc" #arc>
             <div class="cab">
 
-              <div class="cart-wrap">
-                <ng-container *ngFor="let it of arcFeatured; trackBy: trackArc">
-                  <div class="cartridge" (click)="arcOpen()">
-                    <div class="cart-label">
-                      <span class="cart-brand">ARCHV</span>
-                      <div class="cart-cover" [class.cart-cover--txt]="!it.image">
-                        <img *ngIf="it.image" [src]="it.image" [alt]="it.title" (error)="onImgError($event)" />
-                        <span *ngIf="!it.image">{{ it.title }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </ng-container>
+              <div class="crt" [style.--n]="arcItems.length">
+                <button class="shelf-cover" *ngFor="let it of arcItems; let i = index"
+                        [class.on]="arcActive(i)"
+                        [style.--o]="i"
+                        (click)="arcActive(i) ? arcOpen() : arcSelect(i)"
+                        [attr.aria-label]="it.title">
+                  <img *ngIf="it.image" [src]="it.image" [alt]="it.title" loading="lazy" decoding="async" (error)="onImgError($event)" />
+                  <span *ngIf="!it.image">{{ it.title }}</span>
+                </button>
               </div>
 
-              <div class="console">
-                <div class="crt">
-
-                  <ng-container *ngFor="let it of arcFeatured; trackBy: trackArc">
-                    <div class="crt-feat" (click)="arcOpen()">
-                      <h3 class="crt-name">{{ it.title }}</h3>
-                      <span class="crt-go">▶ JOGAR_</span>
-                      <i class="crt-timer"></i>
-                    </div>
-                  </ng-container>
-
-                  <p class="crt-empty" *ngIf="arcItems.length === 0">CARREGANDO_</p>
-
+              <ng-container *ngFor="let it of arcFeatured; trackBy: trackArc">
+                <div class="crt-feat" (click)="arcOpen()">
+                  <span class="crt-tag">{{ it.sub }}</span>
+                  <h3 class="crt-name">{{ it.title }}</h3>
+                  <span class="crt-go">▶ JOGAR_</span>
+                  <i class="crt-timer"></i>
                 </div>
+              </ng-container>
 
-                <div class="console-foot">
-                  <i class="led" aria-hidden="true"></i>
-                  <div class="pips">
-                    <button class="pip" *ngFor="let it of arcItems; let i = index"
-                            [class.on]="arcActive(i)" (mouseenter)="arcSelect(i)" (click)="arcSelect(i)"
-                            [attr.aria-label]="it.title"></button>
-                  </div>
-                </div>
-              </div>
+              <p class="crt-empty" *ngIf="arcItems.length === 0">CARREGANDO_</p>
 
             </div>
           </div>
