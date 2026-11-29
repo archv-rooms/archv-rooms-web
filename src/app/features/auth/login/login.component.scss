@@ -69,6 +69,7 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
   background: $panel; border: 3px solid #fff; box-shadow: 8px 8px 0 $v-deep;
   animation: cardIn .5s $ease both;
 }
+.card--wide { max-width: 480px; }
 .card-head { margin-bottom: 28px; }
 .title {
   margin: 0; font-family: $big; font-weight: 400; text-transform: uppercase; font-size: 60px; line-height: .9; letter-spacing: 1px;
@@ -78,6 +79,14 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
 
 // ── Formulário ──
 .form { display: flex; flex-direction: column; gap: 18px; }
+
+// Variante em grid (register): Nome + Username lado a lado
+.form--grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px;
+  > * { grid-column: 1 / -1; }          // alertas, email, senha, botão = linha toda
+  > .field--half { grid-column: auto; } // nome e username = meia linha
+}
+
 .field { display: flex; flex-direction: column; gap: 7px; animation: rise .45s $ease both; }
 .field:nth-child(1) { animation-delay: .12s; }
 .field:nth-child(2) { animation-delay: .18s; }
@@ -168,6 +177,35 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
   .panel { padding: 24px 16px 40px; align-items: start; }
   .card { padding: 28px 22px 24px; }
   .title { font-size: 52px; }
+}
+
+// celular: volta pra 1 coluna
+@media (max-width: 520px) {
+  .form--grid { grid-template-columns: 1fr; }
+  .form--grid > .field--half { grid-column: 1 / -1; }
+}
+
+// desktop com tela baixa: compacta tudo pra caber sem rolar
+@media (min-width: 861px) and (max-height: 820px) {
+  .panel { padding: 16px 24px; }
+  .card { padding: 22px 28px 20px; }
+  .card-head { margin-bottom: 16px; }
+  .title { font-size: 46px; }
+  .sub { margin-top: 6px; font-size: 13px; }
+  .form { gap: 12px; }
+  .form--grid { gap: 12px 14px; }
+  .field { gap: 5px; }
+  .label { font-size: 18px; }
+  .input { padding: 10px 12px; font-size: 14px; }
+  .btn { padding: 14px 16px; margin-top: 2px; }
+  .divider { margin: 14px 0 12px; }
+  .btn-google { padding: 11px 16px; }
+  .foot { margin-top: 14px; }
+}
+
+// telas muito baixas: some o subtítulo
+@media (min-width: 861px) and (max-height: 660px) {
+  .sub { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

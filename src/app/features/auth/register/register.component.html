@@ -29,16 +29,16 @@
   </aside>
 
   <main class="panel">
-    <section class="card">
+    <section class="card card--wide">
 
       <header class="card-head">
         <h1 class="title">Cadastro</h1>
         <p class="sub">Leva menos de um minuto.</p>
       </header>
 
-      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="form" novalidate>
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="form form--grid" novalidate>
 
-        <div class="field">
+        <div class="field field--half">
           <label class="label" for="name">Nome</label>
           <div class="input-wrap" [class.invalid]="registerForm.get('name')?.invalid && registerForm.get('name')?.touched">
             <input id="name" type="text" formControlName="name" class="input" placeholder="Seu nome completo" autocomplete="name">
@@ -46,7 +46,7 @@
           <span class="err" *ngIf="registerForm.get('name')?.invalid && registerForm.get('name')?.touched">Mínimo de 3 caracteres</span>
         </div>
 
-        <div class="field">
+        <div class="field field--half">
           <label class="label" for="username">Username</label>
           <div class="input-wrap" [class.invalid]="registerForm.get('username')?.invalid && registerForm.get('username')?.touched">
             <input id="username" type="text" formControlName="username" class="input" placeholder="player_01" autocomplete="username">
