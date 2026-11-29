@@ -1,126 +1,92 @@
 import { Component, inject, OnDestroy, PLATFORM_ID, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { NavigationStart, Router } from '@angular/router';
-import { Subscription, filter } from 'rxjs';
-
-// ── Sprite 10x10 (# = branco, k = olho roxo escuro) ──
-const COLORS: Record<string, string> = { '#': '#ffffff', k: '#1b0d3f' };
-
-const FRAME_A = [
-  '...####...',
-  '..######..',
-  '.########.',
-  '.##k##k##.',
-  '.##k##k##.',
-  '.########.',
-  '.########.',
-  '..######..',
-  '..##..##..',
-  '..##..##..',
-];
-
-const FRAME_B = [
-  '...####...',
-  '..######..',
-  '.########.',
-  '.##k##k##.',
-  '.##k##k##.',
-  '.########.',
-  '.########.',
-  '..######..',
-  '...####...',
-  '...####...',
-];
-
-const toRects = (rows: string[]) =>
-  rows.flatMap((row, y) =>
-    [...row].map((c, x) => ({ x, y, fill: COLORS[c] })).filter(r => r.fill)
-  );
+import {
+  NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router
+} from '@angular/router';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-page-runner',
   standalone: true,
   template: `
-    @if (running()) {
-      <div class="pt" aria-hidden="true">
-        <div class="curtain"></div>
-        <div class="runner">
-          <svg viewBox="0 0 10 10" shape-rendering="crispEdges">
-            <g class="f f1">
-              @for (r of frameA; track $index) {
-                <rect [attr.x]="r.x" [attr.y]="r.y" width="1" height="1" [attr.fill]="r.fill" />
-              }
-            </g>
-            <g class="f f2">
-              @for (r of frameB; track $index) {
-                <rect [attr.x]="r.x" [attr.y]="r.y" width="1" height="1" [attr.fill]="r.fill" />
-              }
-            </g>
-          </svg>
-        </div>
-      </div>
-    }
+    <div class="bar" [class.on]="visible()" [style.transform]="'scaleX(' + progress() / 100 + ')'" aria-hidden="true"></div>
   `,
   styles: [`
-    .pt { position: fixed; inset: 0; z-index: 9998; pointer-events: none; overflow: hidden; }
-
-    .curtain {
-      position: absolute; inset: 0; background: #8b5cf6;
-      animation: wipeIn .45s steps(12, end) both, wipeOut .4s steps(8, end) .5s forwards;
+    .bar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 9998; height: 3px;
+      pointer-events: none; opacity: 0; transform-origin: 0 50%; transform: scaleX(0);
+      background: #fff; box-shadow: 0 2px 0 #4c1d95;
+      transition: transform .25s ease-out, opacity .3s ease;
     }
-
-    .runner {
-      position: absolute; left: 0; bottom: 12vh; width: 80px; height: 80px;
-      animation: run .45s steps(12, end) both, runOut .4s steps(8, end) .5s forwards;
-    }
-    .runner svg { width: 100%; height: 100%; display: block; animation: bob .16s steps(2, end) infinite; }
-
-    .f1 { animation: f1 .24s steps(1, end) infinite; }
-    .f2 { animation: f2 .24s steps(1, end) infinite; }
-
-    @keyframes wipeIn  { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-    @keyframes wipeOut { from { clip-path: inset(0 0 0 0); }    to { clip-path: inset(0 0 0 100%); } }
-    @keyframes run     { from { transform: translateX(-80px); } to { transform: translateX(calc(100vw - 80px)); } }
-    @keyframes runOut  { from { transform: translateX(calc(100vw - 80px)); } to { transform: translateX(100vw); } }
-    @keyframes bob     { 50% { transform: translateY(-6px); } }
-    @keyframes f1      { 0% { opacity: 1; } 50% { opacity: 0; } }
-    @keyframes f2      { 0% { opacity: 0; } 50% { opacity: 1; } }
+    .bar.on { opacity: 1; }
   `]
 })
 export class PageRunnerComponent implements OnDestroy {
   private router = inject(Router);
   private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  running = signal(false);
-  frameA = toRects(FRAME_A);
-  frameB = toRects(FRAME_B);
+  visible = signal(false);
+  progress = signal(0);
 
   private first = true;
-  private timer: any;
+  private active = false;
+  private trickle: any;
+  private hideTimer: any;
+  private resetTimer: any;
   private sub?: Subscription;
 
   constructor() {
     if (!this.isBrowser) return;
-    this.sub = this.router.events
-      .pipe(filter((e): e is NavigationStart => e instanceof NavigationStart))
-      .subscribe(e => this.play(e.url));
+
+    this.sub = this.router.events.subscribe(e => {
+      if (e instanceof NavigationStart) this.start(e.url);
+      else if (
+        e instanceof NavigationEnd ||
+        e instanceof NavigationCancel ||
+        e instanceof NavigationError
+      ) this.finish();
+    });
   }
 
-  private play(url: string): void {
+  private start(url: string): void {
     // não anima o carregamento inicial do site
     if (this.first) { this.first = false; return; }
-    if (this.running()) return;
 
     const clean = (u: string) => u.split(/[?#]/)[0];
     if (clean(url) === clean(this.router.url)) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    this.running.set(true);
-    this.timer = setTimeout(() => this.running.set(false), 1000);
+    this.clearTimers();
+    this.active = true;
+    this.progress.set(0);
+    this.visible.set(true);
+
+    // sobe rápido no começo e desacelera perto de 90%
+    this.trickle = setInterval(() => {
+      const p = this.progress();
+      this.progress.set(p + (90 - p) * 0.12);
+    }, 120);
+    setTimeout(() => this.active && this.progress.set(25), 20);
+  }
+
+  private finish(): void {
+    if (!this.active) return;
+    this.active = false;
+    clearInterval(this.trickle);
+
+    this.progress.set(100);
+    this.hideTimer = setTimeout(() => this.visible.set(false), 220);
+    this.resetTimer = setTimeout(() => this.progress.set(0), 560);
+  }
+
+  private clearTimers(): void {
+    clearInterval(this.trickle);
+    clearTimeout(this.hideTimer);
+    clearTimeout(this.resetTimer);
   }
 
   ngOnDestroy(): void {
-    clearTimeout(this.timer);
+    this.clearTimers();
     this.sub?.unsubscribe();
   }
 }
