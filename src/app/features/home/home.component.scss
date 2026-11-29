@@ -370,3 +370,28 @@ button { font-family: inherit; }
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+// ══ ANIMAÇÕES BARATAS (só transform/opacity) ══
+@keyframes typeIn    { from { clip-path: inset(-12px 100% -12px -12px); } to { clip-path: inset(-12px); } }
+@keyframes riseIn    { from { opacity: 0; transform: translateY(22px); } }
+@keyframes cabIn     { from { opacity: 0; transform: translateY(80px); } }
+@keyframes tvIn      { from { opacity: 0; transform: scaleY(.04); } to { opacity: 1; transform: none; } }
+@keyframes joyWiggle { 0%, 100% { translate: 0 0; } 20% { translate: -.5em 0; } 40% { translate: .5em 0; } 60% { translate: 0 .4em; } 80% { translate: 0 -.4em; } }
+@keyframes btnPress  { 0%, 60%, 100% { translate: 0 0; } 70% { translate: 0 .3em; } }
+@keyframes blink     { 50% { opacity: 0; } }
+
+// entrada (roda uma vez)
+.arc { animation: cabIn .8s steps(8) .2s both; }
+.rh-title .ln > span { display: inline-block; animation: typeIn .8s steps(16, end) both; }
+.rh-title .ln:nth-child(1) > span { animation-delay: .1s; }
+.rh-title .ln:nth-child(2) > span { animation-delay: .6s; }
+.rh-sub     { animation: riseIn .5s steps(6) 1.1s both; }
+.rh-actions { animation: riseIn .5s steps(6) 1.3s both; }
+.crt-feat   { animation: tvIn .3s steps(5) both; }
+
+// fliperama vivo (elementos pequenos)
+.joy-ball { animation: joyWiggle 3s steps(6) 1s infinite; }
+.deck-btns i { animation: btnPress 2.4s steps(2) infinite; }
+.deck-btns i:nth-child(2) { animation-delay: .4s; }
+.deck-btns i:nth-child(3) { animation-delay: .8s; }
+.mq-b { animation: blink 1.6s steps(2) infinite; }
