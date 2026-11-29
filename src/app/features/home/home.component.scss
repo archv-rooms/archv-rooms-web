@@ -260,29 +260,40 @@ button { font-family: inherit; }
 .cf-floor { position: absolute; left: 50%; bottom: 2%; width: calc(var(--w) * 1.5); height: 30px; transform: translateX(-50%); background: radial-gradient(ellipse, rgba($v, .55), transparent 70%); pointer-events: none; animation: glowPulse 4s ease-in-out infinite; }
 
 .cf-info { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: -18px; padding-bottom: 20px; text-align: center; }
-.cf-meta { display: flex; flex-direction: column; align-items: center; gap: 10px; animation: riseIn .35s steps(4, end) both; }
-.cf-tags { display: flex; align-items: center; gap: 10px; }
-.cf-badge { padding: 6px 10px; font-family: $px; font-size: 9px; color: $bg; background: #fff; }
-.cf-count { font-family: $px; font-size: 9px; letter-spacing: 1px; color: $v-hi; }
-.cf-title { max-width: 720px; font-size: clamp(32px, 3.6vw, 48px); line-height: .95; color: #fff; text-shadow: 3px 3px 0 $v-deep; }
-.cf-actions { display: flex; align-items: center; gap: 18px; }
-.cf-nav {
-  width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; color: $paper; background: $bg; border: 2px solid $v-hi; box-shadow: 3px 3px 0 $v-deep; transition: transform .12s, box-shadow .12s, background .2s;
-  svg { display: block; }
-  &:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 $v-deep; background: $v; }
-  &:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
-  &:focus-visible { outline: 3px dashed #fff; outline-offset: 3px; }
-  &:disabled { opacity: .25; cursor: not-allowed; box-shadow: none; }
+.cf-meta { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.cf-tags { display: flex; align-items: center; gap: 14px; }
 
-  // Setas nas laterais do carrossel
-  &--prev, &--next {
-    position: absolute; top: 45%; z-index: 200; transform: translateY(-50%);
-    &:hover:not(:disabled) { transform: translate(-1px, calc(-50% - 1px)); }
-    &:active:not(:disabled) { transform: translate(3px, calc(-50% + 3px)); }
+// Badge do console: LED piscando, sombra roxa e brilho passando
+.cf-badge {
+  position: relative; display: inline-flex; align-items: center; gap: 9px; padding: 9px 13px 9px 11px; overflow: hidden;
+  font-family: $px; font-size: 10px; letter-spacing: 1px; color: $bg; background: #fff; box-shadow: 3px 3px 0 $v;
+  animation: badgePop .45s steps(5, end) both;
+
+  // LED
+  &::before {
+    content: ''; width: 8px; height: 8px; flex-shrink: 0; background: $v;
+    animation: blink 1s steps(1, end) infinite;
   }
-  &--prev { left: 0; }
-  &--next { right: 0; }
+  // brilho
+  &::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, transparent 38%, rgba($v, .35) 50%, transparent 62%);
+    transform: translateX(-130%); animation: shine 3.6s ease-in-out .8s infinite;
+  }
 }
+
+// Contador com tracejado na frente
+.cf-count {
+  display: inline-flex; align-items: center; gap: 10px; font-family: $px; font-size: 9px; letter-spacing: 1px; color: $v-hi;
+  animation: riseIn .4s steps(4, end) .15s both;
+  &::before { content: ''; width: 18px; border-top: 2px dashed rgba($v-hi, .5); }
+}
+
+.cf-title {
+  max-width: 720px; font-size: clamp(32px, 3.6vw, 48px); line-height: .95; color: #fff; text-shadow: 3px 3px 0 $v-deep;
+  animation: riseIn .4s steps(4, end) .1s both;
+}
+.cf-actions { display: flex; align-items: center; gap: 18px; }
 .cf-skel { display: flex; justify-content: center; align-items: center; gap: 20px; height: 300px; i { width: 200px; height: 200px; background: $card; opacity: .6; } }
 
 // ── Como funciona ──
@@ -337,6 +348,7 @@ button { font-family: inherit; }
 
 // ── Keyframes ──
 @keyframes riseIn    { from { opacity: 0; transform: translateY(22px); } }
+@keyframes badgePop  { from { opacity: 0; transform: translateY(12px) scale(.7); } 60% { transform: translateY(-3px) scale(1.06); } }
 @keyframes blink     { 50% { opacity: 0; } }
 @keyframes glowPulse { 50% { opacity: .55; } }
 @keyframes bob       { 50% { translate: 0 -8px; } }
