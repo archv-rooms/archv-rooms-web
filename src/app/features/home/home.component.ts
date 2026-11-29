@@ -30,13 +30,6 @@ interface PlatformsResponse {
   };
 }
 
-interface ArcItem {
-  title: string;
-  sub: string;
-  image: string;
-  game?: Game;
-}
-
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -60,14 +53,8 @@ export class HomeComponent implements OnInit, OnDestroy {
   platforms: Platform[] = [];
   totalGames = 0;
 
-  // ── Hero: capa que quebra e se conserta ──
-  private _arcItems: ArcItem[] = [];
-  heroIndex = 0;
-  heroPaused = false;
-  private heroTimer: any;
-  private _hf: { k: string; it: ArcItem }[] = [];
-  // o tamanho precisa ser igual ao $strips do SCSS
-  readonly strips = Array.from({ length: 14 });
+  // ── Hero: parede de capas ──
+  wallCols: Game[][] = [[], [], []];
 
   // ── Estante (cover flow 3D) ──
   coverGames: Game[] = [];
@@ -107,13 +94,11 @@ export class HomeComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loadPlatforms();
     this.checkAuth();
-    this.startHero();
   }
 
   ngOnDestroy(): void {
     clearTimeout(this.jumpscareTimer);
     clearTimeout(this.eggClickTimer);
-    clearInterval(this.heroTimer);
     cancelAnimationFrame(this.stageRaf);
     cancelAnimationFrame(this.renderRaf);
     window.removeEventListener('pointermove', this.onWinMove);
@@ -219,65 +204,26 @@ export class HomeComponent implements OnInit, OnDestroy {
     });
   }
 
-  // ── Hero ──
+  // ── Hero: parede de capas ──
   private buildArc(): void {
-    if (this.isLoggedIn && this.games.length > 0) {
-      this._arcItems = this.games.slice(0, 6).map(g => ({ title: g.title, sub: g.console, image: g.image, game: g }));
-    } else {
-      this._arcItems = this.platforms.slice(0, 6).map(p => ({ title: p.name, sub: `${p.count} títulos`, image: '' }));
+    const base = this.isLoggedIn ? this.games.filter(g => g.image) : [];
+    if (base.length === 0) {
+      this.wallCols = [[], [], []];
+      return;
     }
-    if (this.heroIndex >= this._arcItems.length) this.heroIndex = 0;
+
+    // repete até ter 18 capas, divide em 3 colunas e duplica cada uma (loop sem emenda)
+    const list: Game[] = [];
+    while (list.length < 18) list.push(...base);
+    const cols: Game[][] = [[], [], []];
+    list.slice(0, 18).forEach((g, i) => cols[i % 3].push(g));
+    this.wallCols = cols.map(c => [...c, ...c]);
   }
 
-  get arcItems(): ArcItem[] {
-    return this._arcItems;
-  }
-
-  get heroGame(): ArcItem | null {
-    const list = this._arcItems;
-    return list[this.heroIndex] ?? list[0] ?? null;
-  }
-
-  // lista de 1 item com chave nova a cada jogo: o Angular recria o bloco e a animação recomeça
-  get heroFeat(): { k: string; it: ArcItem }[] {
-    const it = this.heroGame;
-    if (!it) return this._hf.length ? (this._hf = []) : this._hf;
-    const k = `${this.heroIndex}-${it.title}`;
-    if (this._hf[0]?.k !== k) this._hf = [{ k, it }];
-    return this._hf;
-  }
-
-  trackHero = (_: number, f: { k: string }) => f.k;
-
-  get heroNum(): string {
-    const n = this._arcItems.length;
-    return `${String(this.heroIndex + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}`;
-  }
+  trackIdx = (i: number) => i;
 
   heroBg(url: string): string {
     return url ? `url(${JSON.stringify(url)})` : 'none';
-  }
-
-  startHero(): void {
-    if (typeof window === 'undefined') return;
-    clearInterval(this.heroTimer);
-    this.heroTimer = setInterval(() => {
-      if (!this.heroPaused) this.heroNext(false);
-    }, 5200);
-  }
-
-  heroNext(restart = true): void {
-    const n = this._arcItems.length;
-    if (n < 2) return;
-    this.heroIndex = (this.heroIndex + 1) % n;
-    this.cdr.detectChanges();
-    if (restart) this.startHero();
-  }
-
-  heroOpen(): void {
-    const g = this.heroGame?.game;
-    if (g) this.onGameClick(g);
-    else this.navigate('/library');
   }
 
   // ── Estante: cover flow 3D ──

@@ -120,31 +120,14 @@
             </div>
           </div>
 
-          <!-- CAPA QUEBRANDO -->
-          <div class="arc" (mouseenter)="heroPaused = true" (mouseleave)="heroPaused = false">
-
-            <div class="glx" *ngFor="let f of heroFeat; trackBy: trackHero">
-
-              <div class="glx-img" (click)="heroOpen()" role="button" tabindex="0" (keydown.enter)="heroOpen()"
-                   [attr.aria-label]="'Abrir ' + f.it.title">
-                <i *ngFor="let s of strips; let i = index" [style.--i]="i"
-                   [style.backgroundImage]="heroBg(f.it.image)"></i>
-                <b class="glx-txt" *ngIf="!f.it.image">{{ f.it.title }}</b>
+          <!-- PAREDE DE CAPAS -->
+          <div class="wall" *ngIf="wallCols[0].length > 0" aria-label="Capas do seu acervo">
+            <div class="wall-col" *ngFor="let col of wallCols; let c = index" [style.--c]="c">
+              <div class="wall-track">
+                <button class="wall-cv" *ngFor="let g of col; trackBy: trackIdx" (click)="onGameClick(g)"
+                        [attr.aria-label]="'Abrir ' + g.title" [style.backgroundImage]="heroBg(g.image)"></button>
               </div>
-
-              <h3 class="glx-name" (click)="heroOpen()">{{ f.it.title }}</h3>
-
-              <div class="glx-bar">
-                <span class="glx-num">{{ heroNum }} · {{ f.it.sub }}</span>
-                <span class="glx-acts">
-                  <button (click)="heroNext()">soprar ↻</button>
-                  <button class="glx-play" (click)="heroOpen()">▶ jogar</button>
-                </span>
-              </div>
-
             </div>
-
-            <p class="glx-load" *ngIf="arcItems.length === 0">CARREGANDO_</p>
           </div>
 
         </div>

@@ -156,62 +156,38 @@ button { font-family: inherit; }
 .rh-sub::after { content: '_'; margin-left: .1em; color: $v-hi; animation: blink 1s steps(1, end) infinite; }
 .rh-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 34px; animation: riseIn .5s $ease .9s both; }
 
-// ══ CAPA QUEBRANDO ══
-// $strips precisa ser igual ao tamanho de "strips" no TS
-$strips: 14;
-$strip-step: 7.6923%;   // 100% / ($strips - 1)
+// ══ PAREDE DE CAPAS ══
+.wall {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+  height: min(620px, 78vh); overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+          mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+  animation: cabIn .7s $ease .15s both;
+}
+.wall-col { overflow: hidden; }
+.wall-col:nth-child(2) { margin-top: -60px; }
 
-.arc { position: relative; z-index: 30; display: flex; justify-content: center; animation: cabIn .7s $ease .15s both; }
-.glx { width: min(100%, 440px); }
+.wall-track {
+  display: flex; flex-direction: column; gap: 14px;
+  animation: wallUp 46s linear infinite;
+}
+.wall-col:nth-child(2) .wall-track { animation-name: wallDown; animation-duration: 58s; }
+.wall-col:nth-child(3) .wall-track { animation-duration: 52s; }
+.wall:hover .wall-track { animation-play-state: paused; }
 
-.glx-img {
-  position: relative; display: flex; flex-direction: column; width: 100%; aspect-ratio: 1; overflow: hidden; cursor: pointer; background: $v-deep;
-  &:focus-visible { outline: 2px dashed #fff; outline-offset: 6px; }
-
-  // cada faixa mostra um pedaço da capa e se desloca sozinha
-  i {
-    flex: 1; background-repeat: no-repeat; background-size: 100% #{$strips * 100%};
-    animation: tear 2.6s steps(8, end) both; animation-delay: calc(var(--i) * 40ms + .1s);
-  }
-  // linhas de varredura
-  &::before {
-    content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-    background: repeating-linear-gradient(0deg, rgba(#000, .18) 0 1px, transparent 1px 3px);
-  }
-  // faixa clara que desce uma vez, em passos
+.wall-cv {
+  position: relative; flex-shrink: 0; width: 100%; aspect-ratio: 1; cursor: pointer;
+  background: $v-deep center / cover no-repeat; border: 2px solid rgba($v-hi, .35);
+  filter: grayscale(1) contrast(1.15) brightness(.9);
+  transition: filter .25s, border-color .25s, transform .15s;
   &::after {
-    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 12%; z-index: 3; pointer-events: none;
-    background: rgba(#fff, .22); animation: roll 2.2s steps(14, end) .2s both;
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: $v; mix-blend-mode: color; transition: opacity .25s;
   }
+  &:hover { filter: none; border-color: #fff; transform: scale(1.03); z-index: 2; }
+  &:hover::after { opacity: 0; }
+  &:focus-visible { outline: 2px dashed #fff; outline-offset: 3px; }
 }
-@for $n from 1 through $strips {
-  .glx-img i:nth-child(#{$n}) {
-    --dx: #{(($n * 37) % 23) - 11};
-    background-position: 0 ($n - 1) * $strip-step;
-  }
-}
-.glx-txt {
-  position: absolute; inset: 0; display: grid; place-items: center; padding: 12%; text-align: center;
-  font-family: $big; font-weight: 400; font-size: 64px; line-height: .95; text-transform: uppercase; color: $paper;
-}
-
-.glx-name {
-  margin-top: 20px; font-family: $big; font-weight: 400; font-size: clamp(40px, 4.4vw, 60px); line-height: .92; text-transform: uppercase; color: $paper; cursor: pointer;
-  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical;
-  animation: nameFix 2.6s steps(1, end) both;
-  &:hover { color: $v-hi; }
-}
-
-.glx-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; }
-.glx-num { font-family: $px; font-size: 8px; color: $dim; text-transform: uppercase; }
-.glx-acts { display: flex; gap: 20px; }
-.glx-acts button {
-  padding: 0 0 2px; font-size: 13px; font-weight: 600; cursor: pointer; color: $dim; background: none; border: 0; border-bottom: 1px solid transparent;
-  &:hover { color: #fff; border-bottom-color: currentColor; }
-  &:focus-visible { outline: 2px dashed #fff; outline-offset: 4px; }
-  &.glx-play { color: $v-hi; }
-}
-.glx-load { font-family: $px; font-size: 10px; color: $v-hi; animation: blink 1s steps(1, end) infinite; }
 
 // ── Seções ──
 .section { padding: 110px 28px 24px; max-width: 1240px; width: 100%; margin: 0 auto; }
@@ -320,30 +296,13 @@ $strip-step: 7.6923%;   // 100% / ($strips - 1)
 @keyframes riseIn { from { opacity: 0; transform: translateY(22px); } }
 @keyframes cabIn  { from { opacity: 0; transform: translateY(70px); } }
 @keyframes blink  { 50% { opacity: 0; } }
-
-// capa suja: faixas deslocadas e com cor trocada, que encaixam em passos
-@keyframes tear {
-  0%   { translate: calc(var(--dx) * 3px) 0;  filter: contrast(2.2) hue-rotate(70deg) brightness(1.4); }
-  20%  { translate: calc(var(--dx) * -2px) 0; filter: contrast(1.8) hue-rotate(-50deg) brightness(.6); }
-  40%  { translate: calc(var(--dx) * 2px) 0;  filter: hue-rotate(35deg) brightness(1.3); }
-  60%  { translate: calc(var(--dx) * -1px) 0; filter: hue-rotate(-15deg); }
-  80%  { translate: calc(var(--dx) * .3px) 0; filter: none; }
-  100% { translate: 0 0; filter: none; }
-}
-@keyframes roll { from { transform: translateY(-100%); } to { transform: translateY(880%); opacity: 0; } }
-// título: separação de cor que vai se fechando
-@keyframes nameFix {
-  0%   { text-shadow: -9px 0 #ff2bd6, 9px 0 #22e6ff; translate: -8px 0; }
-  25%  { text-shadow: 7px 0 #ff2bd6, -7px 0 #22e6ff;  translate: 6px 0; }
-  45%  { text-shadow: -5px 0 #ff2bd6, 5px 0 #22e6ff;  translate: -3px 0; }
-  65%  { text-shadow: 3px 0 #ff2bd6, -3px 0 #22e6ff;  translate: 2px 0; }
-  85%  { text-shadow: 3px 3px 0 $v-deep;              translate: 0 0; }
-  100% { text-shadow: 3px 3px 0 $v-deep;              translate: 0 0; }
-}
+@keyframes wallUp   { to { transform: translateY(-50%); } }
+@keyframes wallDown { from { transform: translateY(-50%); } to { transform: translateY(0); } }
 
 // ── Responsivo ──
 @media (max-width: 900px) {
   .rh-grid { grid-template-columns: 1fr; padding-top: 32px; gap: 48px; }
+  .wall { display: none; }
   .step::after { display: none; }
 }
 @media (max-width: 768px) {
