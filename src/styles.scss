@@ -84,25 +84,3 @@ h1, h2, h3, h4, h5, h6 {
     pointer-events: none;
   }
 }
-
-/* ══ Transição entre páginas ══ */
-
-/* Sidebar e topbar ficam no lugar; só o conteúdo é revelado */
-.sidebar { view-transition-name: sidebar; }
-.topbar  { view-transition-name: topbar; }
-
-/* A página antiga fica por baixo, a nova entra em blocos */
-::view-transition-old(root) { animation: none; }
-::view-transition-new(root) { animation: pxWipe .5s steps(10, end) both; }
-
-@keyframes pxWipe {
-  from { clip-path: inset(0 100% 0 0); }
-  to   { clip-path: inset(0 0 0 0); }
-}
-
-/* Sem movimento: troca instantânea */
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) { animation: none !important; }
-}

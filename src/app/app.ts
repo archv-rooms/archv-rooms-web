@@ -3,10 +3,11 @@ import { RouterOutlet } from '@angular/router';
 import { CookieBannerComponent } from './shared/components/cookie-banner/cookie-banner.component';
 import { ThemeService } from './core/services/theme.service';
 import { ThemeEffectsComponent } from './shared/components/theme-effects/theme-effects.component';
+import { PageRunnerComponent } from './shared/page-runner/page-runner.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, CookieBannerComponent, ThemeEffectsComponent],
+  imports: [RouterOutlet, CookieBannerComponent, ThemeEffectsComponent, PageRunnerComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
