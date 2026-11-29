@@ -53,10 +53,9 @@ export class HomeComponent implements OnInit, OnDestroy {
   platforms: Platform[] = [];
   totalGames = 0;
 
-  // ── Hero: catálogo por console ──
+  // ── Hero: menu de consoles ──
   heroPlats: Platform[] = [];
   platformsFailed = false;
-  private maxCount = 1;
 
   // ── Estante (cover flow 3D) ──
   coverGames: Game[] = [];
@@ -171,7 +170,6 @@ export class HomeComponent implements OnInit, OnDestroy {
 
           const sorted = [...this.platforms].sort((a, b) => b.count - a.count);
           this.heroPlats = sorted.slice(0, 6);
-          this.maxCount = Math.max(1, ...sorted.map(p => p.count));
         } else {
           this.platformsFailed = true;
         }
@@ -216,11 +214,11 @@ export class HomeComponent implements OnInit, OnDestroy {
     });
   }
 
-  // ── Hero: catálogo por console ──
+  // ── Hero: menu de consoles ──
   trackPlat = (_: number, p: Platform) => p.name;
 
-  barPct(p: Platform): number {
-    return Math.round((p.count / this.maxCount) * 100);
+  pad(n: number): string {
+    return String(n).padStart(2, '0');
   }
 
   openPlatform(p: Platform): void {

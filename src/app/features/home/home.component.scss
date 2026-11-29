@@ -156,44 +156,36 @@ button { font-family: inherit; }
 .rh-sub::after { content: '_'; margin-left: .1em; color: $v-hi; animation: blink 1s steps(1, end) infinite; }
 .rh-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 34px; animation: riseIn .5s $ease .9s both; }
 
-// ══ CATÁLOGO POR CONSOLE ══
-.plats { display: flex; flex-direction: column; gap: 20px; animation: riseIn .5s $ease .3s both; }
-.plats-tag { font-family: $px; font-size: 9px; letter-spacing: 1px; color: $muted; }
-.plats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+// ══ MENU DE CONSOLES ══
+.menu { display: flex; flex-direction: column; align-items: stretch; gap: 18px; max-width: 460px; width: 100%; justify-self: center; animation: riseIn .5s $ease .3s both; }
+.menu-tag { font-family: $px; font-size: 9px; letter-spacing: 1px; color: $muted; }
 
-.plat {
-  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
-  min-height: 136px; padding: 18px 16px 16px; text-align: left; cursor: pointer; color: $paper;
-  background: $panel; border: 2px solid $v-hi; box-shadow: 4px 4px 0 $v-deep;
-  transition: transform .12s, box-shadow .12s, background .2s, border-color .2s;
-  animation: riseIn .45s steps(5, end) backwards; animation-delay: calc(var(--i, 0) * 70ms + .35s);
+.menu-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.menu-list li { animation: riseIn .4s steps(4, end) backwards; animation-delay: calc(var(--i, 0) * 80ms + .4s); }
 
-  &:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 $v-deep; background: $v; border-color: #fff; }
-  &:active { transform: translate(4px, 4px); box-shadow: none; }
-  &:focus-visible { outline: 3px dashed #fff; outline-offset: 4px; }
+.menu-item {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 8px 16px 8px 12px; text-align: left; cursor: pointer; color: $paper;
+  background: transparent; border: 2px solid transparent; transition: background .15s, border-color .15s, box-shadow .12s, transform .12s;
+
+  &:hover, &:focus-visible { background: $v; border-color: #fff; box-shadow: 4px 4px 0 $v-deep; transform: translate(-2px, -2px); outline: none; }
+  &:active { transform: translate(2px, 2px); box-shadow: none; }
+  &:hover .menu-arrow, &:focus-visible .menu-arrow { opacity: 1; animation: blink .8s steps(1, end) infinite; }
+  &:hover .menu-dots, &:focus-visible .menu-dots { border-bottom-color: rgba(#fff, .6); }
+  &:hover .menu-num, &:focus-visible .menu-num { color: #fff; }
 }
-.plat-go { position: absolute; top: 12px; right: 12px; font-family: $px; font-size: 10px; color: $v-hi; opacity: .6; transition: opacity .15s, color .15s; }
-.plat:hover .plat-go { color: #fff; opacity: 1; }
+.menu-arrow { width: 16px; flex-shrink: 0; font-family: $px; font-size: 14px; color: #fff; opacity: 0; }
+.menu-name { font-family: $big; font-size: clamp(40px, 4.2vw, 56px); line-height: .9; text-transform: uppercase; text-shadow: 3px 3px 0 $v-deep; overflow-wrap: anywhere; }
+.menu-dots { flex: 1; min-width: 20px; height: 0; align-self: center; margin-top: 14px; border-bottom: 4px dotted rgba($v-hi, .3); }
+.menu-num { font-family: $big; font-size: clamp(40px, 4.2vw, 56px); line-height: .9; color: $v-hi; }
 
-.plat-name {
-  max-width: calc(100% - 18px); font-family: $big; font-size: clamp(30px, 3vw, 40px); line-height: .95; text-transform: uppercase;
-  overflow-wrap: anywhere; text-shadow: 3px 3px 0 $v-deep;
+.menu-start {
+  align-self: flex-start; margin-top: 10px; padding: 10px 14px; font-family: $px; font-size: 10px; letter-spacing: 1px; cursor: pointer;
+  color: $v-hi; background: transparent; border: 0; animation: blink 1.2s steps(1, end) infinite;
+  &:hover { color: #fff; animation: none; }
+  &:focus-visible { outline: 2px dashed #fff; outline-offset: 3px; animation: none; }
 }
-.plat-count { font-family: $px; font-size: 8px; line-height: 1.5; text-transform: uppercase; color: $muted; }
-.plat:hover .plat-count { color: #fff; }
-
-// barra em blocos, proporcional ao console com mais títulos
-.plat-bar {
-  position: relative; display: block; width: 100%; height: 8px; margin-top: auto; overflow: hidden; background: rgba($v-hi, .15);
-  &::after {
-    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p, 0) * 1%);
-    background: repeating-linear-gradient(90deg, $v 0 6px, transparent 6px 8px);
-  }
-}
-.plat:hover .plat-bar::after { background: repeating-linear-gradient(90deg, #fff 0 6px, transparent 6px 8px); }
-
-.plats-load { font-family: $px; font-size: 10px; color: $v-hi; animation: blink 1s steps(1, end) infinite; }
-.plats-hint { font-size: 13px; color: $dim; }
+.menu-load { font-family: $px; font-size: 10px; color: $v-hi; animation: blink 1s steps(1, end) infinite; }
+.menu-hint { font-size: 13px; color: $dim; }
 
 // ── Seções ──
 .section { padding: 110px 28px 24px; max-width: 1240px; width: 100%; margin: 0 auto; }
@@ -304,6 +296,7 @@ button { font-family: inherit; }
 // ── Responsivo ──
 @media (max-width: 900px) {
   .rh-grid { grid-template-columns: 1fr; padding-top: 32px; gap: 48px; }
+  .menu { justify-self: start; }
   .step::after { display: none; }
 }
 @media (max-width: 768px) {
@@ -318,9 +311,8 @@ button { font-family: inherit; }
   .topbar-brand { font-size: 8px; }
   .user-name { display: none; }
   .user-chip { padding-right: 8px; }
-  .plats-grid { gap: 12px; }
-  .plat { min-height: 116px; padding: 14px 12px 12px; }
-  .plat-name { font-size: 28px; }
+  .menu-name, .menu-num { font-size: 36px; }
+  .menu-item { gap: 10px; padding: 6px 10px 6px 8px; }
   .footer-inner { flex-direction: column; align-items: flex-start; }
   .cta-inner { padding: 36px 20px; }
 }
@@ -328,4 +320,5 @@ button { font-family: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
   .reveal { opacity: 1; transform: none; }
+  .menu-item:hover .menu-arrow, .menu-item:focus-visible .menu-arrow { opacity: 1; }
 }
