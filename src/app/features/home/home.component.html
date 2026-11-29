@@ -120,31 +120,37 @@
             </div>
           </div>
 
-          <!-- CAPAS -->
+          <!-- JOGO NO HERO -->
           <div class="arc" #arc>
             <div class="cab">
 
-              <div class="crt" [style.--n]="arcItems.length">
-                <button class="shelf-cover" *ngFor="let it of arcItems; let i = index"
-                        [class.on]="arcActive(i)"
-                        [style.--o]="i"
-                        (click)="arcActive(i) ? arcOpen() : arcSelect(i)"
-                        [attr.aria-label]="it.title">
-                  <img *ngIf="it.image" [src]="it.image" [alt]="it.title" loading="lazy" decoding="async" (error)="onImgError($event)" />
-                  <span *ngIf="!it.image">{{ it.title }}</span>
+              <div class="crt hero-screen" *ngIf="heroGame; else heroWait">
+                <div class="hero-emu" id="hero-emu" *ngIf="heroPlaying"></div>
+
+                <button class="hero-start" *ngIf="!heroPlaying" (click)="heroPlay()" [attr.aria-label]="'Jogar ' + heroGame.title">
+                  <img *ngIf="heroGame.image" [src]="heroGame.image" [alt]="heroGame.title" (error)="onImgError($event)" />
+                  <span class="hero-press">{{ heroMsg || '▶ APERTE PARA JOGAR_' }}</span>
                 </button>
+
+                <span class="hero-wait" *ngIf="heroPlaying && !heroReady">CARREGANDO_</span>
+              </div>
+              <ng-template #heroWait>
+                <div class="crt hero-screen"><span class="hero-wait">CARREGANDO_</span></div>
+              </ng-template>
+
+              <div class="hero-bar" *ngIf="heroGame">
+                <div class="hero-info">
+                  <b class="hero-name">{{ heroGame.title }}</b>
+                  <span class="hero-sub">{{ heroGame.sub }}</span>
+                </div>
+                <button class="hero-link" (click)="heroOpenRoom()">abrir sala com amigos →</button>
               </div>
 
-              <ng-container *ngFor="let it of arcFeatured; trackBy: trackArc">
-                <div class="crt-feat" (click)="arcOpen()">
-                  <span class="crt-tag">{{ it.sub }}</span>
-                  <h3 class="crt-name">{{ it.title }}</h3>
-                  <span class="crt-go">▶ JOGAR_</span>
-                  <i class="crt-timer"></i>
-                </div>
-              </ng-container>
-
-              <p class="crt-empty" *ngIf="arcItems.length === 0">CARREGANDO_</p>
+              <ul class="hero-list">
+                <li *ngFor="let it of arcItems; let i = index">
+                  <button [class.on]="i === heroIndex" (click)="heroPick(i)">{{ it.title }}</button>
+                </li>
+              </ul>
 
             </div>
           </div>
