@@ -100,47 +100,6 @@
 
       <!-- HERO -->
       <section class="rh">
-
-        <!-- HUD de arcade -->
-        <div class="hud" aria-hidden="true">
-          <span class="hud-item"><b class="hud-1up">1UP</b><i class="hud-score"></i></span>
-          <span class="hud-item" *ngIf="totalGames > 0">JOGOS <i>{{ totalGames }}</i></span>
-          <span class="hud-item" *ngIf="platforms.length > 0">CONSOLES <i>{{ platforms.length }}</i></span>
-        </div>
-
-        <!-- Sprites flutuando no vão entre o texto e o fliperama -->
-        <div class="rh-sprites" aria-hidden="true">
-
-          <svg class="spr spr-coin" viewBox="0 0 8 8" shape-rendering="crispEdges">
-            <rect x="2" y="0" width="4" height="8" fill="#c4b5fd"/>
-            <rect x="1" y="1" width="6" height="6" fill="#c4b5fd"/>
-            <rect x="0" y="2" width="8" height="4" fill="#c4b5fd"/>
-            <rect x="3" y="2" width="2" height="4" fill="#4c1d95"/>
-            <rect x="1" y="1" width="2" height="1" fill="#ffffff"/>
-          </svg>
-
-          <svg class="spr spr-heart" viewBox="0 0 7 6" shape-rendering="crispEdges">
-            <rect x="1" y="0" width="2" height="1" fill="#8b5cf6"/>
-            <rect x="4" y="0" width="2" height="1" fill="#8b5cf6"/>
-            <rect x="0" y="1" width="7" height="2" fill="#8b5cf6"/>
-            <rect x="1" y="3" width="5" height="1" fill="#8b5cf6"/>
-            <rect x="2" y="4" width="3" height="1" fill="#8b5cf6"/>
-            <rect x="3" y="5" width="1" height="1" fill="#8b5cf6"/>
-            <rect x="1" y="1" width="1" height="1" fill="#ffffff"/>
-          </svg>
-
-          <svg class="spr spr-star spr-star--a" viewBox="0 0 5 5" shape-rendering="crispEdges">
-            <rect x="2" y="0" width="1" height="5" fill="#ffffff"/>
-            <rect x="0" y="2" width="5" height="1" fill="#ffffff"/>
-          </svg>
-
-          <svg class="spr spr-star spr-star--b" viewBox="0 0 5 5" shape-rendering="crispEdges">
-            <rect x="2" y="0" width="1" height="5" fill="#c4b5fd"/>
-            <rect x="0" y="2" width="5" height="1" fill="#c4b5fd"/>
-          </svg>
-
-        </div>
-
         <div class="rh-grid">
 
           <div class="rh-copy">
@@ -161,95 +120,53 @@
             </div>
           </div>
 
-          <!-- FLIPERAMA -->
+          <!-- CARTUCHO + CONSOLE -->
           <div class="arc" #arc>
             <div class="cab">
 
-              <div class="cab-marquee">
-                <span class="mq-a">ARCHV</span><span class="mq-b">ARCADE</span>
+              <div class="cart-wrap">
+                <ng-container *ngFor="let it of arcFeatured; trackBy: trackArc">
+                  <div class="cartridge" (click)="arcOpen()">
+                    <div class="cart-label">
+                      <span class="cart-brand">ARCHV</span>
+                      <div class="cart-cover" [class.cart-cover--txt]="!it.image">
+                        <img *ngIf="it.image" [src]="it.image" [alt]="it.title" (error)="onImgError($event)" />
+                        <span *ngIf="!it.image">{{ it.title }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </ng-container>
               </div>
 
-              <div class="cab-mid">
-                <div class="cab-bezel">
-                  <div class="crt">
+              <div class="console">
+                <div class="crt">
 
-                    <div class="crt-top">
-                      <span>SELECT GAME</span>
-                      <span *ngIf="arcItems.length > 0">{{ (arcIndex % arcItems.length) + 1 }}/{{ arcItems.length }}</span>
+                  <ng-container *ngFor="let it of arcFeatured; trackBy: trackArc">
+                    <div class="crt-feat" (click)="arcOpen()">
+                      <h3 class="crt-name">{{ it.title }}</h3>
+                      <span class="crt-go">▶ JOGAR_</span>
+                      <i class="crt-timer"></i>
                     </div>
+                  </ng-container>
 
-                    <ng-container *ngFor="let it of arcFeatured; trackBy: trackArc">
-                      <div class="crt-feat" (click)="arcOpen()">
-                        <div class="crt-cover" [class.crt-cover--txt]="!it.image">
-                          <img *ngIf="it.image" [src]="it.image" [alt]="it.title" (error)="onImgError($event)" />
-                          <span *ngIf="!it.image">{{ it.title }}</span>
-                        </div>
-                        <div class="crt-meta">
-                          <span class="crt-tag">{{ it.sub }}</span>
-                          <h3 class="crt-name">{{ it.title }}</h3>
-                          <span class="crt-go">▶ JOGAR_</span>
-                        </div>
-                        <i class="crt-timer"></i>
-                      </div>
-                    </ng-container>
+                  <p class="crt-empty" *ngIf="arcItems.length === 0">CARREGANDO_</p>
 
-                    <p class="crt-empty" *ngIf="arcItems.length === 0">CARREGANDO_</p>
+                </div>
 
-                    <div class="crt-thumbs">
-                      <button class="crt-thumb" *ngFor="let it of arcItems; let i = index"
-                              [class.on]="arcActive(i)" (mouseenter)="arcSelect(i)" (click)="arcSelect(i)"
-                              [attr.aria-label]="it.title">
-                        <img *ngIf="it.image" [src]="it.image" [alt]="it.title" loading="lazy" decoding="async" (error)="onImgError($event)" />
-                        <span *ngIf="!it.image">{{ it.title.slice(0, 3) }}</span>
-                      </button>
-                    </div>
-
+                <div class="console-foot">
+                  <i class="led" aria-hidden="true"></i>
+                  <div class="pips">
+                    <button class="pip" *ngFor="let it of arcItems; let i = index"
+                            [class.on]="arcActive(i)" (mouseenter)="arcSelect(i)" (click)="arcSelect(i)"
+                            [attr.aria-label]="it.title"></button>
                   </div>
                 </div>
               </div>
 
-              <div class="cab-deck">
-                <div class="deck-joy"><span class="joy-ball"></span></div>
-                <div class="deck-btns"><i></i><i></i><i></i></div>
-              </div>
-
-              <div class="cab-coin">
-                <span class="coin-slot"><i></i></span>
-                <span class="coin-txt">INSERT<br>COIN_</span>
-                <span class="coin-slot"><i></i></span>
-              </div>
-
-              <div class="cab-base"></div>
             </div>
           </div>
 
         </div>
-
-        <!-- Chão da fase + slime caminhando -->
-        <div class="rh-ground" aria-hidden="true">
-          <div class="gt"><i></i></div>
-          <svg class="slime" viewBox="0 0 10 7" shape-rendering="crispEdges">
-            <g class="f1">
-              <rect x="3" y="2" width="4" height="1" fill="#c4b5fd"/>
-              <rect x="2" y="3" width="6" height="1" fill="#c4b5fd"/>
-              <rect x="1" y="4" width="8" height="1" fill="#c4b5fd"/>
-              <rect x="0" y="5" width="10" height="2" fill="#8b5cf6"/>
-              <rect x="3" y="4" width="1" height="2" fill="#0b0b12"/>
-              <rect x="6" y="4" width="1" height="2" fill="#0b0b12"/>
-            </g>
-            <g class="f2">
-              <rect x="3" y="1" width="4" height="1" fill="#c4b5fd"/>
-              <rect x="2" y="2" width="6" height="1" fill="#c4b5fd"/>
-              <rect x="1" y="3" width="8" height="2" fill="#c4b5fd"/>
-              <rect x="0" y="5" width="10" height="1" fill="#8b5cf6"/>
-              <rect x="1" y="6" width="2" height="1" fill="#8b5cf6"/>
-              <rect x="7" y="6" width="2" height="1" fill="#8b5cf6"/>
-              <rect x="3" y="3" width="1" height="2" fill="#0b0b12"/>
-              <rect x="6" y="3" width="1" height="2" fill="#0b0b12"/>
-            </g>
-          </svg>
-        </div>
-
       </section>
 
       <!-- ESTANTE -->
