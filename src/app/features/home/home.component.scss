@@ -499,3 +499,10 @@ button { font-family: inherit; }
   .reveal { opacity: 1; transform: none; }
   .rh-title .ln > span { clip-path: none; }
 }
+
+// ══ LITE v2 ══
+.rh::before { display: none; }
+.rh-px { display: none; }
+.cab { animation: none; will-change: auto; }
+.crt::after { display: none; }
+.rh-hl::after, .px-btn--main, .heart-glow { animation: none; }
