@@ -215,12 +215,6 @@ button { font-family: inherit; }
     content: ''; position: absolute; left: 50%; top: 15%; width: 70%; height: 65%; transform: translateX(-50%); pointer-events: none;
     background: radial-gradient(ellipse, rgba($v, .3), transparent 70%); animation: glowPulse 4s ease-in-out infinite;
   }
-  // pixels flutuando ao fundo
-  &::after {
-    content: ''; position: absolute; left: 50%; top: 30%; width: 4px; height: 4px; pointer-events: none; background: #fff;
-    box-shadow: -180px 60px 0 $v-hi, -120px -20px 0 #fff, 140px 40px 0 $v-hi, 200px -10px 0 #fff, -250px 140px 0 $v-hi, 260px 150px 0 #fff;
-    animation: floatPx 5s steps(6, end) infinite;
-  }
   &.dragging { cursor: grabbing; .cf-cover { transition: opacity .3s; } }
   &:focus-visible { outline: 2px dashed rgba($v-hi, .35); outline-offset: 6px; }
 }
@@ -236,6 +230,9 @@ button { font-family: inherit; }
   &:not(.is-center):hover { border-color: $v-hi; img { filter: brightness(.9) saturate(1); } }
 
   &.is-center { will-change: transform; box-shadow: 0 0 0 4px rgba($v, .55), 0 0 44px rgba($v, .6); }
+
+  // Capas escondidas (longe do centro) pulam de lado sem animar: dá o efeito de loop
+  &.cf-far { transition: opacity .4s; }
 }
 
 .cf-face { position: relative; width: 100%; height: 100%; overflow: hidden; }
@@ -326,7 +323,6 @@ button { font-family: inherit; }
 @keyframes glowPulse { 50% { opacity: .55; } }
 @keyframes bob       { 50% { translate: 0 -8px; } }
 @keyframes shine     { 0% { transform: translateX(-130%); } 40%, 100% { transform: translateX(130%); } }
-@keyframes floatPx   { 0%, 100% { transform: translateY(0); opacity: .9; } 50% { transform: translateY(-14px); opacity: .3; } }
 
 // ── Responsivo ──
 @media (max-width: 900px) {

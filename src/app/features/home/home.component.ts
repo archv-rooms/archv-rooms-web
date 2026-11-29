@@ -57,8 +57,9 @@ export class HomeComponent implements OnInit, OnDestroy {
   heroPlats: Platform[] = [];
   platformsFailed = false;
 
-  // ── Estante (cover flow 3D) ──
-  coverGames: Game[] = [];
+  // ── Estante (cover flow 3D, em loop) ──
+  coverBase: Game[] = [];   // jogos reais
+  coverGames: Game[] = [];  // lista usada no carrossel (repete se forem poucos)
   coverPos = 0;
   coverDragging = false;
   private coverStartX = 0;
@@ -69,6 +70,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   private coverMoved = false;
   private coverWheelT = 0;
   private readonly coverStep = 170;
+  private readonly coverMin = 8; // mínimo de capas para o loop ficar suave
   private stageEl?: HTMLElement;
   private stageRaf = 0;
   private renderRaf = 0;
@@ -135,6 +137,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.isLoggedIn = false;
     this.userName = '';
     this.games = [];
+    this.coverBase = [];
     this.coverGames = [];
     this.menuOpen = false;
   }
@@ -197,8 +200,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       next: (res) => {
         if (res.success) {
           this.games = res.data.games;
-          this.coverGames = this.games.slice(0, 12);
-          this.coverPos = Math.max(0, Math.floor((this.coverGames.length - 1) / 2));
+          this.setCover(this.games.slice(0, 12));
         } else {
           this.gamesError = res.message;
         }
@@ -225,10 +227,43 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.router.navigate(['/library'], { queryParams: { console: p.name } });
   }
 
-  // ── Estante: cover flow 3D ──
+  // ── Estante: cover flow 3D em loop ──
+  private setCover(list: Game[]): void {
+    this.coverBase = list;
+    let full = list;
+    // Poucos jogos: repete a lista para o loop ficar suave
+    if (list.length > 1 && list.length < this.coverMin) {
+      const reps = Math.ceil(this.coverMin / list.length);
+      full = [];
+      for (let r = 0; r < reps; r++) full = full.concat(list);
+    }
+    this.coverGames = full;
+    this.coverPos = 0;
+  }
+
+  private mod(a: number, n: number): number {
+    return ((a % n) + n) % n;
+  }
+
+  get coverLoop(): boolean {
+    return this.coverBase.length > 1;
+  }
+
+  get coverTotal(): number {
+    return this.coverBase.length;
+  }
+
   get coverIndex(): number {
-    const max = this.coverGames.length - 1;
-    return Math.max(0, Math.min(max, Math.round(this.coverPos)));
+    const n = this.coverGames.length;
+    if (!n) return 0;
+    if (this.coverLoop) return this.mod(Math.round(this.coverPos), n);
+    return Math.max(0, Math.min(n - 1, Math.round(this.coverPos)));
+  }
+
+  // Posição "real" (sem as cópias), usada no contador e nas bolinhas
+  get coverRealIndex(): number {
+    const b = this.coverBase.length;
+    return b ? this.coverIndex % b : 0;
   }
 
   get coverCurrent(): Game | undefined {
@@ -241,9 +276,18 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   trackGame = (_: number, g: Game) => g.id;
+  trackIdx = (i: number) => i;
+
+  // Distância da capa i até o centro (com volta no loop)
+  private coverOffset(i: number): number {
+    const raw = i - this.coverPos;
+    if (!this.coverLoop) return raw;
+    const n = this.coverGames.length;
+    return this.mod(raw + n / 2, n) - n / 2;
+  }
 
   coverTf(i: number): string {
-    const o = i - this.coverPos;
+    const o = this.coverOffset(i);
     const a = Math.abs(o);
     const c = Math.max(-1, Math.min(1, o));
     const x = a <= 1 ? o * 78 : Math.sign(o) * (78 + (a - 1) * 34);
@@ -253,23 +297,52 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   coverOp(i: number): number {
-    const a = Math.abs(i - this.coverPos);
+    const a = Math.abs(this.coverOffset(i));
     if (a > 3.2) return 0;
     if (a > 2.2) return +(3.2 - a).toFixed(2);
     return 1;
   }
 
   coverZ(i: number): number {
-    return 100 - Math.round(Math.abs(i - this.coverPos) * 10);
+    return 100 - Math.round(Math.abs(this.coverOffset(i)) * 10);
   }
 
+  // Vai para a posição absoluta t (no loop, não limita)
+  private coverSnap(t: number): void {
+    if (this.coverLoop) {
+      this.coverPos = t;
+    } else {
+      const max = this.coverGames.length - 1;
+      this.coverPos = Math.max(0, Math.min(max, t));
+    }
+  }
+
+  // Vai para a capa i da lista, pelo caminho mais curto
   coverGo(i: number): void {
-    const max = this.coverGames.length - 1;
-    this.coverPos = Math.max(0, Math.min(max, i));
+    const n = this.coverGames.length;
+    if (!n) return;
+    if (!this.coverLoop) {
+      this.coverSnap(i);
+      return;
+    }
+    const d = this.mod(i - this.coverIndex + n / 2, n) - n / 2;
+    this.coverPos = Math.round(this.coverPos) + d;
   }
 
-  coverPrev(): void { this.coverGo(this.coverIndex - 1); }
-  coverNext(): void { this.coverGo(this.coverIndex + 1); }
+  // Bolinhas: vai para o jogo real r, pelo caminho mais curto
+  coverGoReal(r: number): void {
+    const b = this.coverBase.length;
+    if (!b) return;
+    if (!this.coverLoop) {
+      this.coverSnap(r);
+      return;
+    }
+    const d = this.mod(r - this.coverRealIndex + b / 2, b) - b / 2;
+    this.coverPos = Math.round(this.coverPos) + d;
+  }
+
+  coverPrev(): void { this.coverSnap(Math.round(this.coverPos) - 1); }
+  coverNext(): void { this.coverSnap(Math.round(this.coverPos) + 1); }
 
   onCoverDown(e: PointerEvent): void {
     if (e.button !== 0) return;
@@ -293,10 +366,12 @@ export class HomeComponent implements OnInit, OnDestroy {
     const dx = e.clientX - this.coverStartX;
     if (Math.abs(dx) > 6) this.coverMoved = true;
 
-    const max = this.coverGames.length - 1;
     let p = this.coverStartPos - dx / this.coverStep;
-    if (p < 0) p = p * 0.35;
-    else if (p > max) p = max + (p - max) * 0.35;
+    if (!this.coverLoop) {
+      const max = this.coverGames.length - 1;
+      if (p < 0) p = p * 0.35;
+      else if (p > max) p = max + (p - max) * 0.35;
+    }
     this.coverPos = p;
 
     const dt = e.timeStamp - this.coverLastT;
@@ -317,7 +392,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.coverDragging = false;
       if (this.coverMoved) {
         const projected = this.coverPos - (this.coverVel * 160) / this.coverStep;
-        this.coverGo(Math.round(projected));
+        this.coverSnap(Math.round(projected));
       }
     });
   };
@@ -346,7 +421,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     const now = performance.now();
     if (now - this.coverWheelT < 220) return;
     this.coverWheelT = now;
-    this.coverGo(this.coverIndex + (e.deltaX > 0 ? 1 : -1));
+    this.coverSnap(Math.round(this.coverPos) + (e.deltaX > 0 ? 1 : -1));
   }
 
   onCoverKey(e: KeyboardEvent): void {

@@ -159,8 +159,9 @@
           <div class="cf-stage" #stage tabindex="0" [class.dragging]="coverDragging"
                (pointerdown)="onCoverDown($event)" (wheel)="onCoverWheel($event)" (keydown)="onCoverKey($event)">
 
-            <div class="cf-cover" *ngFor="let g of coverGames; let i = index; trackBy: trackGame"
+            <div class="cf-cover" *ngFor="let g of coverGames; let i = index; trackBy: trackIdx"
                  [class.is-center]="i === coverIndex"
+                 [class.cf-far]="coverOp(i) === 0"
                  [style.transform]="coverTf(i)"
                  [style.opacity]="coverOp(i)"
                  [style.z-index]="coverZ(i)"
@@ -179,21 +180,21 @@
               <div class="cf-meta">
                 <div class="cf-tags">
                   <span class="cf-badge">{{ g.console }}</span>
-                  <span class="cf-count">{{ pad(coverIndex + 1) }}/{{ pad(coverGames.length) }}</span>
+                  <span class="cf-count">{{ pad(coverRealIndex + 1) }}/{{ pad(coverTotal) }}</span>
                 </div>
                 <h3 class="cf-title">{{ g.title }}</h3>
               </div>
             </ng-container>
 
             <div class="cf-actions">
-              <button class="cf-nav" (click)="coverPrev()" [disabled]="coverIndex === 0" aria-label="Anterior">‹</button>
+              <button class="cf-nav" (click)="coverPrev()" [disabled]="!coverLoop && coverIndex === 0" aria-label="Anterior">‹</button>
               <button class="px-btn px-btn--main px-btn--xl" (click)="coverCurrent && onGameClick(coverCurrent)">▶ Jogar</button>
-              <button class="cf-nav" (click)="coverNext()" [disabled]="coverIndex >= coverGames.length - 1" aria-label="Próximo">›</button>
+              <button class="cf-nav" (click)="coverNext()" [disabled]="!coverLoop && coverIndex >= coverGames.length - 1" aria-label="Próximo">›</button>
             </div>
 
             <div class="cf-dots">
-              <button class="cf-dot" *ngFor="let g of coverGames; let i = index"
-                      [class.on]="i === coverIndex" (click)="coverGo(i)" [attr.aria-label]="g.title"></button>
+              <button class="cf-dot" *ngFor="let g of coverBase; let i = index"
+                      [class.on]="i === coverRealIndex" (click)="coverGoReal(i)" [attr.aria-label]="g.title"></button>
             </div>
           </div>
         </div>
