@@ -76,6 +76,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   private stageEl?: HTMLElement;
   private stageRaf = 0;
   private renderRaf = 0;
+  private gamesTimer: any;
 
   jumpscareActive = false;
   jumpscareVideoUrl = '/videos/hihi.mp4';
@@ -104,6 +105,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     clearTimeout(this.jumpscareTimer);
     clearTimeout(this.eggClickTimer);
+    clearTimeout(this.gamesTimer);
     cancelAnimationFrame(this.stageRaf);
     cancelAnimationFrame(this.renderRaf);
     window.removeEventListener('pointermove', this.onWinMove);
@@ -119,7 +121,8 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.userName = this.authService.getUserName();
       const token = this.authService.getToken();
       if (token) {
-        this.loadGames(token);
+        // deixa o hero pintar e animar antes de buscar e montar a estante
+        this.gamesTimer = setTimeout(() => this.loadGames(token), 400);
         this.loadUnreadCount();
       }
     }
@@ -135,6 +138,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   logout(): void {
+    clearTimeout(this.gamesTimer);
     this.authService.logout();
     this.isLoggedIn = false;
     this.userName = '';
