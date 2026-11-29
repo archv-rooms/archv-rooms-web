@@ -511,3 +511,30 @@ button { font-family: inherit; }
   .reveal { opacity: 1; transform: none; }
   .rh-title .ln > span { clip-path: none; }
 }
+
+// ══ PERFORMANCE: hero sem travar ══
+
+// 1. fundo liso no lugar do ruído (era o maior custo)
+.scroll-body { background-image: none; }
+
+// 2. estrelinhas estáticas e hero sem animação ligada ao scroll
+.rh::before { animation: none; }
+@supports (animation-timeline: view()) {
+  .rh-grid { animation: none; }
+}
+
+// 3. fliperama: tira o que repinta área recortada
+.cab-marquee { animation: none; }
+.crt { animation: none; transition: none; }
+.arc:hover .crt { filter: none; }
+.crt-glare { display: none; }
+
+// 4. a TV liga só com transform e opacity (sem filter)
+@keyframes tvIn {
+  from { opacity: 0; transform: scaleY(.04); }
+  to   { opacity: 1; transform: none; }
+}
+
+// 5. avisa o navegador o que se move, para usar a GPU
+.cab { will-change: transform; }
+.rh-px i { will-change: transform, opacity; }
