@@ -6,7 +6,6 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../../environments/environments';
 import { AuthService } from '../../core/services/auth.service';
 import { NotificationService } from '../../core/services/notification.service';
-import { SessionService } from '../../core/services/session.service';
 import { RevealDirective } from '../../shared/scroll-fx.directive';
 
 interface Game {
@@ -61,16 +60,14 @@ export class HomeComponent implements OnInit, OnDestroy {
   platforms: Platform[] = [];
   totalGames = 0;
 
-  // ── Hero: jogo rodando ──
+  // ── Hero: capa que quebra e se conserta ──
   private _arcItems: ArcItem[] = [];
   heroIndex = 0;
-  heroPlaying = false;
-  heroReady = false;
-  heroMsg = '';
-  private heroRun = 0;
-  private heroSessionId: number | null = null;
-  private heroScript?: HTMLScriptElement;
+  heroPaused = false;
   private heroTimer: any;
+  private _hf: { k: string; it: ArcItem }[] = [];
+  // o tamanho precisa ser igual ao $strips do SCSS
+  readonly strips = Array.from({ length: 14 });
 
   // ── Estante (cover flow 3D) ──
   coverGames: Game[] = [];
@@ -104,24 +101,24 @@ export class HomeComponent implements OnInit, OnDestroy {
     private authService: AuthService,
     private cdr: ChangeDetectorRef,
     private notificationService: NotificationService,
-    private sessionService: SessionService,
     private ngZone: NgZone
   ) {}
 
   ngOnInit(): void {
     this.loadPlatforms();
     this.checkAuth();
+    this.startHero();
   }
 
   ngOnDestroy(): void {
     clearTimeout(this.jumpscareTimer);
     clearTimeout(this.eggClickTimer);
+    clearInterval(this.heroTimer);
     cancelAnimationFrame(this.stageRaf);
     cancelAnimationFrame(this.renderRaf);
     window.removeEventListener('pointermove', this.onWinMove);
     window.removeEventListener('pointerup', this.onWinUp);
     window.removeEventListener('pointercancel', this.onWinUp);
-    this.heroStop(false);
   }
 
   private checkAuth(): void {
@@ -147,7 +144,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   logout(): void {
-    this.heroStop(false);
     this.authService.logout();
     this.isLoggedIn = false;
     this.userName = '';
@@ -242,129 +238,46 @@ export class HomeComponent implements OnInit, OnDestroy {
     return list[this.heroIndex] ?? list[0] ?? null;
   }
 
-  heroPick(i: number): void {
-    if (i === this.heroIndex) return;
-    this.heroStop(false);
-    this.heroIndex = i;
-    this.heroMsg = '';
+  // lista de 1 item com chave nova a cada jogo: o Angular recria o bloco e a animação recomeça
+  get heroFeat(): { k: string; it: ArcItem }[] {
+    const it = this.heroGame;
+    if (!it) return this._hf.length ? (this._hf = []) : this._hf;
+    const k = `${this.heroIndex}-${it.title}`;
+    if (this._hf[0]?.k !== k) this._hf = [{ k, it }];
+    return this._hf;
+  }
+
+  trackHero = (_: number, f: { k: string }) => f.k;
+
+  get heroNum(): string {
+    const n = this._arcItems.length;
+    return `${String(this.heroIndex + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}`;
+  }
+
+  heroBg(url: string): string {
+    return url ? `url(${JSON.stringify(url)})` : 'none';
+  }
+
+  startHero(): void {
+    if (typeof window === 'undefined') return;
+    clearInterval(this.heroTimer);
+    this.heroTimer = setInterval(() => {
+      if (!this.heroPaused) this.heroNext(false);
+    }, 5200);
+  }
+
+  heroNext(restart = true): void {
+    const n = this._arcItems.length;
+    if (n < 2) return;
+    this.heroIndex = (this.heroIndex + 1) % n;
     this.cdr.detectChanges();
+    if (restart) this.startHero();
   }
 
-  heroPlay(): void {
-    const gameId = this.heroGame?.game?.id;
-    if (!gameId) { this.navigate('/library'); return; }
-    if (this.heroPlaying) return;
-
-    const run = ++this.heroRun;
-    this.heroMsg = '';
-    this.heroPlaying = true;
-    this.heroReady = false;
-    this.cdr.detectChanges();
-
-    const token = this.authService.getToken();
-    const options = token ? { headers: new HttpHeaders({ Authorization: `Bearer ${token}` }) } : {};
-
-    this.http.get<any>(`${environment.apiUrl}/games/${gameId}`, options).subscribe({
-      next: (res) => {
-        if (run !== this.heroRun) return;
-        const g = res?.data;
-        if (!res?.success || !g?.fileUrl) { this.heroFail('JOGO INDISPONÍVEL_'); return; }
-        this.heroStartSession(g.id, run);
-        this.heroBoot(g, run);
-      },
-      error: () => { if (run === this.heroRun) this.heroFail('SEM ACESSO A ESTE JOGO_'); }
-    });
-  }
-
-  private heroBoot(g: any, run: number): void {
-    // espera o Angular criar o #hero-emu antes de iniciar o emulador
-    this.heroTimer = setTimeout(() => {
-      if (run !== this.heroRun) return;
-      this.heroTeardown();
-
-      const w = window as any;
-      w.EJS_player = '#hero-emu';
-      w.EJS_core = this.heroCore(g.console);
-      w.EJS_gameUrl = g.fileUrl;
-      w.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
-      w.EJS_startOnLoaded = true;
-      w.EJS_onGameStart = () => {
-        if (run !== this.heroRun) return;
-        this.heroReady = true;
-        this.cdr.detectChanges();
-      };
-
-      const s = document.createElement('script');
-      s.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
-      document.body.appendChild(s);
-      this.heroScript = s;
-    }, 100);
-  }
-
-  private heroStartSession(gameId: number, run: number): void {
-    this.sessionService.startSession(gameId).subscribe({
-      next: (res: any) => {
-        const id = res?.data?.session?.id ?? null;
-        if (run !== this.heroRun) {
-          if (id !== null) this.sessionService.endSession(id).subscribe({ error: () => {} });
-          return;
-        }
-        this.heroSessionId = id;
-      },
-      error: () => {}
-    });
-  }
-
-  private heroFail(msg: string): void {
-    this.heroStop(false);
-    this.heroMsg = msg;
-    this.cdr.detectChanges();
-  }
-
-  heroStop(render = true): void {
-    this.heroRun++;
-    if (this.heroSessionId !== null) {
-      this.sessionService.endSession(this.heroSessionId).subscribe({ error: () => {} });
-      this.heroSessionId = null;
-    }
-    this.heroTeardown();
-    this.heroPlaying = false;
-    this.heroReady = false;
-    if (render) this.cdr.detectChanges();
-  }
-
-  private heroTeardown(): void {
-    clearTimeout(this.heroTimer);
-    const w = window as any;
-    const ejs = w.EJS_emulator;
-    if (ejs) {
-      try { ejs.pause(); } catch {}
-      try {
-        const ctx = ejs.gameManager?.audioContext;
-        if (ctx && ctx.state !== 'closed') ctx.close();
-      } catch {}
-    }
-    this.heroScript?.remove();
-    this.heroScript = undefined;
-    delete w.EJS_emulator;
-    delete w.EJS_onGameStart;
-  }
-
-  heroOpenRoom(): void {
+  heroOpen(): void {
     const g = this.heroGame?.game;
     if (g) this.onGameClick(g);
     else this.navigate('/library');
-  }
-
-  private heroCore(consoleName: string): string {
-    const cores: Record<string, string> = {
-      'NES': 'nes', 'SNES': 'snes9x', 'SFC': 'snes9x',
-      'GBA': 'gba', 'GB': 'gambatte', 'GBC': 'gambatte',
-      'GAME BOY': 'gambatte', 'N64': 'n64',
-      'PS1': 'pcsx_rearmed', 'PSX': 'pcsx_rearmed',
-      'MD': 'genesis_plus_gx', 'MEGA DRIVE': 'genesis_plus_gx',
-    };
-    return cores[(consoleName ?? '').toUpperCase()] ?? 'nes';
   }
 
   // ── Estante: cover flow 3D ──

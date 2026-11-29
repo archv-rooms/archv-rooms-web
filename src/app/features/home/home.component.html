@@ -120,39 +120,31 @@
             </div>
           </div>
 
-          <!-- JOGO NO HERO -->
-          <div class="arc" #arc>
-            <div class="cab">
+          <!-- CAPA QUEBRANDO -->
+          <div class="arc" (mouseenter)="heroPaused = true" (mouseleave)="heroPaused = false">
 
-              <div class="crt hero-screen" *ngIf="heroGame; else heroWait">
-                <div class="hero-emu" id="hero-emu" *ngIf="heroPlaying"></div>
+            <div class="glx" *ngFor="let f of heroFeat; trackBy: trackHero">
 
-                <button class="hero-start" *ngIf="!heroPlaying" (click)="heroPlay()" [attr.aria-label]="'Jogar ' + heroGame.title">
-                  <img *ngIf="heroGame.image" [src]="heroGame.image" [alt]="heroGame.title" (error)="onImgError($event)" />
-                  <span class="hero-press">{{ heroMsg || '▶ APERTE PARA JOGAR_' }}</span>
-                </button>
-
-                <span class="hero-wait" *ngIf="heroPlaying && !heroReady">CARREGANDO_</span>
-              </div>
-              <ng-template #heroWait>
-                <div class="crt hero-screen"><span class="hero-wait">CARREGANDO_</span></div>
-              </ng-template>
-
-              <div class="hero-bar" *ngIf="heroGame">
-                <div class="hero-info">
-                  <b class="hero-name">{{ heroGame.title }}</b>
-                  <span class="hero-sub">{{ heroGame.sub }}</span>
-                </div>
-                <button class="hero-link" (click)="heroOpenRoom()">abrir sala com amigos →</button>
+              <div class="glx-img" (click)="heroOpen()" role="button" tabindex="0" (keydown.enter)="heroOpen()"
+                   [attr.aria-label]="'Abrir ' + f.it.title">
+                <i *ngFor="let s of strips; let i = index" [style.--i]="i"
+                   [style.backgroundImage]="heroBg(f.it.image)"></i>
+                <b class="glx-txt" *ngIf="!f.it.image">{{ f.it.title }}</b>
               </div>
 
-              <ul class="hero-list">
-                <li *ngFor="let it of arcItems; let i = index">
-                  <button [class.on]="i === heroIndex" (click)="heroPick(i)">{{ it.title }}</button>
-                </li>
-              </ul>
+              <h3 class="glx-name" (click)="heroOpen()">{{ f.it.title }}</h3>
+
+              <div class="glx-bar">
+                <span class="glx-num">{{ heroNum }} · {{ f.it.sub }}</span>
+                <span class="glx-acts">
+                  <button (click)="heroNext()">soprar ↻</button>
+                  <button class="glx-play" (click)="heroOpen()">▶ jogar</button>
+                </span>
+              </div>
 
             </div>
+
+            <p class="glx-load" *ngIf="arcItems.length === 0">CARREGANDO_</p>
           </div>
 
         </div>
