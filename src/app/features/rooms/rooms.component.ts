@@ -1,8 +1,7 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { environment } from '../../../environments/environments';
 import { SaveService, SaveSlot } from '../../core/services/save.service';
 import { SessionService } from '../../core/services/session.service';
@@ -43,16 +42,15 @@ function base64ToBytes(b64: string): Uint8Array {
 @Component({
   selector: 'app-rooms',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule],
   templateUrl: './rooms.component.html',
   styleUrls: ['./rooms.component.scss']
 })
-export class RoomsComponent implements OnInit {
+export class RoomsComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private http = inject(HttpClient);
   private cdr = inject(ChangeDetectorRef);
-  private sanitizer = inject(DomSanitizer);
   private saveService = inject(SaveService);
   private sessionService = inject(SessionService);
 
@@ -60,17 +58,34 @@ export class RoomsComponent implements OnInit {
   isLoading = true;
   errorMessage = '';
   accessDenied = false;
+  canRetry = false;
+  imgFailed = false;
+  private gameId: number | null = null;
 
   isLoggedIn = false;
   isAdmin = false;
   userName = '';
+  menuOpen = false;
+
+  jumpscareActive = false;
+  jumpscareVideoUrl = '/videos/hihi.mp4';
+  private jumpscareTimer: any;
+  private eggClickCount = 0;
+  private eggClickTimer: any;
+
+  feedbackMessage = '';
+  feedbackType: 'success' | 'error' = 'success';
+  private feedbackTimer: any;
+  isDownloading = false;
 
   // Emulador
   showEmulator = false;
-  emulatorUrl: SafeResourceUrl | null = null;
   emulatorReady = false;
+  private ejsScript?: HTMLScriptElement;
+  private startTimer: any;
 
   // Save
+  readonly slots = [1, 2, 3];
   showSavePanel = false;
   saveSlots: SaveSlot[] = [];
   saveMessage = '';
@@ -81,27 +96,34 @@ export class RoomsComponent implements OnInit {
 
   ngOnInit(): void {
     this.checkAuth();
-    const id = this.route.snapshot.paramMap.get('id');
+    const id = Number(this.route.snapshot.paramMap.get('id'));
     if (id) {
-      this.loadGame(Number(id));
+      this.gameId = id;
+      this.loadGame(id);
     } else {
       this.errorMessage = 'ID do jogo não encontrado.';
       this.isLoading = false;
-      this.cdr.detectChanges();
     }
   }
 
-  checkAuth(): void {
+  ngOnDestroy(): void {
+    clearTimeout(this.jumpscareTimer);
+    clearTimeout(this.eggClickTimer);
+    clearTimeout(this.feedbackTimer);
+    // se sair da página com o emulador aberto, encerra a sessão e limpa o script
+    this.endSession();
+    this.teardownEmulator();
+  }
+
+  private checkAuth(): void {
     const token = localStorage.getItem('@archv:token');
-    const user = localStorage.getItem('@archv:user');
     this.isLoggedIn = !!token;
-    if (user) {
-      try {
-        const parsed = JSON.parse(user);
-        this.userName = parsed.name ?? parsed.email ?? 'USER';
-      } catch {
-        this.userName = 'USER';
-      }
+    try {
+      const user = JSON.parse(localStorage.getItem('@archv:user') || '{}');
+      this.userName = user?.username || user?.name || user?.email || 'USER';
+      this.isAdmin = user?.role === 'admin';
+    } catch {
+      this.userName = 'USER';
     }
   }
 
@@ -109,24 +131,107 @@ export class RoomsComponent implements OnInit {
     localStorage.removeItem('@archv:token');
     localStorage.removeItem('@archv:user');
     this.isLoggedIn = false;
+    this.isAdmin = false;
     this.userName = '';
-    this.router.navigate(['/']);
+    this.menuOpen = false;
+    this.router.navigate(['/home']);
   }
 
+  // ── Menu do usuário ──
+  get userInitial(): string {
+    return (this.userName || '?').trim().charAt(0).toUpperCase();
+  }
+
+  toggleMenu(e: Event): void {
+    e.stopPropagation();
+    this.menuOpen = !this.menuOpen;
+  }
+
+  go(path: string): void {
+    this.menuOpen = false;
+    this.navigate(path);
+  }
+
+  @HostListener('document:click')
+  closeMenu(): void {
+    this.menuOpen = false;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.menuOpen = false;
+    if (this.showSavePanel) this.closeSavePanel();
+  }
+
+  navigate(path: string): void {
+    this.router.navigate([path]);
+  }
+
+  isActive(path: string): boolean {
+    return this.router.url === path;
+  }
+
+  // ── Easter egg: 3 cliques rápidos no ícone Home ──
+  onHomeIconClick(): void {
+    this.eggClickCount++;
+    clearTimeout(this.eggClickTimer);
+    if (this.eggClickCount >= 3) {
+      this.eggClickCount = 0;
+      this.triggerJumpscare();
+      return;
+    }
+    this.eggClickTimer = setTimeout(() => {
+      this.eggClickCount = 0;
+      this.navigate('/home');
+    }, 300);
+  }
+
+  triggerJumpscare(): void {
+    if (this.jumpscareActive) return;
+    this.jumpscareActive = true;
+    this.jumpscareTimer = setTimeout(() => this.dismissJumpscare(), 24000);
+  }
+
+  dismissJumpscare(): void {
+    this.jumpscareActive = false;
+    clearTimeout(this.jumpscareTimer);
+  }
+
+  // ── Feedback ──
+  showFeedback(message: string, type: 'success' | 'error'): void {
+    clearTimeout(this.feedbackTimer);
+    this.feedbackMessage = message;
+    this.feedbackType = type;
+    this.feedbackTimer = setTimeout(() => {
+      this.feedbackMessage = '';
+      this.cdr.detectChanges();
+    }, 3000);
+    this.cdr.detectChanges();
+  }
+
+  // ── Jogo ──
   loadGame(id: number): void {
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.accessDenied = false;
+    this.canRetry = false;
+    this.imgFailed = false;
+    this.game = null;
+
     const token = localStorage.getItem('@archv:token');
-    const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
+    const options = token
+      ? { headers: new HttpHeaders({ Authorization: `Bearer ${token}` }) }
+      : {};
 
     this.http.get<{ success: boolean; data: Game; message: string }>(
       `${environment.apiUrl}/games/${id}`,
-      { headers }
+      options
     ).subscribe({
       next: (res) => {
-        if (res.success) {
+        if (res.success && res.data) {
           this.game = res.data;
-          if (!this.game) this.errorMessage = 'ARTEFATO NÃO ENCONTRADO NO ARQUIVO.';
         } else {
-          this.errorMessage = res.message;
+          this.errorMessage = res.message || 'Artefato não encontrado no arquivo.';
         }
         this.isLoading = false;
         this.cdr.detectChanges();
@@ -134,11 +239,12 @@ export class RoomsComponent implements OnInit {
       error: (err) => {
         if (err.status === 403) {
           this.accessDenied = true;
-          this.errorMessage = 'SEU PLANO NÃO PERMITE ACESSO A ESTE JOGO. FAÇA UPGRADE PARA CONTINUAR.';
+          this.errorMessage = 'Seu plano não permite acesso a este jogo. Faça upgrade para continuar.';
         } else if (err.status === 404) {
-          this.errorMessage = 'ARTEFATO NÃO ENCONTRADO NO ARQUIVO.';
+          this.errorMessage = 'Artefato não encontrado no arquivo.';
         } else {
-          this.errorMessage = 'FALHA AO CARREGAR ARTEFATO. VERIFIQUE O SINAL.';
+          this.canRetry = true;
+          this.errorMessage = 'Falha ao carregar o artefato. Verifique sua conexão.';
         }
         this.isLoading = false;
         this.cdr.detectChanges();
@@ -146,31 +252,54 @@ export class RoomsComponent implements OnInit {
     });
   }
 
+  retry(): void {
+    if (this.gameId) this.loadGame(this.gameId);
+  }
+
   downloadRom(): void {
-    if (!this.game?.fileUrl) { alert('Arquivo não disponível.'); return; }
-    fetch(this.game.fileUrl)
-      .then(res => res.blob())
+    const url = this.game?.fileUrl;
+    if (!url) { this.showFeedback('Arquivo não disponível.', 'error'); return; }
+    if (this.isDownloading) return;
+
+    this.isDownloading = true;
+    fetch(url)
+      .then(res => {
+        if (!res.ok) throw new Error('download');
+        return res.blob();
+      })
       .then(blob => {
-        const ext = this.game!.fileUrl!.split('.').pop()?.split('?')[0] ?? 'zip';
-        const url = URL.createObjectURL(blob);
+        const ext = url.split('.').pop()?.split('?')[0] ?? 'zip';
+        const href = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url;
+        a.href = href;
         a.download = `${this.game!.title}.${ext}`;
         a.click();
-        URL.revokeObjectURL(url);
+        URL.revokeObjectURL(href);
+        this.showFeedback('Download iniciado.', 'success');
       })
-      .catch(() => alert('Erro ao baixar o arquivo.'));
+      .catch(() => this.showFeedback('Erro ao baixar o arquivo.', 'error'))
+      .finally(() => {
+        this.isDownloading = false;
+        this.cdr.detectChanges();
+      });
   }
 
   // ─── Emulador ────────────────────────────────────────────
 
   playGame(): void {
-    if (!this.game?.fileUrl) { alert('Arquivo não disponível.'); return; }
+    if (!this.game?.fileUrl) { this.showFeedback('Arquivo não disponível.', 'error'); return; }
+    if (this.showEmulator) return;
 
     // Inicia a sessão antes de abrir o emulador
     this.sessionService.startSession(this.game.id).subscribe({
       next: (res: any) => {
-        this.currentSessionId = res.data.session.id;
+        const id = res?.data?.session?.id ?? null;
+        if (!this.showEmulator) {
+          // o emulador foi fechado antes da resposta chegar: encerra na hora
+          if (id !== null) this.sessionService.endSession(id).subscribe({ error: () => {} });
+          return;
+        }
+        this.currentSessionId = id;
       },
       error: () => {
         // Falha silenciosa: não impede o jogo de abrir
@@ -181,7 +310,9 @@ export class RoomsComponent implements OnInit {
     this.emulatorReady = false;
     this.cdr.detectChanges();
 
-    setTimeout(() => {
+    this.startTimer = setTimeout(() => {
+      this.teardownEmulator();
+
       (window as any).EJS_player = '#game-container';
       (window as any).EJS_core = this.getEmulatorCore();
       (window as any).EJS_gameUrl = this.game!.fileUrl;
@@ -196,11 +327,20 @@ export class RoomsComponent implements OnInit {
       const script = document.createElement('script');
       script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
       document.body.appendChild(script);
+      this.ejsScript = script;
     }, 100);
   }
 
   closeEmulator(): void {
-    // Encerra a sessão ao fechar o emulador
+    this.endSession();
+    this.teardownEmulator();
+    this.showEmulator = false;
+    this.emulatorReady = false;
+    this.showSavePanel = false;
+    this.cdr.detectChanges();
+  }
+
+  private endSession(): void {
     if (this.currentSessionId !== null) {
       this.sessionService.endSession(this.currentSessionId).subscribe({
         error: () => {
@@ -209,6 +349,10 @@ export class RoomsComponent implements OnInit {
       });
       this.currentSessionId = null;
     }
+  }
+
+  private teardownEmulator(): void {
+    clearTimeout(this.startTimer);
 
     const ejs = (window as any).EJS_emulator;
     if (ejs) {
@@ -218,10 +362,12 @@ export class RoomsComponent implements OnInit {
         if (ctx && ctx.state !== 'closed') ctx.close();
       } catch {}
     }
-    this.showEmulator = false;
-    this.showSavePanel = false;
-    this.emulatorUrl = null;
-    this.cdr.detectChanges();
+
+    // evita empilhar um loader.js novo a cada vez que o jogo abre
+    this.ejsScript?.remove();
+    this.ejsScript = undefined;
+    delete (window as any).EJS_emulator;
+    delete (window as any).EJS_onGameStart;
   }
 
   // ─── Save Panel ──────────────────────────────────────────
@@ -285,11 +431,11 @@ export class RoomsComponent implements OnInit {
       this.saveSlots.sort((a, b) => a.slot - b.slot);
 
       this.saveMessage = this.isLoggedIn
-        ? `✔ Slot ${slot} salvo!`
-        : `✔ Slot ${slot} salvo só neste navegador (sem login).`;
+        ? `Slot ${slot} salvo.`
+        : `Slot ${slot} salvo só neste navegador (sem login).`;
     } catch (e) {
       console.warn('[save] erro ao salvar:', e);
-      this.saveMessage = '✖ Erro ao salvar.';
+      this.saveMessage = 'Erro ao salvar. Tente de novo.';
     }
 
     this.isSaving = false;
@@ -321,11 +467,11 @@ export class RoomsComponent implements OnInit {
     try {
       const bytes = base64ToBytes(data.state);
       ejs.gameManager.loadState(bytes);
-      this.saveMessage = `✔ Slot ${slot} carregado!`;
+      this.saveMessage = `Slot ${slot} carregado.`;
       this.showSavePanel = false;
     } catch (e) {
       console.warn('[save] erro ao carregar:', e);
-      this.saveMessage = '✖ Erro ao carregar save.';
+      this.saveMessage = 'Erro ao carregar o save.';
     }
 
     this.cdr.detectChanges();
@@ -350,39 +496,26 @@ export class RoomsComponent implements OnInit {
     return cores[this.game?.console?.toUpperCase() ?? ''] ?? 'nes';
   }
 
-  getRegion(console: string): string {
+  getRegion(consoleName: string): string {
     const regions: Record<string, string> = {
       SNES: 'NTSC-J / PAL', SFC: 'NTSC-J', PS1: 'NTSC-U',
       PSX: 'NTSC-U', N64: 'NTSC-U / PAL', GBA: 'NTSC-U / PAL',
       MD: 'NTSC-U / PAL', NES: 'NTSC-U', GB: 'NTSC-J / U'
     };
-    return regions[console?.toUpperCase()] ?? 'MULTI';
+    return regions[consoleName?.toUpperCase()] ?? 'MULTI';
   }
 
-  getFormat(console: string): string {
+  getFormat(consoleName: string): string {
     const formats: Record<string, string> = {
       SNES: 'SFC CART [32MBIT]', SFC: 'SFC CART [32MBIT]',
       PS1: 'CD-ROM [700MB]', PSX: 'CD-ROM [700MB]',
       N64: 'N64 CART [64MBIT]', GBA: 'GBA CART [16MBIT]',
       MD: 'MD CART [16MBIT]', NES: 'NES CART [8MBIT]'
     };
-    return formats[console?.toUpperCase()] ?? 'UNKNOWN';
+    return formats[consoleName?.toUpperCase()] ?? 'UNKNOWN';
   }
 
   formatId(id: number): string {
     return id.toString().padStart(6, '0');
-  }
-
-  navigate(path: string): void {
-    this.router.navigate([path]);
-  }
-
-  isActive(path: string): boolean {
-    return this.router.url === path;
-  }
-
-  onImgError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    img.src = 'assets/placeholder-game.png';
   }
 }

@@ -1,70 +1,53 @@
-<div class="rooms-wrapper">
+<div class="rm-wrapper">
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
     <nav class="sidebar-nav">
 
-      <!-- Home -->
-      <button class="nav-btn" title="Home" (click)="navigate('/home')">
+      <button class="nav-btn" [class.active]="isActive('/home')" data-label="Home" aria-label="Home" (click)="onHomeIconClick()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
           <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
         </svg>
       </button>
 
-      <!-- Biblioteca -->
-      <button class="nav-btn active" title="Biblioteca" (click)="navigate('/library')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M3 6h18M3 10h18M3 14h12M3 18h8"/>
-        </svg>
+      <button class="nav-btn active" data-label="Biblioteca" aria-label="Biblioteca" aria-current="page" (click)="navigate('/library')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M3 10h18M3 14h12M3 18h8"/></svg>
       </button>
 
-      <!-- Planos -->
-      <button class="nav-btn" title="Planos" (click)="navigate('/pricing')">
+      <button class="nav-btn" [class.active]="isActive('/pricing')" data-label="Planos" aria-label="Planos" (click)="navigate('/pricing')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="12" cy="12" r="3"/>
           <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
         </svg>
       </button>
 
-      <!-- Apoiar -->
-      <button class="nav-btn" [class.donate-active]="isActive('/donate')" title="Apoiar" (click)="navigate('/donate')">
+      <button class="nav-btn" [class.donate-active]="isActive('/donate')" data-label="Apoiar" aria-label="Apoiar" (click)="navigate('/donate')">
         <svg class="heart-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 21C12 21 3 14.5 3 8.5a4.5 4.5 0 0 1 9-0.5 4.5 4.5 0 0 1 9 .5c0 6-9 12.5-9 12.5z"/>
         </svg>
       </button>
 
-      <!-- Perfil (só quando logado) -->
-      <button class="nav-btn" title="Perfil" *ngIf="isLoggedIn" (click)="navigate('/profile')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="8" r="4"/>
-          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-        </svg>
+      <button class="nav-btn" [class.active]="isActive('/profile')" data-label="Perfil" aria-label="Perfil" *ngIf="isLoggedIn" (click)="navigate('/profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/friends')" title="Amigos" *ngIf="isLoggedIn" (click)="navigate('/friends')">
+      <button class="nav-btn" [class.active]="isActive('/friends')" data-label="Amigos" aria-label="Amigos" *ngIf="isLoggedIn" (click)="navigate('/friends')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
           <path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/>
         </svg>
       </button>
 
-      <!-- Leaderboard -->
-<button class="nav-btn" [class.active]="isActive('/leaderboard')" title="Leaderboard" *ngIf="isLoggedIn" (click)="navigate('/leaderboard')">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-  <path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/>
-</svg>
-</button>
-
-      <button class="nav-btn" title="Histórico" *ngIf="isLoggedIn" (click)="navigate('/history')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
-        </svg>
+      <button class="nav-btn" [class.active]="isActive('/leaderboard')" data-label="Placar" aria-label="Placar" (click)="navigate('/leaderboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/></svg>
       </button>
 
+      <button class="nav-btn" [class.active]="isActive('/history')" data-label="Histórico" aria-label="Histórico" *ngIf="isLoggedIn" (click)="navigate('/history')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      </button>
 
-      <!-- Admin -->
-      <button class="nav-btn" title="Admin" *ngIf="isAdmin" (click)="navigate('/admin')">
+      <button class="nav-btn" [class.active]="isActive('/admin')" data-label="Admin" aria-label="Admin" *ngIf="isAdmin" (click)="navigate('/admin')">
         <svg class="star-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 2l3 7h7l-6 4.5 2.3 7L12 17l-6.3 3.5L8 13 2 8.5h7z"/>
         </svg>
@@ -73,156 +56,187 @@
     </nav>
   </aside>
 
-
+  <!-- MAIN -->
   <main class="main-content">
 
     <header class="topbar">
-      <div class="topbar-left">
-        <span class="topbar-brand">▣ ARCHV.ROOMS</span>
-        <span class="topbar-sep">//</span>
-        <span class="topbar-page">artifact view</span>
-      </div>
+      <span class="topbar-brand">▣ ARCHV.ROOMS</span>
       <div class="topbar-right">
+
         <ng-container *ngIf="isLoggedIn">
-          <span class="topbar-user" (click)="navigate('/profile')" title="Ver perfil">{{ userName }}</span>
-          <button class="btn btn-ghost btn-sm" (click)="logout()">sair</button>
+          <div class="user-menu">
+            <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
+              <span class="user-avatar">{{ userInitial }}</span>
+              <span class="user-name">{{ userName }}</span>
+              <span class="user-caret" [class.open]="menuOpen">▾</span>
+            </button>
+            <div class="user-drop" *ngIf="menuOpen" role="menu" (click)="$event.stopPropagation()">
+              <button role="menuitem" (click)="go('/profile')">Perfil</button>
+              <button role="menuitem" (click)="go('/history')">Histórico</button>
+              <button role="menuitem" (click)="go('/friends')">Amigos</button>
+              <button role="menuitem" *ngIf="isAdmin" (click)="go('/admin')">Admin</button>
+              <hr />
+              <button role="menuitem" class="danger" (click)="menuOpen = false; logout()">Sair</button>
+            </div>
+          </div>
         </ng-container>
+
         <ng-container *ngIf="!isLoggedIn">
-          <button class="btn btn-ghost btn-sm" (click)="navigate('/login')">entrar</button>
-          <button class="btn btn-outline btn-sm" (click)="navigate('/register')">cadastrar</button>
+          <button class="btn-sm" (click)="navigate('/login')">entrar</button>
+          <button class="btn-sm btn-sm--solid" (click)="navigate('/register')">criar conta</button>
         </ng-container>
+
       </div>
     </header>
 
-    <div class="rooms-body">
+    <div class="scroll-body">
 
-      <div class="loading-state" *ngIf="isLoading">
-        <div class="loading-dots">
-          <span></span><span></span><span></span>
-        </div>
-        <p class="loading-text">carregando...</p>
+      <div class="toast" *ngIf="feedbackMessage" role="status" aria-live="polite"
+           [class.toast--ok]="feedbackType === 'success'" [class.toast--err]="feedbackType === 'error'">
+        {{ feedbackMessage }}
       </div>
 
-      <div class="error-state" *ngIf="errorMessage && !isLoading">
-        <span>⚠</span>
-        <p>{{ errorMessage }}</p>
-        <button class="btn btn-outline" (click)="navigate('/library')">← voltar</button>
-      </div>
+      <!-- CARREGANDO -->
+      <section class="rm-wrap rm-pad" *ngIf="isLoading">
+        <div class="skel" aria-busy="true"><i></i><i></i><i></i></div>
+      </section>
 
-      <div class="artifact-layout" *ngIf="game && !isLoading">
-
-        <div class="artifact-left">
-
-          <div class="artifact-img-wrap">
-            <img [src]="game.image" [alt]="game.title" (error)="onImgError($event)" />
-            <div class="img-scanline"></div>
+      <!-- ERRO -->
+      <section class="rm-wrap rm-pad" *ngIf="!isLoading && errorMessage">
+        <div class="state" role="alert">
+          <span class="state-ico">!</span>
+          <b>{{ errorMessage }}</b>
+          <div class="state-acts">
+            <button class="px-btn px-btn--sm" (click)="navigate('/library')">◀ Biblioteca</button>
+            <button class="px-btn px-btn--main px-btn--sm" *ngIf="accessDenied" (click)="navigate('/pricing')">▶ Ver planos</button>
+            <button class="px-btn px-btn--main px-btn--sm" *ngIf="canRetry" (click)="retry()">▶ Tentar de novo</button>
           </div>
-
-          <div class="artifact-title-bar">
-            <span class="artifact-name">{{ game.title | uppercase }}</span>
-            <span class="artifact-id">#{{ formatId(game.id) }} · {{ game.console }}</span>
-          </div>
-
-          <div class="artifact-description">
-            <p class="desc-text">
-              Plataforma: {{ game.console }}. Nível de acesso: {{ game.accessLevel }}.
-              Status: <span class="status-archived">arquivado</span>.
-            </p>
-          </div>
-
         </div>
+      </section>
 
-        <div class="artifact-right">
+      <ng-container *ngIf="game && !isLoading">
 
-          <div class="metadata-cluster">
-            <div class="metadata-header">
-              <span class="metadata-title">metadata</span>
-              <span class="metadata-badge">{{ game.id }}</span>
+        <!-- CABEÇALHO -->
+        <section class="rm-wrap rm-head">
+          <p class="rm-kicker"><span class="rm-led"></span>ARTIFACT #{{ formatId(game.id) }}</p>
+          <h1 class="rm-title">{{ game.title }}</h1>
+
+          <ul class="rm-stats">
+            <li><b>{{ game.console }}</b> console</li>
+            <li><b>{{ game.accessLevel }}</b> nível de acesso</li>
+            <li><b>arquivado</b></li>
+          </ul>
+        </section>
+
+        <!-- GRADE -->
+        <section class="rm-wrap rm-grid">
+
+          <!-- ESQUERDA -->
+          <div class="col">
+            <div class="card card--flush">
+              <div class="cover">
+                <img *ngIf="!imgFailed" [src]="game.image" [alt]="game.title" (error)="imgFailed = true" />
+                <span *ngIf="imgFailed" aria-hidden="true">{{ game.title.charAt(0).toUpperCase() }}</span>
+              </div>
+              <div class="cover-bar">
+                <span class="cover-name">{{ game.title }}</span>
+                <span class="tag">{{ game.console }}</span>
+              </div>
             </div>
-            <div class="metadata-row">
-              <span class="meta-key">console</span>
-              <span class="meta-val">{{ game.console | uppercase }}</span>
-            </div>
-            <div class="metadata-row">
-              <span class="meta-key">região</span>
-              <span class="meta-val">{{ getRegion(game.console) }}</span>
-            </div>
-            <div class="metadata-row">
-              <span class="meta-key">formato</span>
-              <span class="meta-val">{{ getFormat(game.console) }}</span>
-            </div>
-            <div class="metadata-row">
-              <span class="meta-key">acesso</span>
-              <span class="meta-val">nível {{ game.accessLevel }}</span>
-            </div>
-            <div class="metadata-row">
-              <span class="meta-key">integridade</span>
-              <span class="meta-val verified">verificado</span>
+
+            <div class="card">
+              <h3 class="card-title">Sobre</h3>
+              <p class="desc">
+                Plataforma: {{ game.console }}. Nível de acesso: {{ game.accessLevel }}.
+                Status: <span class="tag">arquivado</span>
+              </p>
             </div>
           </div>
 
-          <div class="access-panel access-ok">
-            <div class="access-icon">▶</div>
-            <p class="access-title">acesso liberado</p>
-            <p class="access-sub">arquivo disponível para download.</p>
-            <button class="btn-download" (click)="downloadRom()" [disabled]="!game.fileUrl">
-              ⬇ download
-            </button>
-            <button class="btn-play" (click)="playGame()" [disabled]="!game.fileUrl">
-              ▶ jogar
-            </button>
+          <!-- DIREITA -->
+          <div class="col">
+
+            <div class="card card--acc">
+              <h3 class="card-title">Acesso liberado</h3>
+              <p class="acc-sub" *ngIf="game.fileUrl">Arquivo disponível para jogar e baixar.</p>
+              <p class="acc-sub" *ngIf="!game.fileUrl">Arquivo indisponível no momento.</p>
+
+              <div class="acc-btns">
+                <button class="px-btn px-btn--white" (click)="playGame()" [disabled]="!game.fileUrl">▶ Jogar</button>
+                <button class="px-btn" (click)="downloadRom()" [disabled]="!game.fileUrl || isDownloading">
+                  {{ isDownloading ? 'Baixando…' : '⬇ Download' }}
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">
+                Metadata
+                <span class="count">{{ game.id }}</span>
+              </h3>
+
+              <dl class="meta">
+                <div class="meta-row"><dt>console</dt><dd>{{ game.console | uppercase }}</dd></div>
+                <div class="meta-row"><dt>região</dt><dd>{{ getRegion(game.console) }}</dd></div>
+                <div class="meta-row"><dt>formato</dt><dd>{{ getFormat(game.console) }}</dd></div>
+                <div class="meta-row"><dt>acesso</dt><dd>nível {{ game.accessLevel }}</dd></div>
+                <div class="meta-row"><dt>integridade</dt><dd class="meta-ok">verificado</dd></div>
+              </dl>
+            </div>
+
           </div>
+        </section>
 
-        </div>
-
-      </div>
+      </ng-container>
 
     </div>
   </main>
 
-  <div class="crt-overlay"></div>
-  <div class="scanlines"></div>
+  <!-- EASTER EGG -->
+  <div class="jumpscare-overlay" *ngIf="jumpscareActive" (click)="dismissJumpscare()">
+    <video class="jumpscare-video" [src]="jumpscareVideoUrl" autoplay playsinline></video>
+  </div>
 
-<!-- EMULATOR MODAL -->
-<div class="emulator-overlay" *ngIf="showEmulator" (click)="closeEmulator()">
-  <div class="emulator-modal" (click)="$event.stopPropagation()">
+  <!-- EMULADOR -->
+  <div class="overlay" *ngIf="showEmulator">
+    <div class="emu" role="dialog" aria-modal="true" [attr.aria-label]="'Emulador: ' + game?.title">
 
-    <div class="emulator-header">
-      <span>▣ {{ game?.title | uppercase }}</span>
-      <div class="emulator-header-actions">
-        <button class="emulator-btn-save" (click)="openSavePanel()" [disabled]="!emulatorReady" title="Saves">
-          💾 saves
-        </button>
-        <button class="emulator-close" (click)="closeEmulator()">✕</button>
-      </div>
-    </div>
-
-    <div id="game-container" style="width:100%;height:100%;"></div>
-
-    <!-- SAVE PANEL -->
-    <div class="save-panel" *ngIf="showSavePanel" (click)="$event.stopPropagation()">
-      <div class="save-panel-header">
-        <span>💾 SAVE STATES</span>
-        <button class="save-panel-close" (click)="closeSavePanel()">✕</button>
-      </div>
-
-      <div class="save-slots">
-        <div class="save-slot" *ngFor="let n of [1,2,3]">
-          <div class="save-slot-info">
-            <span class="save-slot-label">SLOT {{ n }}</span>
-            <span class="save-slot-date">{{ slotDate(n) }}</span>
-          </div>
-          <div class="save-slot-actions">
-            <button class="btn-save-action" (click)="saveToSlot(n)" [disabled]="isSaving">salvar</button>
-            <button class="btn-load-action" (click)="loadFromSlot(n)" [disabled]="isSaving || slotDate(n) === 'vazio'">carregar</button>
-          </div>
+      <div class="emu-head">
+        <span class="emu-title">▣ {{ game?.title }}</span>
+        <div class="emu-acts">
+          <button class="emu-btn" (click)="openSavePanel()" [disabled]="!emulatorReady" aria-label="Abrir saves">▣ Saves</button>
+          <button class="ic" (click)="closeEmulator()" aria-label="Fechar emulador">✕</button>
         </div>
       </div>
 
-      <p class="save-message" *ngIf="saveMessage">{{ saveMessage }}</p>
-    </div>
+      <div class="emu-stage">
+        <div id="game-container" class="emu-container"></div>
+      </div>
 
+      <!-- SAVES -->
+      <div class="saves" *ngIf="showSavePanel" role="dialog" aria-label="Save states">
+        <div class="saves-head">
+          <span>SAVE STATES</span>
+          <button class="ic" (click)="closeSavePanel()" aria-label="Fechar saves">✕</button>
+        </div>
+
+        <div class="slots">
+          <div class="slot" *ngFor="let n of slots">
+            <div class="slot-info">
+              <span class="slot-lbl">SLOT {{ n }}</span>
+              <span class="slot-date">{{ slotDate(n) }}</span>
+            </div>
+            <div class="slot-acts">
+              <button class="px-btn px-btn--main px-btn--sm" (click)="saveToSlot(n)" [disabled]="isSaving">Salvar</button>
+              <button class="px-btn px-btn--sm" (click)="loadFromSlot(n)" [disabled]="isSaving || slotDate(n) === 'vazio'">Carregar</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="saves-msg" *ngIf="saveMessage" role="status" aria-live="polite">{{ saveMessage }}</p>
+      </div>
+
+    </div>
   </div>
-</div>
 
 </div>
