@@ -1,192 +1,173 @@
 @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=VT323&family=Press+Start+2P&display=swap');
 
-:host {
-  --v: #8b5cf6;
-  --v-hi: #c4b5fd;
-  --v-deep: #4c1d95;
-  --bg: #0b0b12;
-  --panel: #12131d;
-  --paper: #f3efff;
-  --muted: #a9a4c4;
-  --dim: #6f6a8f;
-  --red: #fb7185;
-  --red-deep: #7f1d2d;
-  --green: #4ade80;
-  --amber: #fbbf24;
-  --px: 'Press Start 2P', monospace;
-  --big: 'VT323', monospace;
-  --ease: cubic-bezier(.2, .7, .2, 1);
+$v:       #8b5cf6;
+$v-hi:    #c4b5fd;
+$v-deep:  #4c1d95;
+$bg:      #0b0b12;
+$panel:   #12131d;
+$paper:   #f3efff;
+$muted:   #a9a4c4;
+$dim:     #6f6a8f;
+$red:     #fb7185;
+$red-deep:#7f1d2d;
+$green:   #4ade80;
+$amber:   #fbbf24;
+$px:      'Press Start 2P', monospace;
+$big:     'VT323', monospace;
+$ease:    cubic-bezier(.2, .7, .2, 1);
 
-  display: block;
-  font-family: 'Sora', system-ui, sans-serif;
-  color: var(--paper);
-}
-
+:host { display: block; }
 *, *::before, *::after { box-sizing: border-box; }
 
-// ── Fundo ──
-.auth-wrapper {
-  position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-  padding: 24px; overflow: hidden; background: var(--bg);
-
-  // quadradinhos subindo
-  &::before {
-    content: ''; position: absolute; left: 0; bottom: -20px; width: 8px; height: 8px; pointer-events: none;
-    background: var(--v); animation: pxRise 11s steps(22) infinite;
-    box-shadow:
-      12vw 0 0 var(--v-hi), 24vw 40px 0 var(--v), 36vw 0 0 #fff, 48vw 80px 0 var(--v-deep),
-      60vw 20px 0 var(--v-hi), 72vw 60px 0 var(--v), 84vw 0 0 #fff, 94vw 90px 0 var(--v-deep);
-  }
+// ── Página: duas colunas, fundo estático (nada animado em tela cheia) ──
+.auth {
+  min-height: 100vh; min-height: 100dvh;
+  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  background: $bg; color: $paper; font-family: 'Sora', system-ui, sans-serif;
 }
 
-// estrelinhas piscando (reaproveita .bg-grid)
-.bg-grid {
-  position: fixed; inset: 0; pointer-events: none; animation: twinkle 4s steps(2) infinite;
+// ── Lado esquerdo ──
+.aside {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 40px 48px;
+  background-color: $panel;
   background-image:
-    radial-gradient(circle, rgba(#fff, .55) 1px, transparent 1.6px),
-    radial-gradient(circle, rgba(196, 181, 253, .45) 1px, transparent 1.6px);
-  background-size: 131px 131px, 197px 197px;
-  background-position: 0 0, 60px 80px;
-  mask-image: linear-gradient(180deg, #000, transparent 85%);
-}
-.scanlines { display: none; }
-
-// ── Cartão ──
-.auth-terminal {
-  position: relative; z-index: 2; width: 100%; max-width: 440px;
-  background: var(--panel); border: 3px solid #fff; box-shadow: 8px 8px 0 var(--v-deep);
-  animation: cardIn .6s steps(8, end) both;
+    radial-gradient(circle at 15% 105%, rgba($v, .4), transparent 55%),
+    radial-gradient(circle, rgba(#fff, .07) 1px, transparent 1.6px);
+  background-size: auto, 28px 28px;
+  border-right: 2px solid rgba($v-hi, .15);
 }
 
-.terminal-header {
-  display: flex; align-items: center; justify-content: space-between; padding: 12px 16px;
-  background: var(--v); border-bottom: 3px solid #fff;
-}
-
-.back-btn {
-  display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px; cursor: pointer;
-  font-family: var(--px); font-size: 8px; color: var(--bg); background: #fff; border: 0; box-shadow: 3px 3px 0 var(--v-deep);
+.back {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: pointer;
+  font-family: $px; font-size: 8px; color: $paper; background: transparent; border: 2px solid $v-hi; box-shadow: 3px 3px 0 $v-deep;
   transition: transform .12s, box-shadow .12s;
-  .back-arrow { display: inline-block; transition: transform .15s steps(2); }
-  &:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--v-deep); .back-arrow { transform: translateX(-3px); } }
+  .arr { display: inline-block; transition: transform .15s; }
+  &:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 $v-deep; .arr { transform: translateX(-3px); } }
   &:active { transform: translate(3px, 3px); box-shadow: none; }
   &:focus-visible { outline: 3px dashed #fff; outline-offset: 3px; }
 }
 
-.terminal-status { font-family: var(--px); font-size: 8px; color: #fff; animation: blink 1.2s steps(2) infinite; }
+.aside-body { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+.brand { font-family: $px; font-size: 10px; letter-spacing: 1px; color: $muted; }
+.aside-title {
+  font-family: $big; font-weight: 400; text-transform: uppercase; font-size: clamp(64px, 7.4vw, 118px); line-height: .9; letter-spacing: 1px;
+  color: $paper; text-shadow: 4px 4px 0 $v-deep; margin: 0;
+  .cursor { color: $v-hi; animation: blink 1s steps(2) infinite; }
+}
 
-// ── Corpo ──
-.auth-body { padding: 32px 28px 30px; }
+// cartucho: cai e depois flutua (só transform)
+.cart {
+  width: 112px; margin-top: 8px; animation: drop .7s steps(7, end) .2s both;
+  svg { display: block; width: 100%; height: auto; animation: float 4.5s ease-in-out .9s infinite; }
+}
 
-.auth-header { display: flex; align-items: center; gap: 16px; margin-bottom: 30px; }
-.auth-icon {
-  width: 52px; height: 52px; flex-shrink: 0; display: grid; place-items: center; font-size: 22px; color: var(--v);
-  background: #fff; box-shadow: 4px 4px 0 var(--v-deep); animation: bobPx 1.2s steps(2) infinite;
+// ── Lado direito ──
+.panel { display: grid; place-items: center; padding: 32px 24px; }
+
+.card {
+  width: 100%; max-width: 420px; padding: 36px 32px 28px;
+  background: $panel; border: 3px solid #fff; box-shadow: 8px 8px 0 $v-deep;
+  animation: cardIn .5s $ease both;
 }
-.auth-title {
-  margin: 0; font-family: var(--big); font-weight: 400; font-size: 58px; line-height: .9; letter-spacing: 2px;
-  color: var(--paper); text-shadow: 3px 3px 0 var(--v-deep); text-transform: uppercase;
-  animation: typeIn .8s steps(12, end) .2s both;
+.card-head { margin-bottom: 28px; }
+.title {
+  margin: 0; font-family: $big; font-weight: 400; text-transform: uppercase; font-size: 60px; line-height: .9; letter-spacing: 1px;
+  color: $paper; text-shadow: 3px 3px 0 $v-deep;
 }
-.auth-subtitle {
-  margin: 8px 0 0; font-size: 13px; color: var(--muted);
-  &::after { content: '_'; margin-left: 2px; color: var(--v-hi); animation: blink 1s steps(2) infinite; }
-}
+.sub { margin: 10px 0 0; font-size: 14px; color: $muted; }
 
 // ── Formulário ──
-.auth-form { display: flex; flex-direction: column; gap: 18px; }
-.field-group { display: flex; flex-direction: column; gap: 6px; animation: riseIn .5s steps(5) both; }
-.field-group:nth-child(1) { animation-delay: .35s; }
-.field-group:nth-child(2) { animation-delay: .45s; }
-.field-group:nth-child(3) { animation-delay: .55s; }
-.field-group:nth-child(4) { animation-delay: .65s; }
+.form { display: flex; flex-direction: column; gap: 18px; }
+.field { display: flex; flex-direction: column; gap: 7px; animation: rise .45s $ease both; }
+.field:nth-child(1) { animation-delay: .12s; }
+.field:nth-child(2) { animation-delay: .18s; }
+.field:nth-child(3) { animation-delay: .24s; }
+.field:nth-child(4) { animation-delay: .30s; }
 
-.field-wrapper {
-  display: flex; align-items: center; background: var(--bg); border: 2px solid rgba(196, 181, 253, .3);
-  transition: border-color .15s, box-shadow .12s, transform .12s;
-  &:focus-within { border-color: #fff; box-shadow: 4px 4px 0 var(--v-deep); transform: translate(-1px, -1px); }
-  &.field-error { border-color: var(--red); box-shadow: 4px 4px 0 var(--red-deep); animation: shake .3s steps(4); }
+.label { font-family: $big; font-size: 21px; letter-spacing: 1.5px; text-transform: uppercase; color: $v-hi; line-height: 1; }
+.label-row { display: flex; align-items: baseline; justify-content: space-between; }
+
+.input-wrap {
+  display: flex; align-items: center; background: $bg; border: 2px solid rgba($v-hi, .3);
+  transition: border-color .15s, box-shadow .15s;
+  &:focus-within { border-color: #fff; box-shadow: 4px 4px 0 $v-deep; }
+  &.invalid { border-color: $red; box-shadow: 4px 4px 0 $red-deep; }
 }
-.field-icon {
-  width: 44px; align-self: stretch; display: grid; place-items: center; flex-shrink: 0;
-  font-family: var(--px); font-size: 10px; color: var(--v-hi); border-right: 2px solid rgba(196, 181, 253, .2);
+.input {
+  flex: 1; min-width: 0; padding: 14px; background: transparent; border: 0; outline: 0; color: $paper;
+  font-family: 'Sora', sans-serif; font-size: 15px;
+  &::placeholder { color: $dim; }
+  &:-webkit-autofill { -webkit-box-shadow: 0 0 0 100px $bg inset; -webkit-text-fill-color: $paper; }
 }
-.field-input {
-  flex: 1; min-width: 0; padding: 14px; background: transparent; border: 0; outline: 0; color: var(--paper);
-  font-family: 'Sora', sans-serif; font-size: 14px;
-  &::placeholder { color: var(--dim); }
-  &:-webkit-autofill { -webkit-box-shadow: 0 0 0 100px #0b0b12 inset; -webkit-text-fill-color: var(--paper); }
+.toggle {
+  padding: 0 14px; align-self: stretch; cursor: pointer; background: transparent; border: 0;
+  font-family: $big; font-size: 19px; letter-spacing: 1px; color: $dim; transition: color .15s;
+  &:hover { color: #fff; }
 }
-.toggle-password { padding: 0 14px; align-self: stretch; cursor: pointer; font-size: 14px; background: transparent; border: 0; color: var(--dim); transition: color .15s; &:hover { color: #fff; } }
+.err { font-size: 12px; color: $red; }
 
 // ── Mensagens ──
-.error-msg { font-size: 12px; color: var(--red); }
+.alert { padding: 12px 14px; font-size: 13px; line-height: 1.5; border: 2px solid; animation: rise .3s $ease both; small { display: block; margin-top: 6px; font-size: 12px; color: $muted; } }
+.alert--error { color: $red;   border-color: $red;   background: rgba($red, .08); }
+.alert--ok    { color: $green; border-color: $green; background: rgba($green, .08); }
+.alert--warn  { color: $amber; border-color: $amber; background: rgba($amber, .08); }
 
-.server-error, .server-success, .server-warning {
-  padding: 12px 14px; font-size: 13px; line-height: 1.5; border: 2px solid; animation: riseIn .3s steps(4) both;
-}
-.server-error   { color: var(--red);   border-color: var(--red);   background: rgba(251, 113, 133, .08); }
-.server-success { color: var(--green); border-color: var(--green); background: rgba(74, 222, 128, .08); }
-.server-warning { color: var(--amber); border-color: var(--amber); background: rgba(251, 191, 36, .08); }
-.error-tag, .success-tag, .warning-tag { font-family: var(--px); font-size: 8px; margin-right: 6px; }
-.warning-hint, .redirect-msg { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
-
-// ── Botão principal ──
-.btn-submit {
+// ── Botões ──
+.btn {
   position: relative; overflow: hidden; width: 100%; margin-top: 4px; padding: 18px 20px; cursor: pointer;
-  font-family: var(--px); font-size: 11px; color: #fff; background: var(--v); border: 2px solid #fff; box-shadow: 4px 4px 0 var(--v-deep);
+  font-family: $px; font-size: 11px; color: #fff; background: $v; border: 2px solid #fff; box-shadow: 4px 4px 0 $v-deep;
   transition: transform .12s, box-shadow .12s;
   &::after {
     content: ''; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(110deg, transparent 35%, rgba(#fff, .35) 50%, transparent 65%);
-    transform: translateX(-120%); transition: transform .5s var(--ease);
+    transform: translateX(-120%); transition: transform .5s $ease;
   }
-  &:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--v-deep); &::after { transform: translateX(120%); } }
+  &:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 $v-deep; &::after { transform: translateX(120%); } }
   &:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: none; }
   &:focus-visible { outline: 3px dashed #fff; outline-offset: 4px; }
   &:disabled { opacity: .55; cursor: not-allowed; }
 }
-.loading-text { display: inline-flex; align-items: center; gap: 4px; }
 .dots { display: inline-block; animation: blink .9s steps(3, end) infinite; }
 
-// ── Rodapé ──
-.auth-footer { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 28px; text-align: center; }
-.footer-text { margin: 0; font-size: 13px; color: var(--dim); }
-.footer-link {
-  display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; cursor: pointer; text-decoration: none;
-  font-family: var(--px); font-size: 8px; color: var(--paper); background: transparent;
-  border: 2px solid var(--v-hi); box-shadow: 3px 3px 0 var(--v-deep); transition: transform .12s, box-shadow .12s;
-  .link-arrow { display: inline-block; transition: transform .15s steps(2); }
-  &:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--v-deep); .link-arrow { transform: translateX(3px); } }
-  &:active { transform: translate(3px, 3px); box-shadow: none; }
-  &:focus-visible { outline: 3px dashed #fff; outline-offset: 3px; }
+.divider {
+  display: flex; align-items: center; gap: 14px; margin: 22px 0 18px; font-family: $big; font-size: 18px; color: $dim; text-transform: uppercase;
+  &::before, &::after { content: ''; flex: 1; border-top: 2px dashed rgba($v-hi, .2); }
 }
-
-.auth-divider { width: 100%; font-size: 12px; color: var(--dim); }
 
 .btn-google {
   width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 20px; cursor: pointer;
-  font-family: var(--px); font-size: 8px; color: var(--bg); background: #fff; border: 2px solid var(--bg); box-shadow: 4px 4px 0 var(--v-deep);
+  font-family: $px; font-size: 8px; color: $bg; background: #fff; border: 2px solid $bg; box-shadow: 4px 4px 0 $v-deep;
   transition: transform .12s, box-shadow .12s;
-  &:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--v-deep); }
+  &:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 $v-deep; }
   &:active { transform: translate(4px, 4px); box-shadow: none; }
   &:focus-visible { outline: 3px dashed #fff; outline-offset: 4px; }
 }
 
-// ── Animações ──
-@keyframes cardIn  { from { opacity: 0; transform: translateY(40px); } }
-@keyframes typeIn  { from { clip-path: inset(-10px 100% -10px -10px); } to { clip-path: inset(-10px -10px -10px -10px); } }
-@keyframes riseIn  { from { opacity: 0; transform: translateY(14px); } }
-@keyframes blink   { 50% { opacity: 0; } }
-@keyframes bobPx   { 50% { transform: translateY(-4px); } }
-@keyframes twinkle { 50% { opacity: .55; } }
-@keyframes shake   { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-@keyframes pxRise  { 0% { opacity: 0; transform: translateY(0); } 10% { opacity: .8; } 100% { opacity: 0; transform: translateY(-105vh); } }
+// ── Links ──
+.link {
+  font-family: $big; font-size: 19px; letter-spacing: 1px; color: $v-hi; text-decoration: none; cursor: pointer;
+  background-image: linear-gradient($v, $v); background-size: 0 2px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size .25s $ease, color .15s;
+  &:hover { color: #fff; background-size: 100% 2px; }
+  &:focus-visible { outline: 2px dashed #fff; outline-offset: 3px; }
+  &--strong { color: #fff; font-size: 21px; }
+}
+.foot { margin: 24px 0 0; text-align: center; font-size: 13px; color: $dim; }
 
-@media (max-width: 480px) {
-  .auth-wrapper { padding: 14px; align-items: flex-start; padding-top: 32px; }
-  .auth-body { padding: 24px 18px 22px; }
-  .auth-title { font-size: 46px; }
+// ── Animações (só transform e opacity, em elementos pequenos) ──
+@keyframes cardIn { from { opacity: 0; transform: translateY(24px); } }
+@keyframes rise   { from { opacity: 0; transform: translateY(12px); } }
+@keyframes drop   { from { opacity: 0; transform: translateY(-50px); } }
+@keyframes float  { 50% { transform: translateY(-10px); } }
+@keyframes blink  { 50% { opacity: 0; } }
+
+// ── Responsivo ──
+@media (max-width: 860px) {
+  .auth { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .aside { flex-direction: row; align-items: center; justify-content: space-between; padding: 16px 20px; border-right: 0; border-bottom: 2px solid rgba($v-hi, .15); }
+  .aside-title, .cart { display: none; }
+  .panel { padding: 24px 16px 40px; align-items: start; }
+  .card { padding: 28px 22px 24px; }
+  .title { font-size: 52px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -10,7 +10,7 @@ import { environment } from '../../../../environments/environments';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './forgot.component.html',
-  styleUrls: ['./forgot.component.scss']
+  styleUrls: ['../login/login.component.scss']
 })
 export class ForgotComponent {
   private fb = inject(FormBuilder);
