@@ -4,67 +4,50 @@
   <aside class="sidebar">
     <nav class="sidebar-nav">
 
-      <!-- Home -->
-      <button class="nav-btn" title="Home" (click)="navigate('/home')">
+      <button class="nav-btn" [class.active]="isActive('/home')" data-label="Home" aria-label="Home" (click)="navigate('/home')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
           <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
         </svg>
       </button>
 
-      <!-- Biblioteca -->
-      <button class="nav-btn" title="Biblioteca" (click)="navigate('/library')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M3 6h18M3 10h18M3 14h12M3 18h8"/>
-        </svg>
+      <button class="nav-btn" [class.active]="isActive('/library')" data-label="Biblioteca" aria-label="Biblioteca" (click)="navigate('/library')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M3 10h18M3 14h12M3 18h8"/></svg>
       </button>
 
-      <!-- Planos -->
-      <button class="nav-btn" title="Planos" (click)="navigate('/pricing')">
+      <button class="nav-btn" [class.active]="isActive('/pricing')" data-label="Planos" aria-label="Planos" (click)="navigate('/pricing')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="12" cy="12" r="3"/>
           <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
         </svg>
       </button>
 
-      <!-- Apoiar -->
-      <button class="nav-btn" [class.donate-active]="isActive('/donate')" title="Apoiar" (click)="navigate('/donate')">
+      <button class="nav-btn" [class.donate-active]="isActive('/donate')" data-label="Apoiar" aria-label="Apoiar" (click)="navigate('/donate')">
         <svg class="heart-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 21C12 21 3 14.5 3 8.5a4.5 4.5 0 0 1 9-0.5 4.5 4.5 0 0 1 9 .5c0 6-9 12.5-9 12.5z"/>
         </svg>
       </button>
 
-      <!-- Perfil (só quando logado) -->
-      <button class="nav-btn active" title="Perfil" *ngIf="isLoggedIn" (click)="navigate('/profile')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="8" r="4"/>
-          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-        </svg>
+      <button class="nav-btn" [class.active]="isActive('/profile')" data-label="Perfil" aria-label="Perfil" *ngIf="isLoggedIn" (click)="navigate('/profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/friends')" title="Amigos" *ngIf="isLoggedIn" (click)="navigate('/friends')">
+      <button class="nav-btn" [class.active]="isActive('/friends')" data-label="Amigos" aria-label="Amigos" *ngIf="isLoggedIn" (click)="navigate('/friends')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
           <path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/>
         </svg>
       </button>
 
-      <!-- Leaderboard -->
-<button class="nav-btn" [class.active]="isActive('/leaderboard')" title="Leaderboard" *ngIf="isLoggedIn" (click)="navigate('/leaderboard')">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-  <path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/>
-</svg>
-</button>
-
-      <button class="nav-btn" title="Histórico" *ngIf="isLoggedIn" (click)="navigate('/history')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
-        </svg>
+      <button class="nav-btn" [class.active]="isActive('/leaderboard')" data-label="Leaderboard" aria-label="Leaderboard" *ngIf="isLoggedIn" (click)="navigate('/leaderboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/></svg>
       </button>
 
+      <button class="nav-btn" [class.active]="isActive('/history')" data-label="Histórico" aria-label="Histórico" *ngIf="isLoggedIn" (click)="navigate('/history')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      </button>
 
-      <!-- Admin -->
-      <button class="nav-btn" title="Admin" *ngIf="isAdmin" (click)="navigate('/admin')">
+      <button class="nav-btn" [class.active]="isActive('/admin')" data-label="Admin" aria-label="Admin" *ngIf="isAdmin" (click)="navigate('/admin')">
         <svg class="star-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 2l3 7h7l-6 4.5 2.3 7L12 17l-6.3 3.5L8 13 2 8.5h7z"/>
         </svg>
@@ -73,366 +56,327 @@
     </nav>
   </aside>
 
+  <!-- MAIN -->
   <main class="main-content">
 
     <header class="topbar">
-      <span class="topbar-brand">▣ ARCHV.ROOMS // PERFIL DO USUÁRIO</span>
+      <span class="topbar-brand">▣ ARCHV.ROOMS</span>
       <div class="topbar-right">
-        <span class="topbar-user">{{ user?.name || 'ANON' }}</span>
-        <button class="btn btn-ghost btn-sm" (click)="logout()">SAIR</button>
+        <div class="user-menu">
+          <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
+            <span class="user-avatar">{{ userInitial }}</span>
+            <span class="user-name">{{ user?.name || 'Anônimo' }}</span>
+            <span class="user-caret" [class.open]="menuOpen">▾</span>
+          </button>
+          <div class="user-drop" *ngIf="menuOpen" role="menu" (click)="$event.stopPropagation()">
+            <button role="menuitem" (click)="go('/history')">Histórico</button>
+            <button role="menuitem" (click)="go('/friends')">Amigos</button>
+            <button role="menuitem" *ngIf="isAdmin" (click)="go('/admin')">Admin</button>
+            <hr />
+            <button role="menuitem" class="danger" (click)="menuOpen = false; logout()">Sair</button>
+          </div>
+        </div>
       </div>
     </header>
 
     <div class="scroll-body">
 
-      <div class="loading-fullscreen" *ngIf="isLoading">
-        <div class="loading-row">
-          <span class="loading-dot"></span>
-          <span class="loading-dot"></span>
-          <span class="loading-dot"></span>
-          <span class="loading-text">CARREGANDO DADOS DO USUÁRIO...</span>
-        </div>
-      </div>
+      <!-- carregando -->
+      <section class="pf-wrap pf-state" *ngIf="isLoading" aria-busy="true">
+        <div class="skel-hero"><i></i><div><i></i><i></i><i></i></div></div>
+      </section>
 
-      <div class="error-fullscreen" *ngIf="errorMessage && !isLoading">
-        <span style="font-size:24px;color:#f87185">⚠</span>
-        <p style="font-size:10px;letter-spacing:2px;color:#f87185">[ERRO] {{ errorMessage }}</p>
-        <button class="btn btn-outline btn-sm" (click)="loadProfile()">↺ TENTAR_NOVAMENTE</button>
-      </div>
+      <!-- erro -->
+      <section class="pf-wrap" *ngIf="errorMessage && !isLoading">
+        <div class="state">
+          <span class="state-ico">!</span>
+          <h2 class="state-title">Falha ao carregar</h2>
+          <p class="state-sub">{{ errorMessage }}</p>
+          <button class="px-btn px-btn--main" (click)="loadProfile()">▶ Tentar de novo</button>
+        </div>
+      </section>
 
       <ng-container *ngIf="!isLoading && !errorMessage && user">
 
-        <div class="breadcrumb-bar">
-          <span class="bc-item" (click)="navigate('/')">INÍCIO</span>
-          <span class="bc-sep">//</span>
-          <span class="bc-item active">PERFIL_DO_USUÁRIO</span>
-          <span class="bc-sep">//</span>
-          <span class="bc-item dim">{{ user?.name | uppercase }}</span>
+        <!-- CABEÇALHO -->
+        <section class="pf-wrap pf-head">
+          <p class="pf-kicker">
+            <span class="pf-led"></span>PLAYER ONE
+            <span class="pf-chip">USR {{ user.id?.toString()?.padStart(5, '0') }}</span>
+          </p>
+
+          <div class="pf-id">
+            <div class="avatar">
+              <img *ngIf="getAvatarUrl()" [src]="getAvatarUrl()" alt="Avatar" (error)="onImgError($event)" />
+              <span *ngIf="!getAvatarUrl()">{{ getInitials() }}</span>
+              <i class="avatar-dot" aria-hidden="true"></i>
+            </div>
+
+            <div class="pf-info">
+              <div class="pf-tags">
+                <span class="pf-badge" [class.pf-badge--on]="activeSubscription">{{ getPlanName() | uppercase }}</span>
+                <span class="pf-since">membro desde {{ user.createdAt | date:'dd/MM/yyyy' }}</span>
+              </div>
+              <h1 class="pf-name">{{ user.name || 'Usuário anônimo' }}</h1>
+              <p class="pf-handle" *ngIf="user.username">&#64;{{ user.username }}</p>
+              <p class="pf-email">{{ user.email }}</p>
+
+              <div class="pf-actions">
+                <button class="px-btn px-btn--main" (click)="openEditModal()">✎ Editar perfil</button>
+                <button class="px-btn" (click)="copyProfileLink()">{{ linkCopied ? '✓ Copiado' : 'Compartilhar' }}</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- NÚMEROS -->
+        <section class="pf-wrap">
+          <div class="pf-stats" appReveal>
+            <div class="pf-stat">
+              <span class="pf-num" [appCountUp]="userStats.gamesInLibrary">0</span>
+              <span class="pf-lbl">artefatos</span>
+            </div>
+            <div class="pf-stat">
+              <span class="pf-num" [appCountUp]="userStats.roomsAccessed">0</span>
+              <span class="pf-lbl">salas</span>
+            </div>
+            <div class="pf-stat">
+              <span class="pf-num" [appCountUp]="userStats.daysActive">0</span>
+              <span class="pf-lbl">dias ativo</span>
+            </div>
+            <div class="pf-stat">
+              <span class="pf-num pf-num--txt">{{ userStats.signalLevel }}</span>
+              <span class="pf-lbl">sinal</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABAS -->
+        <div class="tabs-bar">
+          <div class="pf-wrap tabs" role="tablist">
+            <button class="tab" role="tab" [class.on]="activeTab === 'overview'" [attr.aria-selected]="activeTab === 'overview'" (click)="setTab('overview')">Visão geral</button>
+            <button class="tab" role="tab" [class.on]="activeTab === 'settings'" [attr.aria-selected]="activeTab === 'settings'" (click)="setTab('settings')">Configurações</button>
+            <button class="tab" role="tab" [class.on]="activeTab === 'payments'" [attr.aria-selected]="activeTab === 'payments'" (click)="setTab('payments')">Pagamentos</button>
+          </div>
         </div>
 
-        <section class="profile-hero">
-          <div class="profile-hero-left">
+        <!-- VISÃO GERAL -->
+        <section class="pf-wrap pf-panel" *ngIf="activeTab === 'overview'">
+          <div class="ov-grid">
 
-            <div class="avatar-wrap">
-              <div class="avatar-ring"></div>
-              <div class="avatar-core">
-                <img *ngIf="getAvatarUrl()" [src]="getAvatarUrl()" alt="avatar" class="avatar-img" />
-                <span *ngIf="!getAvatarUrl()" class="avatar-initials">{{ getInitials() }}</span>
+            <div class="ov-col">
+
+              <div class="card" appReveal>
+                <h3 class="card-title">Plano atual</h3>
+                <div class="plan-box" [class.plan-box--on]="activeSubscription">
+                  <span class="plan-name">{{ getPlanName() }}</span>
+                  <p class="plan-desc">{{ getPlanDesc() }}</p>
+                  <ul class="plan-list">
+                    <li *ngFor="let feat of getPlanFeatures()">{{ feat }}</li>
+                  </ul>
+                  <button class="px-btn" [class.px-btn--light]="activeSubscription" (click)="navigate('/pricing')">
+                    ▶ {{ activeSubscription ? 'Gerenciar plano' : 'Melhorar plano' }}
+                  </button>
+                </div>
               </div>
-              <div class="avatar-status online"></div>
+
             </div>
 
-            <div class="player-id">USR {{ user?.id?.toString()?.padStart(5,'0') }}</div>
+            <div class="ov-col">
 
-            <div class="player-rank-wrap">
-              <span class="player-rank">{{ userStats?.signalLevel || 'NVL_00' }}</span>
-              <span class="player-rank-lbl">SINAL</span>
+              <div class="card" appReveal [style.--i]="1">
+                <h3 class="card-title">Dados da conta</h3>
+                <dl class="kv">
+                  <div><dt>Nome</dt><dd>{{ user.name }}</dd></div>
+                  <div><dt>Username</dt><dd>&#64;{{ user.username }}</dd></div>
+                  <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+                  <div><dt>Membro desde</dt><dd>{{ user.createdAt | date:'dd/MM/yyyy' }}</dd></div>
+                  <div *ngIf="activeSubscription"><dt>Assinatura</dt><dd>{{ activeSubscription.status | uppercase }}</dd></div>
+                  <div *ngIf="activeSubscription"><dt>Nível de acesso</dt><dd>Nível {{ activeSubscription.plan?.accessLevel }}</dd></div>
+                  <div *ngIf="activeSubscription"><dt>Valor</dt><dd>R$ {{ activeSubscription.plan?.price | number:'1.2-2' }}/mês</dd></div>
+                </dl>
+              </div>
+
+              <div class="card" appReveal [style.--i]="2">
+                <h3 class="card-title">Esta sessão</h3>
+                <ul class="feed" *ngIf="activityLog.length > 0">
+                  <li *ngFor="let act of activityLog">
+                    <span class="feed-ico">{{ act.icon }}</span>
+                    <span class="feed-txt">{{ act.text }}</span>
+                    <span class="feed-time">{{ act.time }}</span>
+                  </li>
+                </ul>
+                <p class="empty" *ngIf="activityLog.length === 0">Sem atividade registrada.</p>
+              </div>
+
             </div>
-
-            <div class="profile-actions">
-              <button class="btn btn-outline btn-sm" (click)="openEditModal()">EDITAR PERFIL</button>
-              <button class="btn btn-ghost btn-sm" (click)="copyProfileLink()">COMPARTILHAR</button>
-            </div>
-
           </div>
+        </section>
 
-          <div class="profile-hero-right">
+        <!-- CONFIGURAÇÕES -->
+        <section class="pf-wrap pf-panel" *ngIf="activeTab === 'settings'">
+          <div class="set-grid">
 
-            <div class="profile-header-top">
-              <span class="profile-tag">// {{ getPlanName() | uppercase }} TIER &nbsp;·&nbsp; MEMBRO DESDE {{ user?.createdAt | date:'dd/MM/yyyy' }}</span>
-              <span class="profile-plan-badge" [ngClass]="'plan-' + (activeSubscription ? 'basic' : 'free')">
-                {{ getPlanName() | uppercase }}
-              </span>
+            <div class="card" appReveal>
+              <h3 class="card-title">Dados pessoais</h3>
+              <div class="form">
+                <label class="field">
+                  <span>Nome</span>
+                  <input type="text" [(ngModel)]="editForm.username" placeholder="seu nome" />
+                </label>
+                <label class="field">
+                  <span>Email</span>
+                  <input type="email" [(ngModel)]="editForm.email" placeholder="email@dominio.com" />
+                </label>
+                <label class="field">
+                  <span>Bio</span>
+                  <textarea [(ngModel)]="editForm.bio" placeholder="Fale um pouco sobre você…" maxlength="160" rows="3"></textarea>
+                </label>
+                <label class="field">
+                  <span>Avatar · enviar arquivo</span>
+                  <input class="file" type="file" accept="image/*" (change)="onAvatarFileChange($event)" [disabled]="uploadingAvatar" />
+                </label>
+                <div class="field">
+                  <span>Avatar · URL externa</span>
+                  <div class="row">
+                    <input type="text" [(ngModel)]="editForm.avatarUrl" placeholder="https://…" aria-label="URL do avatar" />
+                    <button class="px-btn px-btn--sm" (click)="saveAvatarUrl()" [disabled]="uploadingAvatar || !editForm.avatarUrl">
+                      {{ uploadingAvatar ? '…' : 'Aplicar' }}
+                    </button>
+                  </div>
+                </div>
+
+                <p class="msg msg--ok" *ngIf="avatarSuccess">{{ avatarSuccess }}</p>
+                <p class="msg msg--err" *ngIf="avatarError">! {{ avatarError }}</p>
+
+                <div class="row row--end">
+                  <button class="px-btn px-btn--main" (click)="saveProfile()" [disabled]="savingProfile">
+                    {{ savingProfile ? 'Salvando…' : '▶ Salvar alterações' }}
+                  </button>
+                  <span class="msg msg--ok" *ngIf="saveSuccess">✓ Dados atualizados</span>
+                  <span class="msg msg--err" *ngIf="saveError">! {{ saveError }}</span>
+                </div>
+              </div>
             </div>
 
-            <h1 class="profile-username">{{ user?.name || 'USUÁRIO ANON' }}</h1>
-            <p class="profile-handle" *ngIf="user?.username">&#64;{{ user?.username }}</p>
-            <p class="profile-email">{{ user?.email }}</p>
+            <div class="card" appReveal [style.--i]="1">
+              <h3 class="card-title">Segurança</h3>
+              <div class="form">
+                <label class="field">
+                  <span>Senha atual</span>
+                  <input type="password" [(ngModel)]="pwForm.current" placeholder="••••••••" autocomplete="current-password" />
+                </label>
+                <label class="field">
+                  <span>Nova senha</span>
+                  <input type="password" [(ngModel)]="pwForm.new" placeholder="••••••••" autocomplete="new-password" />
+                </label>
+                <label class="field">
+                  <span>Confirmar nova senha</span>
+                  <input type="password" [(ngModel)]="pwForm.confirm" placeholder="••••••••" autocomplete="new-password" />
+                </label>
 
-            <div class="score-bar">
-              <div class="score-item">
-                <span class="score-val">{{ userStats?.gamesInLibrary || 0 }}</span>
-                <span class="score-lbl">ARTEFATOS</span>
+                <div class="pw" *ngIf="pwForm.new">
+                  <span class="pw-lbl">força</span>
+                  <div class="pw-bars">
+                    <i [class.on]="pwStrength >= 1"></i><i [class.on]="pwStrength >= 2"></i>
+                    <i [class.on]="pwStrength >= 3"></i><i [class.on]="pwStrength >= 4"></i>
+                  </div>
+                  <span class="pw-txt">{{ getPwLabel() }}</span>
+                </div>
+
+                <div class="row row--end">
+                  <button class="px-btn" (click)="changePassword()">Atualizar senha</button>
+                  <span class="msg msg--ok" *ngIf="pwSuccess">✓ Senha atualizada</span>
+                  <span class="msg msg--err" *ngIf="pwError">! {{ pwError }}</span>
+                </div>
               </div>
-              <div class="score-item">
-                <span class="score-val">{{ userStats?.roomsAccessed || 0 }}</span>
-                <span class="score-lbl">SALAS</span>
-              </div>
-              <div class="score-item">
-                <span class="score-val">{{ userStats?.daysActive || 0 }}</span>
-                <span class="score-lbl">DIAS ATIVO</span>
-              </div>
-              <div class="score-item">
-                <span class="score-val amber">{{ userStats?.signalLevel || 'NVL_00' }}</span>
-                <span class="score-lbl">SINAL</span>
+            </div>
+
+            <div class="card card--wide" appReveal>
+              <h3 class="card-title">Preferências</h3>
+              <div class="prefs">
+                <div class="pref">
+                  <div><b>Notificações por email</b><small>Alertas de novos artefatos</small></div>
+                  <button class="sw" role="switch" [class.on]="prefs.emailNotif" [attr.aria-checked]="prefs.emailNotif" aria-label="Notificações por email" (click)="prefs.emailNotif = !prefs.emailNotif"><i></i></button>
+                </div>
+                <div class="pref">
+                  <div><b>Perfil público</b><small>Outros jogadores podem ver seu perfil</small></div>
+                  <button class="sw" role="switch" [class.on]="prefs.publicProfile" [attr.aria-checked]="prefs.publicProfile" aria-label="Perfil público" (click)="prefs.publicProfile = !prefs.publicProfile"><i></i></button>
+                </div>
+                <div class="pref">
+                  <div><b>Boletim informativo</b><small>Atualizações mensais do arquivo</small></div>
+                  <button class="sw" role="switch" [class.on]="prefs.newsletter" [attr.aria-checked]="prefs.newsletter" aria-label="Boletim informativo" (click)="prefs.newsletter = !prefs.newsletter"><i></i></button>
+                </div>
+                <div class="pref pref--danger">
+                  <div><b>Zona de perigo</b><small>Excluir a conta de forma permanente</small></div>
+                  <button class="px-btn px-btn--sm px-btn--danger" (click)="confirmDeleteAccount()">Excluir conta</button>
+                </div>
               </div>
             </div>
 
           </div>
         </section>
 
-        <div class="profile-tabs">
-          <button class="tab-btn" [class.active]="activeTab === 'overview'"  (click)="setTab('overview')">VISÃO GERAL</button>
-          <button class="tab-btn" [class.active]="activeTab === 'settings'" (click)="setTab('settings')">CONFIGURAÇÕES</button>
-          <button class="tab-btn" [class.active]="activeTab === 'payments'" (click)="setTab('payments')">PAGAMENTOS</button>
-        </div>
-
-        <!-- VISÃO GERAL -->
-        <div class="tab-panel" *ngIf="activeTab === 'overview'">
-          <div class="overview-grid">
-            <div class="overview-col">
-              <div class="panel">
-                <div class="panel-header">
-                  <span class="panel-label">STATUS DO SISTEMA</span>
-                  <span class="panel-dot green"></span>
-                </div>
-                <div class="terminal-lines">
-                  <div class="t-line"><span class="t-prompt">&gt;</span><span class="t-key">STATUS AUTENTICAÇÃO</span><span class="t-val green">VERIFICADO</span></div>
-                  <div class="t-line"><span class="t-prompt">&gt;</span><span class="t-key">NÍVEL PLANO</span><span class="t-val purple">{{ getPlanName() | uppercase }}</span></div>
-                  <div class="t-line"><span class="t-prompt">&gt;</span><span class="t-key">MEMBRO DESDE</span><span class="t-val">{{ user?.createdAt | date:'dd/MM/yyyy' }}</span></div>
-                  <div class="t-line"><span class="t-prompt">&gt;</span><span class="t-key">SINAL</span><span class="t-val amber">{{ userStats?.signalLevel || 'NVL_00' }}</span></div>
-                </div>
-              </div>
-              <div class="panel plan-panel" [ngClass]="activeSubscription ? 'plan-bg-basic' : 'plan-bg-free'">
-                <div class="panel-header"><span class="panel-label">PLANO ATUAL</span></div>
-                <div class="plan-display">
-                  <span class="plan-name">{{ getPlanName() | uppercase }} TIER</span>
-                  <p class="plan-desc">{{ getPlanDesc() }}</p>
-                  <div class="plan-features">
-                    <div class="plan-feat" *ngFor="let feat of getPlanFeatures()">
-                      <span class="feat-icon">▸</span>
-                      <span>{{ feat }}</span>
-                    </div>
-                  </div>
-                  <button class="btn btn-outline btn-sm" (click)="navigate('/pricing')">
-                    {{ activeSubscription ? 'GERENCIAR PLANO' : 'MELHORAR PLANO' }}
-                  </button>
-                </div>
-              </div>
-            </div>
-            <div class="overview-col">
-              <div class="panel">
-                <div class="panel-header">
-                  <span class="panel-label">DADOS DA CONTA</span>
-                  <span class="panel-dot green"></span>
-                </div>
-                <div class="terminal-lines">
-                  <div class="t-line"><span class="t-prompt">&gt;</span><span class="t-key">NOME</span><span class="t-val purple">{{ user.name }}</span></div>
-                  <div class="t-line"><span class="t-prompt">&gt;</span><span class="t-key">USERNAME</span><span class="t-val purple">&#64;{{ user.username }}</span></div>
-                  <div class="t-line"><span class="t-prompt">&gt;</span><span class="t-key">EMAIL</span><span class="t-val">{{ user.email }}</span></div>
-                  <div class="t-line" *ngIf="activeSubscription">
-                    <span class="t-prompt">&gt;</span>
-                    <span class="t-key">STATUS ASSINATURA</span>
-                    <span class="t-val green">[ {{ activeSubscription?.status | uppercase }} ]</span>
-                  </div>
-                  <div class="t-line" *ngIf="activeSubscription">
-                    <span class="t-prompt">&gt;</span>
-                    <span class="t-key">NÍVEL ACESSO</span>
-                    <span class="t-val amber">NÍVEL {{ activeSubscription?.plan?.accessLevel }}</span>
-                  </div>
-                  <div class="t-line" *ngIf="activeSubscription">
-                    <span class="t-prompt">&gt;</span>
-                    <span class="t-key">VALOR</span>
-                    <span class="t-val">R$ {{ activeSubscription?.plan?.price | number:'1.2-2' }}/MÊS</span>
-                  </div>
-                </div>
-              </div>
-              <div class="panel">
-                <div class="panel-header">
-                  <span class="panel-label">REGISTRO DE ATIVIDADE</span>
-                  <span class="feed-live-badge"><span class="live-dot"></span> AO VIVO</span>
-                </div>
-                <div class="activity-feed">
-                  <div class="act-item" *ngFor="let act of activityLog" [ngClass]="'act-' + act.type">
-                    <span class="act-icon">{{ act.icon }}</span>
-                    <div class="act-body">
-                      <span class="act-text">{{ act.text }}</span>
-                      <span class="act-time">{{ act.time }}</span>
-                    </div>
-                    <span class="act-tag">[{{ act.type | uppercase }}]</span>
-                  </div>
-                </div>
-                <div class="empty-state" *ngIf="!activityLog?.length">
-                  <span class="empty-icon">◈</span>
-                  <p>SEM ATIVIDADE REGISTRADA</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- CONFIGURAÇÕES -->
-        <div class="tab-panel" *ngIf="activeTab === 'settings'">
-          <div class="settings-grid">
-
-            <div class="panel">
-              <div class="panel-header"><span class="panel-label">DADOS PESSOAIS</span></div>
-              <div class="settings-form">
-                <div class="form-group">
-                  <label class="form-label">NOME</label>
-                  <input class="form-input" type="text" [(ngModel)]="editForm.username" placeholder="seu nome" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label">EMAIL</label>
-                  <input class="form-input" type="email" [(ngModel)]="editForm.email" placeholder="email@dominio.com" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label">BIO</label>
-                  <textarea class="form-input form-textarea" [(ngModel)]="editForm.bio" placeholder="// Descreva-se..." maxlength="160" rows="3"></textarea>
-                </div>
-                <div class="form-group">
-                  <label class="form-label">AVATAR // ENVIAR ARQUIVO</label>
-                  <input class="form-input-file" type="file" accept="image/*" (change)="onAvatarFileChange($event)" [disabled]="uploadingAvatar" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label">AVATAR // URL EXTERNA</label>
-                  <div class="input-row">
-                    <input class="form-input" type="text" [(ngModel)]="editForm.avatarUrl" placeholder="https://..." />
-                    <button class="btn btn-ghost btn-sm" (click)="saveAvatarUrl()" [disabled]="uploadingAvatar || !editForm.avatarUrl">
-                      {{ uploadingAvatar ? '...' : 'APLICAR' }}
-                    </button>
-                  </div>
-                </div>
-                <span class="save-ok"  *ngIf="avatarSuccess">{{ avatarSuccess }}</span>
-                <span class="save-err" *ngIf="avatarError">⚠ {{ avatarError }}</span>
-                <button class="btn btn-outline btn-sm" (click)="saveProfile()" [disabled]="savingProfile">
-                  {{ savingProfile ? 'SALVANDO...' : 'SALVAR ALTERAÇÕES' }}
-                </button>
-                <span class="save-ok" *ngIf="saveSuccess">▸ DADOS ATUALIZADOS COM SUCESSO</span>
-              </div>
-            </div>
-
-            <div class="panel">
-              <div class="panel-header"><span class="panel-label">MÓDULO DE SEGURANÇA</span></div>
-              <div class="settings-form">
-                <div class="form-group">
-                  <label class="form-label">SENHA ATUAL</label>
-                  <input class="form-input" type="password" [(ngModel)]="pwForm.current" placeholder="••••••••" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label">NOVA SENHA</label>
-                  <input class="form-input" type="password" [(ngModel)]="pwForm.new" placeholder="••••••••" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label">CONFIRMAR NOVA SENHA</label>
-                  <input class="form-input" type="password" [(ngModel)]="pwForm.confirm" placeholder="••••••••" />
-                </div>
-                <div class="pw-strength" *ngIf="pwForm.new">
-                  <span class="pw-label">FORÇA:</span>
-                  <div class="pw-bars">
-                    <div class="pw-bar" [class.filled]="pwStrength >= 1"></div>
-                    <div class="pw-bar" [class.filled]="pwStrength >= 2"></div>
-                    <div class="pw-bar" [class.filled]="pwStrength >= 3"></div>
-                    <div class="pw-bar" [class.filled]="pwStrength >= 4"></div>
-                  </div>
-                  <span class="pw-score">{{ getPwLabel() }}</span>
-                </div>
-                <button class="btn btn-ghost btn-sm" (click)="changePassword()">ATUALIZAR SENHA</button>
-                <span class="save-ok"  *ngIf="pwSuccess">▸ SENHA ATUALIZADA COM SUCESSO</span>
-                <span class="save-err" *ngIf="pwError">⚠ {{ pwError }}</span>
-              </div>
-            </div>
-
-            <div class="panel full-width-panel">
-              <div class="panel-header"><span class="panel-label">PREFERÊNCIAS</span></div>
-              <div class="prefs-grid">
-                <div class="pref-item">
-                  <div class="pref-info">
-                    <span class="pref-name">NOTIFICAÇÕES EMAIL</span>
-                    <span class="pref-desc">Receber alertas de novos artefatos</span>
-                  </div>
-                  <div class="toggle" [class.on]="prefs.emailNotif" (click)="prefs.emailNotif = !prefs.emailNotif">
-                    <div class="toggle-thumb"></div>
-                  </div>
-                </div>
-                <div class="pref-item">
-                  <div class="pref-info">
-                    <span class="pref-name">PERFIL PÚBLICO</span>
-                    <span class="pref-desc">Permitir que outros vejam seu perfil</span>
-                  </div>
-                  <div class="toggle" [class.on]="prefs.publicProfile" (click)="prefs.publicProfile = !prefs.publicProfile">
-                    <div class="toggle-thumb"></div>
-                  </div>
-                </div>
-                <div class="pref-item">
-                  <div class="pref-info">
-                    <span class="pref-name">BOLETIM INFORMATIVO</span>
-                    <span class="pref-desc">Atualizações mensais do arquivo</span>
-                  </div>
-                  <div class="toggle" [class.on]="prefs.newsletter" (click)="prefs.newsletter = !prefs.newsletter">
-                    <div class="toggle-thumb"></div>
-                  </div>
-                </div>
-                <div class="pref-item danger-zone">
-                  <div class="pref-info">
-                    <span class="pref-name">ZONA DE PERIGO</span>
-                    <span class="pref-desc">Excluir conta permanentemente</span>
-                  </div>
-                  <button class="btn btn-danger btn-sm" (click)="confirmDeleteAccount()">EXCLUIR CONTA</button>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
         <!-- PAGAMENTOS -->
-        <div class="tab-panel" *ngIf="activeTab === 'payments'">
-          <div class="loading-fullscreen" *ngIf="loadingPayments">
-            <div class="loading-row">
-              <span class="loading-dot"></span>
-              <span class="loading-dot"></span>
-              <span class="loading-dot"></span>
-              <span class="loading-text">CARREGANDO HISTÓRICO...</span>
-            </div>
+        <section class="pf-wrap pf-panel" *ngIf="activeTab === 'payments'">
+
+          <div class="card" *ngIf="loadingPayments" aria-busy="true">
+            <div class="skel-rows"><i></i><i></i><i></i></div>
           </div>
+
           <ng-container *ngIf="!loadingPayments">
-            <div class="panel" *ngIf="payments.length === 0">
-              <div class="empty-state">
-                <span class="empty-icon">◈</span>
-                <p>NENHUM PAGAMENTO REGISTRADO</p>
+            <div class="card" *ngIf="payments.length === 0" appReveal>
+              <div class="state state--in">
+                <span class="state-ico">$</span>
+                <h2 class="state-title">Nenhum pagamento</h2>
+                <p class="state-sub">Quando você assinar um plano, o histórico aparece aqui.</p>
+                <button class="px-btn px-btn--main" (click)="navigate('/pricing')">▶ Ver planos</button>
               </div>
             </div>
-            <div class="panel" *ngIf="payments.length > 0">
-              <div class="panel-header">
-                <span class="panel-label">HISTÓRICO DE PAGAMENTOS</span>
-                <span class="panel-dot green"></span>
-              </div>
-              <div class="terminal-lines">
-                <div class="t-line" style="opacity:0.5; font-size:10px; padding-bottom:8px;">
-                  <span class="t-key" style="width:80px">DATA</span>
-                  <span class="t-key" style="width:120px">PLANO</span>
-                  <span class="t-key" style="width:80px">VALOR</span>
-                  <span class="t-key" style="width:80px">MÉTODO</span>
-                  <span class="t-key">STATUS</span>
-                </div>
-                <div class="t-line" *ngFor="let p of payments">
-                  <span class="t-prompt">&gt;</span>
-                  <span class="t-key">{{ p.createdAt | date:'dd/MM/yyyy' }}</span>
-                  <span class="t-val purple">{{ p.subscription?.plan?.name | uppercase }}</span>
-                  <span class="t-val">R$ {{ p.amount | number:'1.2-2' }}</span>
-                  <span class="t-val" style="opacity:0.6">{{ p.method || '—' }}</span>
-                  <span class="t-val green">[ {{ p.status | uppercase }} ]</span>
-                </div>
+
+            <div class="card" *ngIf="payments.length > 0" appReveal>
+              <h3 class="card-title">Histórico de pagamentos</h3>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr><th>Data</th><th>Plano</th><th>Valor</th><th>Método</th><th>Status</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let p of payments">
+                      <td>{{ p.createdAt | date:'dd/MM/yyyy' }}</td>
+                      <td>{{ p.subscription?.plan?.name | uppercase }}</td>
+                      <td>R$ {{ p.amount | number:'1.2-2' }}</td>
+                      <td>{{ p.method || '—' }}</td>
+                      <td><span class="status">{{ p.status | uppercase }}</span></td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           </ng-container>
-        </div>
 
+        </section>
+
+        <!-- FOOTER -->
         <footer class="site-footer">
-          <span>ARCHV.ROOMS OS v2.4.1</span>
-          <span class="footer-links">
-            <span (click)="navigate('/')"        class="footer-link">INÍCIO</span>
-            <span (click)="navigate('/library')" class="footer-link">BIBLIOTECA</span>
-            <span (click)="navigate('/pricing')" class="footer-link">PLANOS</span>
-          </span>
-          <span>© 2026 ARCHV</span>
+          <div class="footer-inner">
+            <div class="footer-brand-block">
+              <span class="footer-brand">▣ ARCHV.ROOMS</span>
+              <span class="footer-tagline">preservando a história dos games</span>
+            </div>
+            <div class="footer-links">
+              <span class="footer-link" (click)="navigate('/home')">home</span>
+              <span class="footer-link" (click)="navigate('/library')">biblioteca</span>
+              <span class="footer-link" (click)="navigate('/pricing')">planos</span>
+              <span class="footer-link" (click)="navigate('/about')">sobre</span>
+              <span class="footer-link" (click)="navigate('/terms')">termos</span>
+              <span class="footer-link" (click)="navigate('/privacy')">privacidade</span>
+            </div>
+            <span class="footer-copy">© 2026 archv.rooms</span>
+          </div>
         </footer>
 
       </ng-container>
     </div>
   </main>
-
-  <div class="crt-overlay"></div>
-  <div class="scanlines"></div>
 </div>

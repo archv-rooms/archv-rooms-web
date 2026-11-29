@@ -1,19 +1,22 @@
-import { Component, AfterViewInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, AfterViewInit, inject, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { UserService, UserProfile, Subscription } from '../../core/services/user.service';
 import { environment } from '../../../environments/environments';
+import { RevealDirective, CountUpDirective } from '../../shared/scroll-fx.directive';
+
+type Tab = 'overview' | 'settings' | 'payments';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RevealDirective, CountUpDirective],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
 })
-export class ProfileComponent implements AfterViewInit {
+export class ProfileComponent implements OnInit, AfterViewInit {
 
   private router = inject(Router);
   private authService = inject(AuthService);
@@ -31,14 +34,15 @@ export class ProfileComponent implements AfterViewInit {
     signalPct:      0,
   };
 
-  isLoggedIn = false;
+  isLoggedIn   = false;
   isLoading    = true;
   errorMessage = '';
   isAdmin      = false;
+  menuOpen     = false;
 
-  activeTab: 'overview' | 'settings' | 'payments' = 'overview';
+  activeTab: Tab = 'overview';
 
-  activityLog: any[] = [];
+  activityLog: { type: string; icon: string; text: string; time: string }[] = [];
 
   payments: any[] = [];
   loadingPayments = false;
@@ -58,6 +62,8 @@ export class ProfileComponent implements AfterViewInit {
   pwSuccess = false;
   pwError   = '';
 
+  linkCopied = false;
+
   get pwStrength(): number {
     const p = this.pwForm.new;
     if (!p) return 0;
@@ -69,10 +75,37 @@ export class ProfileComponent implements AfterViewInit {
     return s;
   }
 
+  ngOnInit(): void {
+    this.isLoggedIn = this.authService.isAuthenticated();
+    this.isAdmin = this.authService.getUserRole() === 'admin';
+  }
+
   ngAfterViewInit(): void {
     setTimeout(() => this.loadProfile(), 0);
   }
 
+  // ── Menu do usuário ──
+  get userInitial(): string {
+    return (this.user?.name || this.authService.getUserName() || '?').trim().charAt(0).toUpperCase();
+  }
+
+  toggleMenu(e: Event): void {
+    e.stopPropagation();
+    this.menuOpen = !this.menuOpen;
+  }
+
+  go(path: string): void {
+    this.menuOpen = false;
+    this.navigate(path);
+  }
+
+  @HostListener('document:click')
+  @HostListener('document:keydown.escape')
+  closeMenu(): void {
+    this.menuOpen = false;
+  }
+
+  // ── Dados ──
   loadProfile(): void {
     this.isLoading    = true;
     this.errorMessage = '';
@@ -107,9 +140,9 @@ export class ProfileComponent implements AfterViewInit {
         };
 
         this.activityLog = [
-          { type: 'sync', icon: '◈', text: 'Login registrado com sucesso',  time: 'AGORA' },
-          { type: 'data', icon: '▸', text: 'Perfil carregado',              time: 'AGORA' },
-          { type: 'info', icon: '▹', text: 'Sessão iniciada — ARCHV.ROOMS', time: 'AGORA' },
+          { type: 'sync', icon: '◈', text: 'Login registrado com sucesso',  time: 'agora' },
+          { type: 'data', icon: '▸', text: 'Perfil carregado',              time: 'agora' },
+          { type: 'info', icon: '▹', text: 'Sessão iniciada em archv.rooms', time: 'agora' },
         ];
 
         this.isLoading = false;
@@ -155,13 +188,13 @@ export class ProfileComponent implements AfterViewInit {
       next: (res) => {
         if (this.user) this.user.avatar = res.data.avatar;
         this.uploadingAvatar = false;
-        this.avatarSuccess   = '▸ AVATAR ATUALIZADO';
-        setTimeout(() => this.avatarSuccess = '', 3000);
+        this.avatarSuccess   = '✓ Avatar atualizado';
+        setTimeout(() => { this.avatarSuccess = ''; this.cdr.detectChanges(); }, 3000);
         this.cdr.detectChanges();
       },
       error: () => {
         this.uploadingAvatar = false;
-        this.avatarError     = 'Erro ao enviar arquivo.';
+        this.avatarError     = 'Erro ao enviar o arquivo.';
         this.cdr.detectChanges();
       }
     });
@@ -176,9 +209,9 @@ export class ProfileComponent implements AfterViewInit {
       next: (res) => {
         if (this.user) this.user.avatar = res.data.avatar;
         this.uploadingAvatar    = false;
-        this.avatarSuccess      = '▸ AVATAR ATUALIZADO';
+        this.avatarSuccess      = '✓ Avatar atualizado';
         this.editForm.avatarUrl = '';
-        setTimeout(() => this.avatarSuccess = '', 3000);
+        setTimeout(() => { this.avatarSuccess = ''; this.cdr.detectChanges(); }, 3000);
         this.cdr.detectChanges();
       },
       error: () => {
@@ -205,12 +238,12 @@ export class ProfileComponent implements AfterViewInit {
         this.editForm.username = res.data.name;
         this.savingProfile     = false;
         this.saveSuccess       = true;
-        setTimeout(() => this.saveSuccess = false, 3000);
+        setTimeout(() => { this.saveSuccess = false; this.cdr.detectChanges(); }, 3000);
         this.cdr.detectChanges();
       },
       error: (err) => {
         this.savingProfile = false;
-        this.saveError     = err.error?.message || 'Erro ao salvar nome.';
+        this.saveError     = err.error?.message || 'Erro ao salvar o nome.';
         this.cdr.detectChanges();
       }
     });
@@ -232,9 +265,9 @@ export class ProfileComponent implements AfterViewInit {
 
   getPlanDesc(): string {
     const level = this.activeSubscription?.plan?.accessLevel || 0;
-    if (level === 0) return '// Acesso básico ao arquivo público. Sem downloads.';
-    if (level === 1) return '// Acesso ao acervo completo com downloads mensais.';
-    return '// Acesso irrestrito. Downloads ilimitados. Custódio oficial.';
+    if (level === 0) return 'Acesso básico ao acervo público. Sem downloads.';
+    if (level === 1) return 'Acesso ao acervo completo com downloads mensais.';
+    return 'Acesso irrestrito e downloads ilimitados.';
   }
 
   getPlanFeatures(): string[] {
@@ -249,24 +282,35 @@ export class ProfileComponent implements AfterViewInit {
   }
 
   getPwLabel(): string {
-    return ['FRACA', 'RAZOÁVEL', 'BOA', 'FORTE', 'EXCELENTE'][this.pwStrength] || '';
+    return ['Fraca', 'Razoável', 'Boa', 'Forte', 'Excelente'][this.pwStrength] || '';
   }
 
-  setTab(tab: typeof this.activeTab): void {
+  setTab(tab: Tab): void {
     this.activeTab = tab;
     if (tab === 'payments' && this.payments.length === 0) {
       this.loadPayments();
     }
   }
 
+  // ── Navegação / ações ──
   navigate(path: string): void { this.router.navigate([path]); }
-  logout(): void { this.authService.logout(); }
+
+  logout(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
+  }
+
   openEditModal(): void { this.setTab('settings'); }
+
   isActive(path: string): boolean { return this.router.url === path; }
 
   copyProfileLink(): void {
     const name = this.user?.name || 'user';
-    navigator.clipboard.writeText(`${window.location.origin}/u/${name}`);
+    navigator.clipboard.writeText(`${window.location.origin}/u/${name}`).then(() => {
+      this.linkCopied = true;
+      this.cdr.detectChanges();
+      setTimeout(() => { this.linkCopied = false; this.cdr.detectChanges(); }, 2000);
+    });
   }
 
   changePassword(): void {
@@ -284,13 +328,15 @@ export class ProfileComponent implements AfterViewInit {
       this.pwError = 'Senha muito fraca.';
       return;
     }
+    // TODO: chamar o backend (ex.: this.userService.changePassword(...)).
+    // Hoje só mostra sucesso, sem trocar a senha de verdade.
     this.pwSuccess = true;
     this.pwForm    = { current: '', new: '', confirm: '' };
-    setTimeout(() => this.pwSuccess = false, 3000);
+    setTimeout(() => { this.pwSuccess = false; this.cdr.detectChanges(); }, 3000);
   }
 
   confirmDeleteAccount(): void {
-    if (confirm('ATENÇÃO: Esta ação é irreversível. Confirma a exclusão da sua conta?')) {
+    if (confirm('Atenção: esta ação é irreversível. Confirma a exclusão da sua conta?')) {
       // TODO: this.userService.deleteAccount().subscribe(...)
     }
   }
