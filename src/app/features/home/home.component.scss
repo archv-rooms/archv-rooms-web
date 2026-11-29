@@ -235,19 +235,7 @@ button { font-family: inherit; }
   &:not(.is-center) img { filter: brightness(.55) saturate(.8); }
   &:not(.is-center):hover { border-color: $v-hi; img { filter: brightness(.9) saturate(1); } }
 
-  &.is-center {
-    will-change: transform; box-shadow: 0 0 0 4px rgba($v, .55), 0 0 44px rgba($v, .6);
-    // cantoneiras de seleção
-    &::after {
-      content: ''; position: absolute; inset: -14px; z-index: 2; pointer-events: none; background-repeat: no-repeat;
-      background-image:
-        linear-gradient(#fff, #fff), linear-gradient(#fff, #fff), linear-gradient(#fff, #fff), linear-gradient(#fff, #fff),
-        linear-gradient(#fff, #fff), linear-gradient(#fff, #fff), linear-gradient(#fff, #fff), linear-gradient(#fff, #fff);
-      background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%;
-      background-size: 18px 4px, 4px 18px, 18px 4px, 4px 18px, 18px 4px, 4px 18px, 18px 4px, 4px 18px;
-      animation: bracket 1.2s steps(2, end) infinite;
-    }
-  }
+  &.is-center { will-change: transform; box-shadow: 0 0 0 4px rgba($v, .55), 0 0 44px rgba($v, .6); }
 }
 
 .cf-face { position: relative; width: 100%; height: 100%; overflow: hidden; }
@@ -338,7 +326,6 @@ button { font-family: inherit; }
 @keyframes glowPulse { 50% { opacity: .55; } }
 @keyframes bob       { 50% { translate: 0 -8px; } }
 @keyframes shine     { 0% { transform: translateX(-130%); } 40%, 100% { transform: translateX(130%); } }
-@keyframes bracket   { 50% { inset: -19px; } }
 @keyframes floatPx   { 0%, 100% { transform: translateY(0); opacity: .9; } 50% { transform: translateY(-14px); opacity: .3; } }
 
 // ── Responsivo ──
