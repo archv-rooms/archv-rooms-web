@@ -177,7 +177,10 @@
           <div class="cf-info">
             <ng-container *ngFor="let g of coverCurrentList; trackBy: trackGame">
               <div class="cf-meta">
-                <span class="cf-badge">{{ g.console }}</span>
+                <div class="cf-tags">
+                  <span class="cf-badge">{{ g.console }}</span>
+                  <span class="cf-count">{{ pad(coverIndex + 1) }}/{{ pad(coverGames.length) }}</span>
+                </div>
                 <h3 class="cf-title">{{ g.title }}</h3>
               </div>
             </ng-container>
