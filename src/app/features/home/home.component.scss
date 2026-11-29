@@ -168,7 +168,7 @@ button { font-family: inherit; }
 .wall-col:nth-child(2) { margin-top: -60px; }
 
 .wall-track {
-  display: flex; flex-direction: column; gap: 14px;
+  display: flex; flex-direction: column;
   animation: wallUp 46s linear infinite;
 }
 .wall-col:nth-child(2) .wall-track { animation-name: wallDown; animation-duration: 58s; }
@@ -176,19 +176,17 @@ button { font-family: inherit; }
 .wall:hover .wall-track { animation-play-state: paused; }
 
 .wall-cv {
-  position: relative; flex-shrink: 0; width: 100%; aspect-ratio: 1; cursor: pointer;
+  position: relative; flex-shrink: 0; width: 100%; aspect-ratio: 1; margin-bottom: 14px; cursor: pointer;
   background: $v-deep center / cover no-repeat; border: 2px solid rgba($v-hi, .35);
-  filter: grayscale(1) contrast(1.15) brightness(.9);
-  transition: filter .25s, border-color .25s, transform .15s;
+  transition: border-color .25s, transform .15s;
   &::after {
     content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: $v; mix-blend-mode: color; transition: opacity .25s;
+    background: $v-deep; opacity: .62; mix-blend-mode: multiply; transition: opacity .25s;
   }
-  &:hover { filter: none; border-color: #fff; transform: scale(1.03); z-index: 2; }
+  &:hover { border-color: #fff; transform: scale(1.03); z-index: 2; }
   &:hover::after { opacity: 0; }
   &:focus-visible { outline: 2px dashed #fff; outline-offset: 3px; }
 }
-
 // ── Seções ──
 .section { padding: 110px 28px 24px; max-width: 1240px; width: 100%; margin: 0 auto; }
 .section-header { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 44px; }
