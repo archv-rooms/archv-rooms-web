@@ -1,7 +1,7 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core'
-import { CommonModule } from '@angular/common'
-import { Router } from '@angular/router'
-import { SessionService } from '../../core/services/session.service'
+import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, HostListener } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { SessionService } from '../../core/services/session.service';
 
 @Component({
   selector: 'app-history',
@@ -10,72 +10,150 @@ import { SessionService } from '../../core/services/session.service'
   templateUrl: './history.component.html',
   styleUrl: './history.component.scss'
 })
-export class HistoryComponent implements OnInit {
-  private router = inject(Router)
-  private sessionService = inject(SessionService)
-  private cdr = inject(ChangeDetectorRef)
+export class HistoryComponent implements OnInit, OnDestroy {
+  private router = inject(Router);
+  private sessionService = inject(SessionService);
+  private cdr = inject(ChangeDetectorRef);
 
-  sessions: any[] = []
-  loading = true
-  error = false
-  userName = ''
-  isLoggedIn = false
-  isAdmin = false
+  sessions: any[] = [];
+  loading = true;
+  error = false;
 
-  ngOnInit() {
-    this.checkAuth()
-    this.sessionService.getHistory().subscribe({
-      next: (res: any) => {
-        this.sessions = res?.data?.sessions ?? []
-        this.loading = false
-        this.cdr.detectChanges()
-      },
-      error: () => {
-        this.error = true
-        this.loading = false
-        this.cdr.detectChanges()
-      }
-    })
+  userName = '';
+  isLoggedIn = false;
+  isAdmin = false;
+  menuOpen = false;
+
+  jumpscareActive = false;
+  jumpscareVideoUrl = '/videos/hihi.mp4';
+  private jumpscareTimer: any;
+  private eggClickCount = 0;
+  private eggClickTimer: any;
+
+  ngOnInit(): void {
+    this.checkAuth();
+    this.load();
   }
 
-  checkAuth(): void {
-    const token = localStorage.getItem('@archv:token')
-    const user = localStorage.getItem('@archv:user')
-    this.isLoggedIn = !!token
-    if (user) {
-      try {
-        const parsed = JSON.parse(user)
-        this.userName = parsed.name ?? parsed.email ?? 'USER'
-        this.isAdmin = parsed.role === 'admin'
-      } catch {
-        this.userName = 'USER'
+  ngOnDestroy(): void {
+    clearTimeout(this.jumpscareTimer);
+    clearTimeout(this.eggClickTimer);
+  }
+
+  load(): void {
+    this.loading = true;
+    this.error = false;
+    this.sessionService.getHistory().subscribe({
+      next: (res: any) => {
+        this.sessions = res?.data?.sessions ?? [];
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.sessions = [];
+        this.error = true;
+        this.loading = false;
+        this.cdr.detectChanges();
       }
+    });
+  }
+
+  private checkAuth(): void {
+    const token = localStorage.getItem('@archv:token');
+    this.isLoggedIn = !!token;
+    try {
+      const user = JSON.parse(localStorage.getItem('@archv:user') || '{}');
+      this.userName = user?.username || user?.name || user?.email || 'USER';
+      this.isAdmin = user?.role === 'admin';
+    } catch {
+      this.userName = 'USER';
     }
   }
 
   logout(): void {
-    localStorage.removeItem('@archv:token')
-    localStorage.removeItem('@archv:user')
-    this.isLoggedIn = false
-    this.isAdmin = false
-    this.router.navigate(['/'])
+    localStorage.removeItem('@archv:token');
+    localStorage.removeItem('@archv:user');
+    this.isLoggedIn = false;
+    this.isAdmin = false;
+    this.userName = '';
+    this.menuOpen = false;
+    this.router.navigate(['/home']);
+  }
+
+  // ── Menu do usuário ──
+  get userInitial(): string {
+    return (this.userName || '?').trim().charAt(0).toUpperCase();
+  }
+
+  toggleMenu(e: Event): void {
+    e.stopPropagation();
+    this.menuOpen = !this.menuOpen;
+  }
+
+  go(path: string): void {
+    this.menuOpen = false;
+    this.navigate(path);
+  }
+
+  @HostListener('document:click')
+  @HostListener('document:keydown.escape')
+  closeMenu(): void {
+    this.menuOpen = false;
   }
 
   navigate(path: string): void {
-    this.router.navigate([path])
+    this.router.navigate([path]);
   }
 
   isActive(path: string): boolean {
-    return this.router.url === path
+    return this.router.url === path;
+  }
+
+  // ── Easter egg: 3 cliques rápidos no ícone Home ──
+  onHomeIconClick(): void {
+    this.eggClickCount++;
+    clearTimeout(this.eggClickTimer);
+    if (this.eggClickCount >= 3) {
+      this.eggClickCount = 0;
+      this.triggerJumpscare();
+      return;
+    }
+    this.eggClickTimer = setTimeout(() => {
+      this.eggClickCount = 0;
+      this.navigate('/home');
+    }, 300);
+  }
+
+  triggerJumpscare(): void {
+    if (this.jumpscareActive) return;
+    this.jumpscareActive = true;
+    this.jumpscareTimer = setTimeout(() => this.dismissJumpscare(), 24000);
+  }
+
+  dismissJumpscare(): void {
+    this.jumpscareActive = false;
+    clearTimeout(this.jumpscareTimer);
+  }
+
+  // ── Dados ──
+  get totalTime(): string {
+    const total = this.sessions.reduce((sum, s) => sum + (s?.duration || 0), 0);
+    return this.formatDuration(total);
   }
 
   formatDuration(seconds: number): string {
-    if (!seconds) return '—'
-    const h = Math.floor(seconds / 3600)
-    const m = Math.floor((seconds % 3600) / 60)
-    const s = seconds % 60
-    if (h > 0) return `${h}h ${m}m`
-    if (m > 0) return `${m}m ${s}s`
-    return `${s}s`
+    if (!seconds || seconds <= 0) return '—';
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = Math.floor(seconds % 60);
+    if (h > 0) return `${h}h ${m}m`;
+    if (m > 0) return `${m}m ${s}s`;
+    return `${s}s`;
+  }
+
+  playAgain(session: any): void {
+    const id = session?.game?.id ?? session?.gameId;
+    if (id) this.router.navigate(['/rooms', id]);
+    else this.navigate('/library');
   }
 }
