@@ -102,7 +102,11 @@ button { font-family: inherit; }
 }
 .user-avatar { width: 28px; height: 28px; display: grid; place-items: center; font-family: $px; font-size: 10px; color: #fff; background: $v; }
 .user-name { font-size: 13px; font-weight: 600; }
-.user-caret { font-size: 10px; transition: transform .2s $ease; &.open { transform: rotate(180deg); } }
+.user-caret {
+  width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent;
+  border-top: 5px solid currentColor; transition: transform .2s $ease;
+  &.open { transform: rotate(180deg); }
+}
 .user-drop {
   position: absolute; right: 0; top: calc(100% + 10px); min-width: 180px; padding: 6px; z-index: 30;
   background: $panel; border: 2px solid $v-hi; box-shadow: 5px 5px 0 $v-deep;
@@ -173,7 +177,13 @@ button { font-family: inherit; }
   &:hover .menu-dots, &:focus-visible .menu-dots { border-bottom-color: rgba(#fff, .6); }
   &:hover .menu-num, &:focus-visible .menu-num { color: #fff; }
 }
-.menu-arrow { width: 16px; flex-shrink: 0; font-family: $px; font-size: 14px; color: #fff; opacity: 0; }
+.menu-arrow {
+  width: 16px; height: 14px; flex-shrink: 0; opacity: 0; position: relative;
+  &::before {
+    content: ''; position: absolute; left: 0; top: 0;
+    border-left: 10px solid #fff; border-top: 7px solid transparent; border-bottom: 7px solid transparent;
+  }
+}
 .menu-name { font-family: $big; font-size: clamp(40px, 4.2vw, 56px); line-height: .9; text-transform: uppercase; text-shadow: 3px 3px 0 $v-deep; overflow-wrap: anywhere; }
 .menu-dots { flex: 1; min-width: 20px; height: 0; align-self: center; margin-top: 14px; border-bottom: 4px dotted rgba($v-hi, .3); }
 .menu-num { font-family: $big; font-size: clamp(40px, 4.2vw, 56px); line-height: .9; color: $v-hi; }
@@ -230,9 +240,9 @@ button { font-family: inherit; }
 
   &.is-center { will-change: transform; box-shadow: 0 0 0 4px rgba($v, .55), 0 0 44px rgba($v, .6); }
 
-  // Capas longe do centro, ou que acabaram de dar a volta no loop:
+  // Capas que acabaram de dar a volta no loop:
   // trocam de lado na hora (sem animar o movimento), só o fade continua
-  &.cf-far, &.cf-jump { transition: opacity .4s; }
+  &.cf-jump { transition: opacity .4s; }
 }
 
 .cf-face { position: relative; width: 100%; height: 100%; overflow: hidden; }
@@ -257,14 +267,13 @@ button { font-family: inherit; }
 .cf-title { max-width: 720px; font-size: clamp(40px, 5vw, 64px); line-height: .95; color: #fff; text-shadow: 3px 3px 0 $v-deep; }
 .cf-actions { display: flex; align-items: center; gap: 18px; }
 .cf-nav {
-  width: 44px; height: 44px; display: grid; place-items: center; font-size: 22px; cursor: pointer; color: $paper; background: $bg; border: 2px solid $v-hi; box-shadow: 3px 3px 0 $v-deep; transition: transform .12s, box-shadow .12s, background .2s;
+  width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; color: $paper; background: $bg; border: 2px solid $v-hi; box-shadow: 3px 3px 0 $v-deep; transition: transform .12s, box-shadow .12s, background .2s;
+  svg { display: block; }
   &:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 $v-deep; background: $v; }
   &:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
   &:focus-visible { outline: 3px dashed #fff; outline-offset: 3px; }
   &:disabled { opacity: .25; cursor: not-allowed; box-shadow: none; }
 }
-.cf-dots { display: flex; gap: 8px; align-items: center; }
-.cf-dot { width: 10px; height: 10px; padding: 0; cursor: pointer; border: 0; background: rgba($v-hi, .3); transition: width .25s, background .25s; &.on { width: 30px; background: #fff; } &:hover { background: $v-hi; } &:focus-visible { outline: 2px dashed #fff; outline-offset: 3px; } }
 .cf-skel { display: flex; justify-content: center; align-items: center; gap: 20px; height: 300px; i { width: 200px; height: 200px; background: $card; opacity: .6; } }
 
 // ── Como funciona ──

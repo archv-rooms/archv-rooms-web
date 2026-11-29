@@ -60,7 +60,7 @@
   <main class="main-content">
 
     <header class="topbar">
-      <span class="topbar-brand">▣ ARCHV.ROOMS</span>
+      <span class="topbar-brand">ARCHV.ROOMS</span>
       <div class="topbar-right">
 
         <ng-container *ngIf="isLoggedIn">
@@ -75,7 +75,7 @@
             <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
               <span class="user-avatar">{{ userInitial }}</span>
               <span class="user-name">{{ userName }}</span>
-              <span class="user-caret" [class.open]="menuOpen">▾</span>
+              <span class="user-caret" [class.open]="menuOpen" aria-hidden="true"></span>
             </button>
             <div class="user-drop" *ngIf="menuOpen" role="menu" (click)="$event.stopPropagation()">
               <button role="menuitem" (click)="go('/profile')">Perfil</button>
@@ -112,7 +112,7 @@
 
             <div class="rh-actions">
               <button class="px-btn px-btn--main" (click)="onInitializeLink()">
-                ▶ {{ isLoggedIn ? 'Abrir biblioteca' : 'Começar grátis' }}
+                {{ isLoggedIn ? 'Abrir biblioteca' : 'Começar grátis' }}
               </button>
               <button class="px-btn" (click)="navigate(isLoggedIn ? '/pricing' : '/library')">
                 {{ isLoggedIn ? 'Ver planos' : 'Ver catálogo' }}
@@ -122,12 +122,12 @@
 
           <!-- MENU DE CONSOLES -->
           <div class="menu">
-            <p class="menu-tag" *ngIf="totalGames > 0">▣ ESCOLHA O CONSOLE · {{ totalGames }} JOGOS</p>
+            <p class="menu-tag" *ngIf="totalGames > 0">ESCOLHA O CONSOLE · {{ totalGames }} JOGOS</p>
 
             <ul class="menu-list" *ngIf="heroPlats.length > 0">
               <li *ngFor="let p of heroPlats; let i = index; trackBy: trackPlat" [style.--i]="i">
                 <button class="menu-item" (click)="openPlatform(p)" [attr.aria-label]="'Abrir ' + p.name + ' na biblioteca, ' + p.count + ' títulos'">
-                  <span class="menu-arrow" aria-hidden="true">▶</span>
+                  <span class="menu-arrow" aria-hidden="true"></span>
                   <span class="menu-name">{{ p.name }}</span>
                   <span class="menu-dots" aria-hidden="true"></span>
                   <span class="menu-num">{{ pad(p.count) }}</span>
@@ -138,7 +138,7 @@
             <p class="menu-load" *ngIf="heroPlats.length === 0 && !platformsFailed">CARREGANDO_</p>
             <p class="menu-hint" *ngIf="platformsFailed">catálogo indisponível no momento.</p>
 
-            <button class="menu-start" (click)="onInitializeLink()">▶ PRESS START</button>
+            <button class="menu-start" (click)="onInitializeLink()">PRESS START</button>
           </div>
 
         </div>
@@ -148,7 +148,7 @@
       <section class="section cf-section" *ngIf="isLoggedIn">
         <div class="section-header" appReveal>
           <h2 class="section-title">Sua estante</h2>
-          <button class="section-link" (click)="navigate('/library')">Ver tudo →</button>
+          <button class="section-link" (click)="navigate('/library')">Ver tudo</button>
         </div>
 
         <div class="cf-skel" *ngIf="loadingGames"><i></i><i></i><i></i></div>
@@ -158,19 +158,19 @@
           <div class="cf-stage" #stage tabindex="0" [class.dragging]="coverDragging"
                (pointerdown)="onCoverDown($event)" (wheel)="onCoverWheel($event)" (keydown)="onCoverKey($event)">
 
-            <div class="cf-cover" *ngFor="let g of coverGames; let i = index; trackBy: trackIdx"
-                 [class.is-center]="i === coverIndex"
-                 [class.cf-far]="coverOp(i) === 0"
-                 [class.cf-jump]="coverJump[i]"
-                 [style.transform]="coverTf(i)"
-                 [style.opacity]="coverOp(i)"
-                 [style.z-index]="coverZ(i)"
-                 [style.pointer-events]="coverOp(i) === 0 ? 'none' : 'auto'"
-                 (click)="onCoverClick(i)">
-              <div class="cf-face">
-                <img [src]="g.image" [alt]="g.title" loading="lazy" decoding="async" draggable="false" (error)="onImgError($event)" />
+            <ng-container *ngFor="let g of coverGames; let i = index; trackBy: trackIdx">
+              <div class="cf-cover" *ngIf="coverOp(i) > 0"
+                   [class.is-center]="i === coverIndex"
+                   [class.cf-jump]="coverJump[i]"
+                   [style.transform]="coverTf(i)"
+                   [style.opacity]="coverOp(i)"
+                   [style.z-index]="coverZ(i)"
+                   (click)="onCoverClick(i)">
+                <div class="cf-face">
+                  <img [src]="g.image" [alt]="g.title" loading="lazy" decoding="async" draggable="false" (error)="onImgError($event)" />
+                </div>
               </div>
-            </div>
+            </ng-container>
 
             <div class="cf-floor"></div>
           </div>
@@ -187,14 +187,13 @@
             </ng-container>
 
             <div class="cf-actions">
-              <button class="cf-nav" (click)="coverPrev()" [disabled]="!coverLoop && coverIndex === 0" aria-label="Anterior">‹</button>
-              <button class="px-btn px-btn--main px-btn--xl" (click)="coverCurrent && onGameClick(coverCurrent)">▶ Jogar</button>
-              <button class="cf-nav" (click)="coverNext()" [disabled]="!coverLoop && coverIndex >= coverGames.length - 1" aria-label="Próximo">›</button>
-            </div>
-
-            <div class="cf-dots">
-              <button class="cf-dot" *ngFor="let g of coverBase; let i = index"
-                      [class.on]="i === coverRealIndex" (click)="coverGoReal(i)" [attr.aria-label]="g.title"></button>
+              <button class="cf-nav" (click)="coverPrev()" [disabled]="!coverLoop && coverIndex === 0" aria-label="Anterior">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 5l-7 7 7 7"/></svg>
+              </button>
+              <button class="px-btn px-btn--main px-btn--xl" (click)="coverCurrent && onGameClick(coverCurrent)">Jogar</button>
+              <button class="cf-nav" (click)="coverNext()" [disabled]="!coverLoop && coverIndex >= coverGames.length - 1" aria-label="Próximo">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
             </div>
           </div>
         </div>
@@ -244,7 +243,7 @@
           </div>
 
           <a class="px-btn px-btn--light apk-btn" href="https://expo.dev/accounts/andreemartinns/projects/archv-rooms-mobile/builds/3eb5f39e-4f20-4d7f-a40e-75ae336e7a3c" download="archv-rooms.apk">
-            ⬇ Baixar APK
+            Baixar APK
           </a>
         </div>
       </section>
@@ -254,7 +253,7 @@
         <div class="cta-inner" appReveal>
           <h2 class="cta-title">Tem sala aberta.</h2>
           <button class="px-btn px-btn--light" (click)="onInitializeLink()">
-            ▶ {{ isLoggedIn ? 'Abrir biblioteca' : 'Começar grátis' }}
+            {{ isLoggedIn ? 'Abrir biblioteca' : 'Começar grátis' }}
           </button>
         </div>
       </section>
@@ -263,7 +262,7 @@
       <footer class="site-footer">
         <div class="footer-inner">
           <div class="footer-brand-block">
-            <span class="footer-brand">▣ ARCHV.ROOMS</span>
+            <span class="footer-brand">ARCHV.ROOMS</span>
             <span class="footer-tagline">preservando a história dos games</span>
           </div>
           <div class="footer-links">

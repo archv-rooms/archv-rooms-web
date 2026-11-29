@@ -202,7 +202,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       next: (res) => {
         if (res.success) {
           this.games = res.data.games;
-          this.setCover(this.games.slice(0, 12));
+          this.setCover(this.games);
         } else {
           this.gamesError = res.message;
         }
@@ -293,7 +293,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     return Math.max(0, Math.min(n - 1, Math.round(this.coverPos)));
   }
 
-  // Posição "real" (sem as cópias), usada no contador e nas bolinhas
+  // Posição "real" (sem as cópias), usada no contador
   get coverRealIndex(): number {
     const b = this.coverBase.length;
     return b ? this.coverIndex % b : 0;
@@ -363,18 +363,6 @@ export class HomeComponent implements OnInit, OnDestroy {
       return;
     }
     const d = this.mod(i - this.coverIndex + n / 2, n) - n / 2;
-    this.coverPos = Math.round(this.coverPos) + d;
-  }
-
-  // Bolinhas: vai para o jogo real r, pelo caminho mais curto
-  coverGoReal(r: number): void {
-    const b = this.coverBase.length;
-    if (!b) return;
-    if (!this.coverLoop) {
-      this.coverSnap(r);
-      return;
-    }
-    const d = this.mod(r - this.coverRealIndex + b / 2, b) - b / 2;
     this.coverPos = Math.round(this.coverPos) + d;
   }
 
