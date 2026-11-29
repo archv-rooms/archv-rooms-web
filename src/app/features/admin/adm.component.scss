@@ -1,53 +1,54 @@
-// ── TOKENS ───────────────────────────────────────────────────────
-$bg:             #11131a;
-$bg-panel:       #181b24;
-$bg-card:        #202433;
-$bg-card-hover:  #252a3a;
-$bg-input:       #141720;
+// ══ TOKENS ═══════════════════════════════════════════════════════
+$bg:            #11131a;
+$bg-panel:      #181b24;
+$bg-card:       #202433;
+$bg-input:      #141720;
 
-$border:         #2a2e3f;
-$border-glow:    #6d4ed8;
+$border:        #34384a;
+$purple:        #8b5cf6;
+$purple-dim:    #6d4ed8;
+$purple-deep:   #4c1d95;
+$ink:           #1b0d3f;
 
-$purple:         #8b5cf6;
-$purple-dim:     #6d4ed8;
-$purple-glow:    rgba(#8b5cf6, 0.25);
-$yellow:         #fbbf24;
-$yellow-dim:     #d97706;
-$red:            #fb7185;
-$red-dim:        #be3a50;
-$green:          #4ade80;
+$yellow:        #fbbf24;
+$red:           #fb7185;
+$red-deep:      #7f1d2d;
+$green:         #4ade80;
 
-$text-bright:    #f2f4ff;
-$text-base:      #bcc3e0;
-$text-muted:     #9aa3c7;
-$text-dim:       #555d7a;
+$white:         #ffffff;
+$text-bright:   #f2f4ff;
+$text-base:     #cfd5ee;
+$text-muted:    #9aa3c7;
+$text-dim:      #727896;
 
-$font-mono:      'Share Tech Mono', monospace;
-$font-display:   'VT323', monospace;
+$font:          'VT323', monospace;
+$font-title:    'Press Start 2P', cursive;
 
-$sidebar-w:      74px;
-$topbar-h:       48px;
-$radius:         4px;
+$sidebar-w:     84px;
+$topbar-h:      56px;
 
-// ── RESET ────────────────────────────────────────────────────────
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+// Sombra dura estilo pixel
+@mixin hard($c: $purple-deep, $s: 4px) { box-shadow: $s $s 0 $c; }
 
-::-webkit-scrollbar       { width: 4px; height: 4px; }
-::-webkit-scrollbar-track { background: $bg; }
-::-webkit-scrollbar-thumb { background: $border-glow; border-radius: 4px; }
-
-html, body {
-  height: 100%;
+// ══ BASE (escopo do componente) ══════════════════════════════════
+:host {
+  display: block;
+  height: 100vh;
   background: $bg;
   color: $text-base;
-  font-family: $font-mono;
-  font-size: 13px;
-  line-height: 1.5;
-  letter-spacing: 0.03em;
-  overflow-x: hidden;
+  font-family: $font;
+  font-size: 18px;
+  line-height: 1.35;
+  letter-spacing: 0.5px;
 }
 
-// ── LAYOUT ───────────────────────────────────────────────────────
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+::-webkit-scrollbar       { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: $bg; }
+::-webkit-scrollbar-thumb { background: $purple-dim; border: 2px solid $bg; }
+
+// ══ LAYOUT ═══════════════════════════════════════════════════════
 .admin-wrapper {
   display: flex;
   width: 100%;
@@ -58,35 +59,33 @@ html, body {
 
 .main-content {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  min-width: 0;
 }
 
-// ── SIDEBAR ──────────────────────────────────────────────────────
+// ══ SIDEBAR ══════════════════════════════════════════════════════
 .sidebar {
   width: $sidebar-w;
-  min-height: 100vh;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 8px;
   padding: 16px 0;
-  gap: 6px;
-  flex-shrink: 0;
   background: $bg-panel;
-  border-right: 1px solid rgba($border-glow, 0.3);
+  border-right: 3px solid $purple-dim;
 }
 
 .sidebar-logo {
-  font-family: $font-display;
-  font-size: 11px;
-  color: $purple-dim;
-  letter-spacing: 2px;
+  font-family: $font-title;
+  font-size: 10px;
+  color: $white;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
-  margin-bottom: 12px;
-
+  margin-bottom: 14px;
+  text-shadow: 2px 2px 0 $purple-deep;
   .logo-bracket { color: $purple; }
 }
 
@@ -94,240 +93,223 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   width: 100%;
 }
 
 .nav-btn {
-  width: 50px;
-  height: 50px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: 6px;
+  border: 3px solid transparent;
   color: $text-dim;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.08s steps(2), color 0.15s;
 
-  svg { width: 30px; height: 30px; }
+  svg { width: 28px; height: 28px; }
 
   &:hover {
-    border-color: rgba($border-glow, 0.4);
-    color: $text-base;
-    background: rgba($purple, 0.06);
+    color: $white;
+    border-color: $border;
+    background: rgba($purple, 0.1);
   }
 
   &.active {
-    background: rgba($purple, 0.2);
-    border-color: $purple-dim;
-    color: $text-bright;
-    box-shadow: 0 0 12px rgba($purple, 0.25);
+    color: $purple;
+    background: $white;
+    border-color: $white;
+    @include hard($purple-deep);
   }
+
+  &:active { transform: translate(2px, 2px); box-shadow: none; }
 }
 
 .nav-btn--exit {
   margin-top: 8px;
-  &:hover { border-color: $red-dim; color: $red; background: rgba($red, 0.08); }
+  &:hover { color: $red; border-color: $red; background: rgba($red, 0.1); }
 }
 
 .sidebar-footer {
   margin-top: auto;
   padding: 12px 0;
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  justify-content: center;
 }
 
 .signal-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+  width: 10px;
+  height: 10px;
   background: $green;
-  box-shadow: 0 0 6px $green;
-  animation: pulse 2s infinite;
+  box-shadow: 0 0 0 2px $ink, 0 0 8px $green;
+  animation: blink 1.2s steps(2, end) infinite;
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.3; }
-}
+@keyframes blink { 50% { opacity: 0.25; } }
 
-// ── TOPBAR ───────────────────────────────────────────────────────
+// ══ TOPBAR ═══════════════════════════════════════════════════════
 .topbar {
   height: $topbar-h;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 20px;
-  background: rgba($bg-panel, 0.95);
-  border-bottom: 1px solid $border;
-  flex-shrink: 0;
+  padding: 0 24px;
+  background: $bg-panel;
+  border-bottom: 3px solid $purple-dim;
 }
 
 .topbar-brand {
-  font-family: $font-display;
-  font-size: 18px;
-  letter-spacing: 3px;
-  color: $text-muted;
+  font-family: $font-title;
+  font-size: 12px;
+  color: $white;
+  text-shadow: 2px 2px 0 $purple-deep;
 }
 
 .topbar-right { display: flex; align-items: center; gap: 10px; }
 
 .topbar-section {
-  font-size: 10px;
-  color: $text-dim;
+  font-size: 16px;
   letter-spacing: 3px;
-  border: 1px solid $border;
-  padding: 3px 10px;
-  border-radius: 3px;
+  color: $white;
+  background: $purple;
+  border: 2px solid $white;
+  padding: 2px 12px;
+  @include hard($purple-deep, 3px);
 }
 
-// ── SCROLL BODY ──────────────────────────────────────────────────
+// ══ SCROLL BODY / SECTION ════════════════════════════════════════
 .scroll-body {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 20px;
+  padding: 24px;
 }
 
-// ── SECTION ──────────────────────────────────────────────────────
-.section { &.hidden { display: none !important; } }
+.section.hidden { display: none !important; }
 
 .section-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 18px;
-  font-family: $font-display;
-  font-size: 22px;
-  color: $text-bright;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  font-family: $font;
+  font-size: 30px;
+  line-height: 1;
   letter-spacing: 3px;
-  border-left: 3px solid $purple;
-  padding-left: 12px;
+  text-transform: uppercase;
+  color: $white;
+  background: $purple;
+  border: 3px solid $white;
+  @include hard($purple-deep, 6px);
+  text-shadow: 2px 2px 0 $purple-deep;
 
-  .section-tag { color: $purple; font-size: 18px; }
-  .btn { margin-left: auto; }
+  .section-tag { color: $white; font-size: 26px; }
+  .btn { margin-left: auto; text-shadow: none; }
 }
 
-// ── BUTTONS ──────────────────────────────────────────────────────
+// ══ BOTÕES ═══════════════════════════════════════════════════════
 .btn {
-  font-family: $font-mono;
-  font-size: 11px;
+  font-family: $font;
+  font-size: 18px;
   letter-spacing: 2px;
-  padding: 8px 16px;
-  border-radius: $radius;
-  border: 1px solid;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  line-height: 1;
   text-transform: uppercase;
+  padding: 9px 16px;
+  border: 3px solid;
+  border-radius: 0;
+  cursor: pointer;
+  transition: transform 0.08s steps(2), background 0.15s;
+
+  &:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none !important; }
+  &:disabled { opacity: 0.35; cursor: not-allowed; }
 
   &--primary {
-    background: transparent;
-    border-color: $text-bright;
-    color: $text-bright;
-
-    &:hover {
-      background: rgba($purple, 0.15);
-      border-color: $purple;
-      box-shadow: 0 0 14px rgba($purple, 0.3);
-    }
+    background: $white;
+    border-color: $white;
+    color: $purple-deep;
+    @include hard($purple-deep);
+    &:hover:not(:disabled) { background: #ede9fe; }
   }
 
   &--ghost {
     background: transparent;
     border-color: $border;
-    color: $text-dim;
-
-    &:hover { border-color: $border-glow; color: $text-bright; background: rgba($purple, 0.06); }
+    color: $text-muted;
+    &:hover:not(:disabled) { border-color: $purple; color: $white; background: rgba($purple, 0.12); }
   }
 
   &--danger {
     background: transparent;
     border-color: $red;
     color: $red;
-
-    &:hover { background: rgba($red, 0.1); box-shadow: 0 0 10px rgba($red, 0.2); }
+    &:hover:not(:disabled) { background: rgba($red, 0.12); }
   }
 
-  &--icon { padding: 5px 8px; font-size: 13px; min-width: 30px; line-height: 1; }
-  &--sm   { font-size: 10px; padding: 5px 12px; }
-
-  &:disabled { opacity: 0.3; cursor: not-allowed; }
+  &--icon { padding: 6px 9px; min-width: 34px; font-size: 18px; }
+  &--sm   { font-size: 16px; padding: 6px 12px; }
 }
 
 .btn--promote {
   color: $yellow;
-  border-color: rgba($yellow-dim, 0.4);
-  &:hover { border-color: $yellow; background: rgba($yellow, 0.08); }
+  border-color: rgba($yellow, 0.45);
+  &:hover { border-color: $yellow; background: rgba($yellow, 0.1); color: $yellow; }
 }
 
 .btn--demote {
-  color: $text-dim;
-  border-color: $border;
-  &:hover { color: $red; border-color: $red-dim; background: rgba($red, 0.06); }
+  color: $text-muted;
+  &:hover { color: $red; border-color: $red; background: rgba($red, 0.08); }
 }
 
 .btn--has-plan {
   color: $green;
-  border-color: rgba($green, 0.35);
-  &:hover { border-color: $green; background: rgba($green, 0.06); }
+  border-color: rgba($green, 0.45);
+  &:hover { border-color: $green; background: rgba($green, 0.08); }
 }
 
 .btn--game-over {
-  background: transparent;
-  border: 1px solid rgba($red-dim, 0.4);
-  color: $red;
-  font-family: $font-mono;
-  font-size: 9px;
+  font-family: $font;
+  font-size: 16px;
   letter-spacing: 2px;
-  padding: 5px 10px;
-  border-radius: $radius;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  line-height: 1;
   text-transform: uppercase;
+  padding: 7px 12px;
+  background: transparent;
+  color: $red;
+  border: 3px solid $red;
+  border-radius: 0;
+  cursor: pointer;
+  transition: transform 0.08s steps(2), background 0.15s;
 
-  &:hover {
-    border-color: $red;
-    background: rgba($red, 0.08);
-    box-shadow: 0 0 10px rgba($red, 0.15);
-  }
+  &:hover:not(:disabled) { background: $red; color: $ink; }
+  &:active:not(:disabled) { transform: translate(2px, 2px); }
+  &:disabled { opacity: 0.35; cursor: not-allowed; }
 
-  &--lg {
-    font-size: 12px;
-    padding: 9px 20px;
-    letter-spacing: 3px;
-  }
-
-  &:disabled { opacity: 0.3; cursor: not-allowed; }
+  &--lg { font-size: 20px; padding: 10px 20px; letter-spacing: 3px; @include hard($red-deep); }
 }
 
-// ── FILTER BAR ───────────────────────────────────────────────────
+// ══ FILTER BAR ═══════════════════════════════════════════════════
 .filter-bar {
   display: flex;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 12px;
   align-items: center;
+  margin-bottom: 16px;
 
   &__input-wrap {
     flex: 1;
     display: flex;
     align-items: center;
-    gap: 8px;
-    background: $bg-input;
-    border: 1px solid $border;
-    border-radius: $radius;
+    gap: 10px;
     padding: 0 14px;
-    transition: border-color 0.2s, box-shadow 0.2s;
-
-    &:focus-within {
-      border-color: $border-glow;
-      box-shadow: 0 0 0 1px rgba($border-glow, 0.2);
-    }
+    background: $bg-input;
+    border: 3px solid $border;
+    transition: border-color 0.15s;
+    &:focus-within { border-color: $purple; @include hard($purple-deep, 3px); }
   }
 
-  &__prompt { color: $purple; font-size: 15px; flex-shrink: 0; }
+  &__prompt { color: $purple; font-size: 22px; flex-shrink: 0; }
 
   &__input {
     flex: 1;
@@ -335,381 +317,432 @@ html, body {
     border: none;
     outline: none;
     color: $text-bright;
-    font-family: $font-mono;
-    font-size: 12px;
-    padding: 11px 0;
+    font-family: $font;
+    font-size: 19px;
     letter-spacing: 1px;
-
-    &::placeholder { color: #454a62; }
+    padding: 10px 0;
+    &::placeholder { color: $text-dim; }
   }
 
   &__select {
     background: $bg-input;
-    border: 1px solid $border;
-    border-radius: $radius;
-    color: $text-muted;
-    font-family: $font-mono;
-    font-size: 11px;
-    padding: 9px 10px;
+    border: 3px solid $border;
+    border-radius: 0;
+    color: $text-base;
+    font-family: $font;
+    font-size: 18px;
     letter-spacing: 1px;
-    cursor: pointer;
+    padding: 9px 12px;
     outline: none;
-    transition: border-color 0.2s;
-
-    &:focus { border-color: $border-glow; }
+    cursor: pointer;
+    &:focus { border-color: $purple; }
     option  { background: $bg-card; }
   }
 }
 
-// ── DATA TABLE ───────────────────────────────────────────────────
+// ══ TABELA ═══════════════════════════════════════════════════════
 .data-table-wrap {
   background: $bg-panel;
-  border: 1px solid $border;
-  border-radius: 6px;
+  border: 3px solid $white;
+  @include hard($purple-deep, 6px);
   overflow: auto;
-  max-height: calc(100vh - 320px);
+  max-height: calc(100vh - 340px);
 }
 
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 18px;
 
   thead { position: sticky; top: 0; z-index: 2; }
 
   th {
-    background: #1e2235;
-    color: $text-dim;
-    font-size: 9px;
-    letter-spacing: 2.5px;
+    background: $purple-deep;
+    color: $white;
+    font-weight: 400;
+    font-size: 17px;
+    letter-spacing: 3px;
     text-align: left;
-    padding: 12px 16px;
-    border-bottom: 1px solid $border;
-    white-space: nowrap;
-    font-weight: normal;
     text-transform: uppercase;
+    padding: 12px 16px;
+    border-bottom: 3px solid $white;
+    white-space: nowrap;
   }
 
   td {
-    padding: 13px 16px;
-    border-bottom: 1px solid rgba($border, 0.5);
+    padding: 12px 16px;
+    border-bottom: 2px solid rgba($border, 0.7);
     color: $text-base;
     vertical-align: middle;
     white-space: nowrap;
   }
 
   tbody tr {
-    transition: background 0.15s;
-
-    &:hover         { background: rgba($purple, 0.05); }
+    transition: background 0.1s;
+    &:hover { background: rgba($purple, 0.1); }
     &:last-child td { border-bottom: none; }
   }
 
-  // Estilos específicos por coluna
-  .col-id    { color: $text-dim; font-size: 11px; }
-  .col-name  { color: $text-bright; font-size: 13px; }
-  .col-user  { color: $purple; font-size: 12px; }
-  .col-email { color: $text-muted; font-size: 11px; }
-  .col-date  { color: $text-dim; font-size: 11px; }
+  .col-id    { color: $text-dim; }
+  .col-name  { color: $text-bright; }
+  .col-user  { color: $purple; }
+  .col-email { color: $text-muted; }
+  .col-date  { color: $text-dim; }
 }
 
 .table-empty {
   padding: 48px;
   text-align: center;
   color: $text-dim;
-  font-size: 12px;
-  letter-spacing: 2px;
+  font-size: 20px;
+  letter-spacing: 3px;
 }
 
 .table-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 12px;
-  padding: 0 2px;
-  font-size: 10px;
+  margin-top: 14px;
+  font-size: 16px;
+  letter-spacing: 2px;
   color: $text-dim;
-  letter-spacing: 1.5px;
 }
 
 .text-muted   { color: $text-dim; }
-.actions-cell { display: flex; gap: 5px; align-items: center; }
+.actions-cell { display: flex; gap: 6px; align-items: center; }
 
-// ── BADGES ───────────────────────────────────────────────────────
+// ══ BADGES ═══════════════════════════════════════════════════════
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 10px;
-  border-radius: $radius;
-  font-size: 9px;
-  letter-spacing: 1.5px;
-  font-weight: normal;
-  border: 1px solid;
+  gap: 6px;
+  padding: 2px 10px;
+  font-size: 16px;
+  letter-spacing: 2px;
+  line-height: 1.3;
   text-transform: uppercase;
+  border: 2px solid;
+  border-radius: 0;
 
   &--active {
     color: $green;
-    border-color: rgba($green, 0.35);
-    background: rgba($green, 0.07);
-
-    &::before { content: '●'; font-size: 6px; }
+    border-color: $green;
+    background: rgba($green, 0.1);
+    &::before { content: '■'; font-size: 9px; }
   }
-
-  &--inactive { color: $text-dim; border-color: rgba($border, 0.6); background: transparent; }
-  &--banned   { color: $red;   border-color: rgba($red-dim, 0.35); background: rgba($red, 0.07); }
-  &--sub      { color: $yellow; border-color: rgba($yellow, 0.35); background: rgba($yellow, 0.07); }
+  &--inactive { color: $text-dim; border-color: $border; background: transparent; }
+  &--banned   { color: $red; border-color: $red; background: rgba($red, 0.1); }
+  &--sub      { color: $yellow; border-color: $yellow; background: rgba($yellow, 0.1); }
 }
 
-// ── STAT CARDS ───────────────────────────────────────────────────
+// ══ STAT CARDS ═══════════════════════════════════════════════════
 .stats-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: 16px;
+  margin-bottom: 22px;
 }
 
 .stat-card {
-  background: $bg-card;
-  border: 1px solid rgba($border-glow, 0.2);
-  border-radius: 8px;
-  padding: 16px 18px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  position: relative;
-  overflow: hidden;
-  transition: border-color 0.2s;
+  gap: 8px;
+  padding: 16px 18px;
+  background: $bg-card;
+  border: 3px solid $white;
+  @include hard($purple-deep, 5px);
+  transition: transform 0.1s steps(2);
 
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, $purple, transparent);
-  }
+  &:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 $purple-deep; }
 
-  &:hover { border-color: rgba($border-glow, 0.5); }
-
-  &__label {
-    font-size: 9px;
-    color: $text-dim;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-  }
-
-  &__value {
-    font-family: $font-display;
-    font-size: 42px;
-    color: $text-bright;
-    line-height: 1;
-  }
+  &__label { font-size: 16px; color: $text-muted; letter-spacing: 3px; text-transform: uppercase; }
+  &__value { font-size: 52px; line-height: 1; color: $white; text-shadow: 3px 3px 0 $purple-deep; }
 }
 
-// ── FORM ─────────────────────────────────────────────────────────
+// ══ FORM ═════════════════════════════════════════════════════════
 .form-row {
   display: flex;
   flex-direction: column;
   gap: 6px;
-
-  &--half { flex-direction: row; > * { flex: 1; } gap: 12px; }
+  &--half { flex-direction: row; gap: 12px; > * { flex: 1; } }
 }
 
 .form-label {
-  font-size: 9px;
-  color: $text-dim;
-  letter-spacing: 2px;
+  font-size: 16px;
+  letter-spacing: 3px;
   text-transform: uppercase;
+  color: $text-muted;
 }
 
 .form-input {
-  background: $bg-input;
-  border: 1px solid $border;
-  border-radius: $radius;
-  color: $text-bright;
-  font-family: $font-mono;
-  font-size: 12px;
-  padding: 9px 12px;
-  outline: none;
-  letter-spacing: 0.04em;
   width: 100%;
-  transition: border-color 0.2s;
+  background: $bg-input;
+  border: 3px solid $border;
+  border-radius: 0;
+  color: $text-bright;
+  font-family: $font;
+  font-size: 19px;
+  letter-spacing: 0.5px;
+  padding: 8px 12px;
+  outline: none;
+  transition: border-color 0.15s;
 
-  &:focus        { border-color: $border-glow; box-shadow: 0 0 0 1px rgba($border-glow, 0.15); }
-  &::placeholder { color: #454a62; }
+  &:focus        { border-color: $purple; @include hard($purple-deep, 3px); }
+  &::placeholder { color: $text-dim; }
   option         { background: $bg-card; }
 }
 
-.form-textarea { resize: vertical; min-height: 72px; }
+.form-textarea { resize: vertical; min-height: 84px; }
+.config-unit   { color: $text-dim; font-size: 16px; letter-spacing: 2px; text-transform: uppercase; }
 
-// ── MODAL ────────────────────────────────────────────────────────
+// ══ MODAL ════════════════════════════════════════════════════════
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(#090c14, 0.88);
   z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(4px);
+  background: rgba(#090c14, 0.88);
 }
 
 .modal {
-  background: $bg-panel;
-  border: 1px solid rgba($border-glow, 0.5);
-  border-radius: 8px;
   width: 560px;
   max-width: 95vw;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 0 40px rgba($purple, 0.12), 0 0 80px rgba(0,0,0,0.5);
+  background: $bg-panel;
+  border: 3px solid $white;
+  @include hard($purple-deep, 8px);
 
-  &--sm  { width: 380px; }
-  &--ban { width: 460px; border-color: rgba($red-dim, 0.45); box-shadow: 0 0 40px rgba($red, 0.1); }
+  &--sm  { width: 400px; }
+  &--ban { width: 480px; border-color: $red; box-shadow: 8px 8px 0 $red-deep; }
 
   &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 20px;
-    border-bottom: 1px solid $border;
-    font-family: $font-display;
-    font-size: 18px;
+    gap: 10px;
+    padding: 12px 18px;
+    font-size: 26px;
+    line-height: 1;
     letter-spacing: 3px;
-    color: $text-bright;
     text-transform: uppercase;
+    color: $white;
+    background: $purple;
+    border-bottom: 3px solid $white;
+    text-shadow: 2px 2px 0 $purple-deep;
   }
 
-  &__header--danger { border-bottom-color: rgba($red-dim, 0.4); color: $red;
-    .ban-skull { font-size: 20px; animation: skull-pulse 1.5s ease-in-out infinite; margin-right: 2px; }
+  &__header--danger {
+    background: $red-deep;
+    border-bottom-color: $red;
+    color: $red;
+    text-shadow: 2px 2px 0 $ink;
+    .ban-skull { font-size: 24px; animation: blink 1.2s steps(2, end) infinite; }
   }
 
   &__close {
-    background: transparent; border: none; color: $text-dim; cursor: pointer;
-    font-size: 14px; padding: 2px 4px; line-height: 1; transition: 0.2s;
-    &:hover { color: $red; }
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-family: $font;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+    &:hover { color: $yellow; }
   }
 
-  &__body { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
-  &__footer { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid $border; }
-  &__footer--danger { border-top-color: rgba($red-dim, 0.3); }
+  &__body {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 20px;
+    border-top: 3px solid $border;
+  }
+  &__footer--danger { border-top-color: $red-deep; }
 }
 
-@keyframes skull-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%       { opacity: 0.6; transform: scale(0.92); }
-}
-
-// ── BAN MODAL ────────────────────────────────────────────────────
+// ══ BAN MODAL ════════════════════════════════════════════════════
 .ban-target-card {
-  background: rgba($red, 0.05); border: 1px solid rgba($red-dim, 0.3); border-radius: $radius;
-  padding: 12px 14px; display: flex; flex-direction: column; gap: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  background: rgba($red, 0.08);
+  border: 3px solid $red;
 
-  &__label { font-size: 9px; color: $red; letter-spacing: 2px; opacity: 0.7; text-transform: uppercase; }
-  &__value { font-family: $font-display; font-size: 20px; color: $text-bright; letter-spacing: 2px; }
-  &__email { font-size: 11px; color: $text-dim; letter-spacing: 1px; }
+  &__label { font-size: 15px; color: $red; letter-spacing: 3px; text-transform: uppercase; }
+  &__value { font-size: 28px; color: $white; letter-spacing: 2px; line-height: 1.1; }
+  &__email { font-size: 17px; color: $text-muted; }
 }
 
-.ban-type-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.ban-type-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
 
 .ban-type-btn {
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
-  padding: 12px 8px; background: $bg-card; border: 1px solid $border; border-radius: $radius;
-  color: $text-muted; font-family: $font-mono; font-size: 10px; letter-spacing: 2px;
-  text-transform: uppercase; cursor: pointer; transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px;
+  background: $bg-card;
+  border: 3px solid $border;
+  color: $text-muted;
+  font-family: $font;
+  font-size: 18px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.08s steps(2);
 
-  &__icon { font-size: 20px; line-height: 1; }
-  &:hover { border-color: $red-dim; color: $text-base; }
-  &.active { background: rgba($red, 0.08); border-color: $red; color: $red; box-shadow: 0 0 10px rgba($red, 0.12); }
+  &__icon { font-size: 26px; line-height: 1; }
+  &:hover { border-color: $red; color: $text-bright; }
+  &.active { background: rgba($red, 0.12); border-color: $red; color: $red; box-shadow: 4px 4px 0 $red-deep; }
 }
 
-.ban-duration-row { animation: fadeIn 0.2s ease; }
-.ban-duration-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.ban-duration-row  { animation: fadeIn 0.2s steps(4, end); }
+.ban-duration-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 
 .ban-duration-preset {
-  background: $bg-card; border: 1px solid $border; border-radius: $radius;
-  color: $text-muted; font-family: $font-mono; font-size: 10px; letter-spacing: 1px;
-  padding: 5px 10px; cursor: pointer; transition: all 0.15s; text-transform: uppercase;
-
-  &:hover  { border-color: $border-glow; color: $text-base; }
-  &.active { background: rgba($red, 0.08); border-color: $red-dim; color: $red; }
+  background: $bg-card;
+  border: 2px solid $border;
+  color: $text-muted;
+  font-family: $font;
+  font-size: 17px;
+  letter-spacing: 1px;
+  padding: 4px 12px;
+  cursor: pointer;
+  text-transform: uppercase;
+  &:hover  { border-color: $purple; color: $white; }
+  &.active { background: rgba($red, 0.12); border-color: $red; color: $red; }
 }
 
 .ban-custom-duration {
-  display: flex; align-items: center; gap: 8px; background: $bg-input;
-  border: 1px solid $border; border-radius: $radius; padding: 0 12px; transition: border-color 0.2s;
-  &:focus-within { border-color: $red-dim; }
-  .filter-bar__prompt { color: $red; font-size: 13px; flex-shrink: 0; }
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  background: $bg-input;
+  border: 3px solid $border;
+  &:focus-within { border-color: $red; }
+  .filter-bar__prompt { color: $red; font-size: 20px; }
 }
 
 .ban-custom-input {
-  flex: 1; background: transparent; border: none; padding: 9px 0;
-  color: $text-bright; font-family: $font-mono; font-size: 12px; outline: none; width: 80px;
-  &::-webkit-inner-spin-button { opacity: 0.3; }
-  &::placeholder { color: $text-dim; }
+  flex: 1;
+  width: 80px;
+  padding: 8px 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: $text-bright;
+  font-family: $font;
+  font-size: 19px;
+  outline: none;
+  &:focus { box-shadow: none; }
+  &::-webkit-inner-spin-button { opacity: 0.4; }
 }
 
-.ban-reason-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.ban-reason-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 
 .ban-reason-tag {
-  background: $bg-card; border: 1px solid $border; border-radius: 20px;
-  color: $text-dim; font-family: $font-mono; font-size: 10px; letter-spacing: 1px;
-  padding: 4px 12px; cursor: pointer; transition: all 0.15s;
-  &:hover  { border-color: $border-glow; color: $text-muted; }
-  &.active { background: rgba($red, 0.08); border-color: $red-dim; color: $red; }
+  background: $bg-card;
+  border: 2px solid $border;
+  color: $text-muted;
+  font-family: $font;
+  font-size: 17px;
+  letter-spacing: 1px;
+  padding: 3px 12px;
+  cursor: pointer;
+  &:hover  { border-color: $purple; color: $white; }
+  &.active { background: rgba($red, 0.12); border-color: $red; color: $red; }
 }
 
-// ── SUBSCRIPTION MODAL ───────────────────────────────────────────
+// ══ ASSINATURAS (legado, mantido) ════════════════════════════════
 .sub-user-card {
-  display: flex; flex-direction: column; gap: 3px; padding: 10px 14px;
-  background: $bg-card; border: 1px solid $border; border-radius: $radius;
-  &__name  { font-family: $font-display; font-size: 20px; color: $text-bright; letter-spacing: 2px; }
-  &__email { font-size: 11px; color: $text-dim; letter-spacing: 1px; }
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  background: $bg-card;
+  border: 3px solid $border;
+  &__name  { font-size: 26px; color: $white; letter-spacing: 2px; }
+  &__email { font-size: 17px; color: $text-muted; }
 }
 
 .sub-status-block {
-  display: flex; flex-direction: column; gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   &__badge {
-    display: inline-flex; align-self: flex-start; padding: 3px 10px;
-    border-radius: 20px; font-size: 10px; letter-spacing: 2px; border: 1px solid;
-    &--active { color: $green;      border-color: rgba($green, 0.4); background: rgba($green, 0.07); }
-    &--none   { color: $text-muted; border-color: $border;           background: transparent; }
+    align-self: flex-start;
+    padding: 2px 10px;
+    font-size: 16px;
+    letter-spacing: 2px;
+    border: 2px solid;
+    &--active { color: $green; border-color: $green; background: rgba($green, 0.1); }
+    &--none   { color: $text-muted; border-color: $border; }
   }
 }
 
-.sub-hint { font-size: 11px; color: $text-dim; line-height: 1.6; letter-spacing: 0.5px; }
+.sub-hint { font-size: 17px; color: $text-dim; line-height: 1.4; }
 
 .sub-detail-row {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 6px 0; border-bottom: 1px solid rgba($border, 0.5);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 2px solid rgba($border, 0.6);
   &:last-child { border-bottom: none; }
 }
-
-.sub-detail-label { font-size: 10px; color: $text-dim; letter-spacing: 2px; text-transform: uppercase; }
-.sub-detail-value { font-size: 12px; color: $text-bright; letter-spacing: 1px; }
+.sub-detail-label { font-size: 16px; color: $text-dim; letter-spacing: 2px; text-transform: uppercase; }
+.sub-detail-value { font-size: 19px; color: $text-bright; }
 
 .sub-grant-section {
-  display: flex; flex-direction: column; gap: 12px; padding: 14px;
-  background: rgba($bg-card, 0.6); border: 1px solid rgba($border-glow, 0.2); border-radius: $radius;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: $bg-card;
+  border: 3px solid $border;
 
   &__header {
-    font-family: $font-display; font-size: 16px; color: $text-muted; letter-spacing: 2px;
-    display: flex; align-items: center; gap: 8px;
-    .section-tag { color: $purple; font-size: 13px; }
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 22px;
+    color: $text-bright;
+    letter-spacing: 2px;
+    .section-tag { color: $purple; }
   }
 }
 
-// ── THEMES ───────────────────────────────────────────────────────
-// (mantém estilos inline existentes, sem alteração)
-
-// ── TOAST ────────────────────────────────────────────────────────
+// ══ TOAST ════════════════════════════════════════════════════════
 .toast {
-  position: fixed; bottom: 24px; right: 24px; z-index: 9000;
-  background: $bg-card; border: 1px solid rgba($border-glow, 0.5); border-radius: $radius;
-  padding: 12px 18px; display: flex; align-items: center; gap: 10px;
-  font-size: 12px; letter-spacing: 1px; color: $text-base;
-  box-shadow: 0 0 20px rgba($purple, 0.15);
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  font-size: 19px;
+  color: $text-bright;
+  background: $bg-card;
+  border: 3px solid $white;
+  @include hard($purple-deep, 5px);
 
   &.hidden { display: none !important; }
   &__icon            { color: $purple; }
@@ -718,13 +751,28 @@ html, body {
   &--warn    &__icon { color: $yellow; }
 }
 
-// ── HELPERS ──────────────────────────────────────────────────────
-.accent { color: $yellow; }
-.warn   { color: $red; }
+// ══ HELPERS ══════════════════════════════════════════════════════
+.accent { color: $yellow !important; }
+.warn   { color: $red !important; }
 .ok     { color: $green; }
 .hidden { display: none !important; }
 
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(4px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+// ══ RESPONSIVO ═══════════════════════════════════════════════════
+@media (max-width: 900px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .filter-bar { flex-wrap: wrap; }
+  .section-header { font-size: 24px; flex-wrap: wrap; }
+}
+
+@media (max-width: 600px) {
+  :host { --sw: 64px; }
+  .sidebar { width: 64px; }
+  .nav-btn { width: 44px; height: 44px; svg { width: 24px; height: 24px; } }
+  .scroll-body { padding: 14px; }
+  .form-row--half { flex-direction: column; }
 }
