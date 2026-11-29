@@ -538,6 +538,9 @@ button { font-family: inherit; }
   .stat { border-left: 0; padding-left: 0; &::after { left: 0; } }
 }
 
+.reveal:not(.in) { transition-duration: .3s; transition-delay: 0s; }
+.reveal:not(.in) .hw-bar i { transition-duration: .2s; transition-delay: 0s; }
+
 // ── Sem movimento ──
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
