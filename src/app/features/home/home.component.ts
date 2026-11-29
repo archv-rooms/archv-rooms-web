@@ -65,14 +65,15 @@ export class HomeComponent implements OnInit, OnDestroy {
   // ── Fliperama ──
   arcIndex = 0;
   arcPaused = false;
+  arcZooming = false;
   private arcNonce = 0;
   private arcTimer: any;
+  private arcZoomTimer: any;
   private readonly arcDelay = 3500;
   private arcEl?: HTMLElement;
   private arcRaf = 0;
   private arcPt = { x: 0, y: 0 };
 
-  // cache (antes eram getters que criavam array novo a cada checagem)
   private _arcItems: ArcItem[] = [];
   private _arcFeat: ArcFeat[] = [];
   private _arcFeatKey = '';
@@ -124,6 +125,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     clearTimeout(this.jumpscareTimer);
     clearTimeout(this.eggClickTimer);
+    clearTimeout(this.arcZoomTimer);
     clearInterval(this.arcTimer);
     cancelAnimationFrame(this.arcRaf);
     cancelAnimationFrame(this.stageRaf);
@@ -249,14 +251,13 @@ export class HomeComponent implements OnInit, OnDestroy {
     this._arcFeatKey = '';
   }
 
-  // o timer roda fora do Angular e só atualiza este componente
   private startArc(): void {
     if (typeof window === 'undefined') return;
     clearInterval(this.arcTimer);
     this.ngZone.runOutsideAngular(() => {
       this.arcTimer = setInterval(() => {
         const n = this._arcItems.length;
-        if (!this.arcPaused && n > 1) {
+        if (!this.arcPaused && !this.arcZooming && n > 1) {
           this.arcIndex = (this.arcIndex + 1) % n;
           this.cdr.detectChanges();
         }
@@ -291,13 +292,39 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.arcIndex = i;
   }
 
+arcOpen(): void {
+  if (this.arcZooming) return;
+  const el = this.arcEl;
+  if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    this.arcGo();
+    return;
+  }
+  this.arcZooming = true;
+  this.arcPaused = true;
+
+  const cab = el.querySelector('.cab') as HTMLElement | null;
+  cab?.animate(
+    [
+      { transform: 'scale(1)', opacity: 1, offset: 0 },
+      { transform: 'scale(4.5)', opacity: 1, offset: 0.7 },
+      { transform: 'scale(6)', opacity: 0, offset: 1 }
+    ],
+    { duration: 700, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' }
+  );
+  if (cab) cab.style.transformOrigin = '50% 36%';
+
+  const copy = document.querySelector('.rh-copy') as HTMLElement | null;
+  if (copy) copy.style.opacity = '0';
+
+  this.arcZoomTimer = setTimeout(() => this.arcGo(), 700);
+}
+  // abre a página de fato
   arcGo(): void {
     const it = this.arcFeatured[0];
     if (it?.game) this.onGameClick(it.game);
     else this.navigate('/library');
   }
 
-  // mouse do fliperama: fora da zona do Angular, uma atualização por quadro
   private bindArc(el: HTMLElement): void {
     if (this.arcEl === el) return;
     this.arcEl = el;
@@ -326,6 +353,7 @@ export class HomeComponent implements OnInit, OnDestroy {
         el.style.setProperty('--jx', '0');
         el.style.setProperty('--jy', '0');
         el.classList.remove('is-paused');
+        if (this.arcZooming) return;
         this.arcPaused = false;
         this.ngZone.run(() => {
           this.arcNonce++;
@@ -373,11 +401,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     return 100 - Math.round(Math.abs(i - this.coverPos) * 10);
   }
 
-  coverFilter(i: number): string {
-    const b = Math.min(Math.abs(i - this.coverPos), 1);
-    return `brightness(${(1 - b * 0.5).toFixed(2)})`;
-  }
-
   coverGo(i: number): void {
     const max = this.coverGames.length - 1;
     this.coverPos = Math.max(0, Math.min(max, i));
@@ -386,7 +409,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   coverPrev(): void { this.coverGo(this.coverIndex - 1); }
   coverNext(): void { this.coverGo(this.coverIndex + 1); }
 
-  // arrasto: os listeners da janela só existem enquanto você arrasta
   onCoverDown(e: PointerEvent): void {
     if (e.button !== 0) return;
     this.coverDragging = true;
@@ -438,7 +460,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     });
   };
 
-  // atualiza só este componente, no máximo uma vez por quadro
   private queueRender(): void {
     if (this.renderRaf) return;
     this.renderRaf = requestAnimationFrame(() => {
@@ -475,7 +496,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   }
 
-  // inclinação da capa central: fora da zona, uma atualização por quadro
   private bindStage(el: HTMLElement): void {
     if (this.stageEl === el) return;
     this.stageEl = el;
