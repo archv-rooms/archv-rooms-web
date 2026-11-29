@@ -120,14 +120,22 @@
             </div>
           </div>
 
-          <!-- PAREDE DE CAPAS -->
-          <div class="wall" *ngIf="wallCols[0].length > 0" aria-label="Capas do seu acervo">
-            <div class="wall-col" *ngFor="let col of wallCols; let c = index" [style.--c]="c">
-              <div class="wall-track">
-                <button class="wall-cv" *ngFor="let g of col; trackBy: trackIdx" (click)="onGameClick(g)"
-                        [attr.aria-label]="'Abrir ' + g.title" [style.backgroundImage]="heroBg(g.image)"></button>
-              </div>
+          <!-- CATÁLOGO POR CONSOLE -->
+          <div class="plats">
+            <p class="plats-tag" *ngIf="totalGames > 0">▣ CATÁLOGO · {{ totalGames }} JOGOS</p>
+
+            <div class="plats-grid" *ngIf="heroPlats.length > 0">
+              <button class="plat" *ngFor="let p of heroPlats; let i = index; trackBy: trackPlat"
+                      [style.--i]="i" (click)="openPlatform(p)" [attr.aria-label]="'Abrir ' + p.name + ' na biblioteca'">
+                <span class="plat-go" aria-hidden="true">▶</span>
+                <span class="plat-name">{{ p.name }}</span>
+                <span class="plat-count">{{ p.count }} títulos</span>
+                <span class="plat-bar" aria-hidden="true" [style.--p]="barPct(p)"></span>
+              </button>
             </div>
+
+            <p class="plats-load" *ngIf="heroPlats.length === 0 && !platformsFailed">CARREGANDO_</p>
+            <p class="plats-hint" *ngIf="platformsFailed">catálogo indisponível no momento.</p>
           </div>
 
         </div>

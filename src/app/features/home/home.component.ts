@@ -53,8 +53,10 @@ export class HomeComponent implements OnInit, OnDestroy {
   platforms: Platform[] = [];
   totalGames = 0;
 
-  // ── Hero: parede de capas ──
-  wallCols: Game[][] = [[], [], []];
+  // ── Hero: catálogo por console ──
+  heroPlats: Platform[] = [];
+  platformsFailed = false;
+  private maxCount = 1;
 
   // ── Estante (cover flow 3D) ──
   coverGames: Game[] = [];
@@ -136,7 +138,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.games = [];
     this.coverGames = [];
     this.menuOpen = false;
-    this.buildArc();
   }
 
   get userInitial(): string {
@@ -160,17 +161,26 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   private loadPlatforms(): void {
+    this.platformsFailed = false;
+
     this.http.get<PlatformsResponse>(`${environment.apiUrl}/platforms`).subscribe({
       next: (res) => {
         if (res.success) {
           this.platforms = res.data.platforms;
           this.totalGames = res.data.totalGames;
-          this.buildArc();
+
+          const sorted = [...this.platforms].sort((a, b) => b.count - a.count);
+          this.heroPlats = sorted.slice(0, 6);
+          this.maxCount = Math.max(1, ...sorted.map(p => p.count));
+        } else {
+          this.platformsFailed = true;
         }
         this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('[home] erro ao carregar plataformas:', err);
+        this.platformsFailed = true;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -191,7 +201,6 @@ export class HomeComponent implements OnInit, OnDestroy {
           this.games = res.data.games;
           this.coverGames = this.games.slice(0, 12);
           this.coverPos = Math.max(0, Math.floor((this.coverGames.length - 1) / 2));
-          this.buildArc();
         } else {
           this.gamesError = res.message;
         }
@@ -207,26 +216,15 @@ export class HomeComponent implements OnInit, OnDestroy {
     });
   }
 
-  // ── Hero: parede de capas ──
-  private buildArc(): void {
-    const base = this.isLoggedIn ? this.games.filter(g => g.image) : [];
-    if (base.length === 0) {
-      this.wallCols = [[], [], []];
-      return;
-    }
+  // ── Hero: catálogo por console ──
+  trackPlat = (_: number, p: Platform) => p.name;
 
-    // repete até ter 18 capas, divide em 3 colunas e duplica cada uma (loop sem emenda)
-    const list: Game[] = [];
-    while (list.length < 18) list.push(...base);
-    const cols: Game[][] = [[], [], []];
-    list.slice(0, 18).forEach((g, i) => cols[i % 3].push(g));
-    this.wallCols = cols.map(c => [...c, ...c]);
+  barPct(p: Platform): number {
+    return Math.round((p.count / this.maxCount) * 100);
   }
 
-  trackIdx = (i: number) => i;
-
-  heroBg(url: string): string {
-    return url ? `url(${JSON.stringify(url)})` : 'none';
+  openPlatform(p: Platform): void {
+    this.router.navigate(['/library'], { queryParams: { console: p.name } });
   }
 
   // ── Estante: cover flow 3D ──

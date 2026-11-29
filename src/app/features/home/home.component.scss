@@ -156,37 +156,45 @@ button { font-family: inherit; }
 .rh-sub::after { content: '_'; margin-left: .1em; color: $v-hi; animation: blink 1s steps(1, end) infinite; }
 .rh-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 34px; animation: riseIn .5s $ease .9s both; }
 
-// ══ PAREDE DE CAPAS ══
-.wall {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
-  height: min(620px, 78vh); overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
-          mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
-  animation: cabIn .7s $ease .15s both;
-}
-.wall-col { overflow: hidden; }
-.wall-col:nth-child(2) { margin-top: -60px; }
+// ══ CATÁLOGO POR CONSOLE ══
+.plats { display: flex; flex-direction: column; gap: 20px; animation: riseIn .5s $ease .3s both; }
+.plats-tag { font-family: $px; font-size: 9px; letter-spacing: 1px; color: $muted; }
+.plats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 
-.wall-track {
-  display: flex; flex-direction: column;
-  animation: wallUp 46s linear infinite;
-}
-.wall-col:nth-child(2) .wall-track { animation-name: wallDown; animation-duration: 58s; }
-.wall-col:nth-child(3) .wall-track { animation-duration: 52s; }
-.wall:hover .wall-track { animation-play-state: paused; }
+.plat {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  min-height: 136px; padding: 18px 16px 16px; text-align: left; cursor: pointer; color: $paper;
+  background: $panel; border: 2px solid $v-hi; box-shadow: 4px 4px 0 $v-deep;
+  transition: transform .12s, box-shadow .12s, background .2s, border-color .2s;
+  animation: riseIn .45s steps(5, end) backwards; animation-delay: calc(var(--i, 0) * 70ms + .35s);
 
-.wall-cv {
-  position: relative; flex-shrink: 0; width: 100%; aspect-ratio: 1; margin-bottom: 14px; cursor: pointer;
-  background: $v-deep center / cover no-repeat; border: 2px solid rgba($v-hi, .35);
-  transition: border-color .25s, transform .15s;
+  &:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 $v-deep; background: $v; border-color: #fff; }
+  &:active { transform: translate(4px, 4px); box-shadow: none; }
+  &:focus-visible { outline: 3px dashed #fff; outline-offset: 4px; }
+}
+.plat-go { position: absolute; top: 12px; right: 12px; font-family: $px; font-size: 10px; color: $v-hi; opacity: .6; transition: opacity .15s, color .15s; }
+.plat:hover .plat-go { color: #fff; opacity: 1; }
+
+.plat-name {
+  max-width: calc(100% - 18px); font-family: $big; font-size: clamp(30px, 3vw, 40px); line-height: .95; text-transform: uppercase;
+  overflow-wrap: anywhere; text-shadow: 3px 3px 0 $v-deep;
+}
+.plat-count { font-family: $px; font-size: 8px; line-height: 1.5; text-transform: uppercase; color: $muted; }
+.plat:hover .plat-count { color: #fff; }
+
+// barra em blocos, proporcional ao console com mais títulos
+.plat-bar {
+  position: relative; display: block; width: 100%; height: 8px; margin-top: auto; overflow: hidden; background: rgba($v-hi, .15);
   &::after {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: $v-deep; opacity: .62; mix-blend-mode: multiply; transition: opacity .25s;
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p, 0) * 1%);
+    background: repeating-linear-gradient(90deg, $v 0 6px, transparent 6px 8px);
   }
-  &:hover { border-color: #fff; transform: scale(1.03); z-index: 2; }
-  &:hover::after { opacity: 0; }
-  &:focus-visible { outline: 2px dashed #fff; outline-offset: 3px; }
 }
+.plat:hover .plat-bar::after { background: repeating-linear-gradient(90deg, #fff 0 6px, transparent 6px 8px); }
+
+.plats-load { font-family: $px; font-size: 10px; color: $v-hi; animation: blink 1s steps(1, end) infinite; }
+.plats-hint { font-size: 13px; color: $dim; }
+
 // ── Seções ──
 .section { padding: 110px 28px 24px; max-width: 1240px; width: 100%; margin: 0 auto; }
 .section-header { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 44px; }
@@ -273,7 +281,6 @@ button { font-family: inherit; }
   max-width: 760px; margin: 0 auto; padding: 56px 40px; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center;
   background: $v; border: 3px solid #fff; box-shadow: 10px 10px 0 $v-deep; outline: 2px dashed rgba(#fff, .45); outline-offset: -16px;
 }
-.cta-kicker { font-family: $px; font-size: 11px; color: #fff; letter-spacing: 2px; }
 .cta-title { font-size: clamp(52px, 7vw, 88px); line-height: .95; color: #fff; text-shadow: 4px 4px 0 $v-deep; }
 
 // ── Footer ──
@@ -292,15 +299,11 @@ button { font-family: inherit; }
 
 // ── Keyframes ──
 @keyframes riseIn { from { opacity: 0; transform: translateY(22px); } }
-@keyframes cabIn  { from { opacity: 0; transform: translateY(70px); } }
 @keyframes blink  { 50% { opacity: 0; } }
-@keyframes wallUp   { to { transform: translateY(-50%); } }
-@keyframes wallDown { from { transform: translateY(-50%); } to { transform: translateY(0); } }
 
 // ── Responsivo ──
 @media (max-width: 900px) {
   .rh-grid { grid-template-columns: 1fr; padding-top: 32px; gap: 48px; }
-  .wall { display: none; }
   .step::after { display: none; }
 }
 @media (max-width: 768px) {
@@ -315,6 +318,9 @@ button { font-family: inherit; }
   .topbar-brand { font-size: 8px; }
   .user-name { display: none; }
   .user-chip { padding-right: 8px; }
+  .plats-grid { gap: 12px; }
+  .plat { min-height: 116px; padding: 14px 12px 12px; }
+  .plat-name { font-size: 28px; }
   .footer-inner { flex-direction: column; align-items: flex-start; }
   .cta-inner { padding: 36px 20px; }
 }
