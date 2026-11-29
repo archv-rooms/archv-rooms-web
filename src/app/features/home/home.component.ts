@@ -291,7 +291,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.arcIndex = i;
   }
 
-  arcOpen(): void {
+  arcGo(): void {
     const it = this.arcFeatured[0];
     if (it?.game) this.onGameClick(it.game);
     else this.navigate('/library');
