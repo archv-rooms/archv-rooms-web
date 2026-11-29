@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -33,8 +33,13 @@ export class FriendProfileModalComponent implements OnChanges {
       .slice(0, 3);
   }
 
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.close.emit();
+  }
+
   onOverlayClick(event: MouseEvent): void {
-    if ((event.target as HTMLElement).classList.contains('modal-overlay')) {
+    if ((event.target as HTMLElement).classList.contains('overlay')) {
       this.close.emit();
     }
   }

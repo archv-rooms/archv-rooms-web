@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy, signal, ViewChild, ElementRef } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, signal, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -27,6 +27,7 @@ export class FriendsComponent implements OnInit, OnDestroy {
   userName = '';
   isAdmin = false;
   unreadCount = 0;
+  menuOpen = false;
 
   jumpscareActive = false;
   jumpscareVideoUrl = '/videos/hihi.mp4';
@@ -46,6 +47,7 @@ export class FriendsComponent implements OnInit, OnDestroy {
   isLoadingActivity = signal(false);
   feedbackMessage = signal('');
   feedbackType = signal<'success' | 'error'>('success');
+  private feedbackTimer: any;
 
   currentUser = JSON.parse(localStorage.getItem('@archv:user') || '{}');
 
@@ -80,6 +82,7 @@ export class FriendsComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     clearTimeout(this.jumpscareTimer);
     clearTimeout(this.eggClickTimer);
+    clearTimeout(this.feedbackTimer);
     clearInterval(this.activityPollInterval);
     this.msgSubscription?.unsubscribe();
     this.chatService.disconnect();
@@ -98,7 +101,29 @@ export class FriendsComponent implements OnInit, OnDestroy {
     localStorage.removeItem('@archv:user');
     this.isLoggedIn = false;
     this.userName = '';
+    this.menuOpen = false;
     this.router.navigate(['/home']);
+  }
+
+  // ── Menu do usuário ──
+  get userInitial(): string {
+    return (this.userName || '?').trim().charAt(0).toUpperCase();
+  }
+
+  toggleMenu(e: Event): void {
+    e.stopPropagation();
+    this.menuOpen = !this.menuOpen;
+  }
+
+  go(path: string): void {
+    this.menuOpen = false;
+    this.navigate(path);
+  }
+
+  @HostListener('document:click')
+  @HostListener('document:keydown.escape')
+  closeMenu(): void {
+    this.menuOpen = false;
   }
 
   navigate(path: string): void {
@@ -109,6 +134,7 @@ export class FriendsComponent implements OnInit, OnDestroy {
     return this.router.url === path;
   }
 
+  // ── Easter egg: 3 cliques rápidos no ícone Home ──
   onHomeIconClick(): void {
     this.eggClickCount++;
     clearTimeout(this.eggClickTimer);
@@ -134,6 +160,7 @@ export class FriendsComponent implements OnInit, OnDestroy {
     clearTimeout(this.jumpscareTimer);
   }
 
+  // ── Dados ──
   loadFriends(): void {
     this.isLoadingFriends.set(true);
     this.friendService.getFriends().subscribe({
@@ -196,6 +223,11 @@ export class FriendsComponent implements OnInit, OnDestroy {
     });
   }
 
+  clearSearch(): void {
+    this.searchQuery = '';
+    this.searchResults.set([]);
+  }
+
   sendRequest(receiverId: number): void {
     this.friendService.sendRequest(receiverId).subscribe({
       next: (res) => {
@@ -241,18 +273,25 @@ export class FriendsComponent implements OnInit, OnDestroy {
   }
 
   showFeedback(message: string, type: 'success' | 'error'): void {
+    clearTimeout(this.feedbackTimer);
     this.feedbackMessage.set(message);
     this.feedbackType.set(type);
-    setTimeout(() => this.feedbackMessage.set(''), 3000);
+    this.feedbackTimer = setTimeout(() => this.feedbackMessage.set(''), 3000);
   }
 
-  // ── MODAL ────────────────────────────────────────
+  trackById = (_: number, item: any) => item?.id;
+
+  // ── MODAL ──
   openProfile(user: any): void {
     if (!user) return;
     this.selectedFriend = user;
   }
 
-  // ── ACTIVITY HELPERS ─────────────────────────────
+  // ── ACTIVITY HELPERS ──
+  get playingCount(): number {
+    return this.friendsActivity().filter(a => a.status === 'playing').length;
+  }
+
   timeSince(dateStr: string | null): string {
     if (!dateStr) return '';
     const diffMs = Date.now() - new Date(dateStr).getTime();
@@ -273,7 +312,13 @@ export class FriendsComponent implements OnInit, OnDestroy {
     return activity?.status ?? 'inactive';
   }
 
-  // ── CHAT ─────────────────────────────────────────
+  statusLabel(status: string): string {
+    if (status === 'playing') return 'jogando agora';
+    if (status === 'last_played') return 'jogou recentemente';
+    return 'sem atividade';
+  }
+
+  // ── CHAT ──
   openChat(friend: any): void {
     this.activeFriend = friend;
     this.chatOpen = true;
