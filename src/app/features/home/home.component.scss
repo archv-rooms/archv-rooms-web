@@ -141,7 +141,6 @@ button { font-family: inherit; }
   display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 40px; align-items: center;
 }
 
-.rh-copy { transition: opacity .4s; }
 .rh-title {
   font-size: clamp(56px, 7vw, 108px); line-height: .96; letter-spacing: 1px; color: $paper; text-shadow: 4px 4px 0 $v-deep;
   .ln { display: block; }
@@ -245,15 +244,6 @@ button { font-family: inherit; }
 }
 .coin-txt { font-family: $px; font-size: .55em; line-height: 1.6; text-align: center; color: $v-hi; }
 .cab-base { width: 88%; height: 2.2em; background: #150c28; clip-path: polygon(0 0, 100% 0, 95% 100%, 5% 100%); }
-
-// ══ ZOOM NA TELA DO FLIPERAMA ══
-.arc.zoom { pointer-events: none; }
-.arc.zoom .cab {
-  will-change: transform, opacity;
-  transform-origin: 50% 36%;
-  animation: arcZoom .7s cubic-bezier(.6, 0, .9, .4) forwards;
-}
-.rh-grid:has(.arc.zoom) .rh-copy { opacity: 0; }
 
 // ── Seções ──
 .section { padding: 110px 28px 24px; max-width: 1240px; width: 100%; margin: 0 auto; }
@@ -363,11 +353,6 @@ button { font-family: inherit; }
 @keyframes fadeIn  { from { opacity: 0; } }
 @keyframes riseIn  { from { opacity: 0; transform: translateY(22px); } }
 @keyframes cabIn   { from { opacity: 0; transform: translateY(70px); } }
-@keyframes arcZoom {
-  0%   { transform: scale(1); opacity: 1; }
-  70%  { opacity: 1; }
-  100% { transform: scale(6); opacity: 0; }
-}
 
 // ── Responsivo ──
 @media (max-width: 900px) {

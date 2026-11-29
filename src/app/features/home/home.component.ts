@@ -68,7 +68,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   arcZooming = false;
   private arcNonce = 0;
   private arcTimer: any;
-  private arcZoomTimer: any;
   private readonly arcDelay = 3500;
   private arcEl?: HTMLElement;
   private arcRaf = 0;
@@ -125,7 +124,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     clearTimeout(this.jumpscareTimer);
     clearTimeout(this.eggClickTimer);
-    clearTimeout(this.arcZoomTimer);
     clearInterval(this.arcTimer);
     cancelAnimationFrame(this.arcRaf);
     cancelAnimationFrame(this.stageRaf);
@@ -292,32 +290,106 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.arcIndex = i;
   }
 
-arcOpen(): void {
-  if (this.arcZooming) return;
-  const el = this.arcEl;
-  if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  // clique na tela: transição cinematográfica e depois abre
+  async arcOpen(): Promise<void> {
+    if (this.arcZooming) return;
+
+    const el = this.arcEl;
+    const cab = el?.querySelector('.cab') as HTMLElement | null;
+    const crt = el?.querySelector('.crt') as HTMLElement | null;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!el || !cab || !crt || reduced) { this.arcGo(); return; }
+
+    this.arcZooming = true;
+    this.arcPaused = true;
+
+    const it = this.arcFeatured[0];
+    const r = crt.getBoundingClientRect();
+    const c = cab.getBoundingClientRect();
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const ZOOM = 1.7;
+
+    // retângulo do CRT já com o zoom da câmera aplicado
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const hw = (r.width * ZOOM) / 2, hh = (r.height * ZOOM) / 2;
+    const from = `inset(${cy - hh}px ${vw - (cx + hw)}px ${vh - (cy + hh)}px ${cx - hw}px round 24px)`;
+    const to = 'inset(0px 0px 0px 0px round 0px)';
+
+    // painel que nasce sobre o CRT
+    const ov = document.createElement('div');
+    Object.assign(ov.style, {
+      position: 'fixed', inset: '0', zIndex: '9998', background: '#06060d',
+      overflow: 'hidden', clipPath: from, opacity: '0', pointerEvents: 'all'
+    });
+
+    const bg = document.createElement('div');
+    Object.assign(bg.style, { position: 'absolute', inset: '0', opacity: '.4', filter: 'blur(14px)', transform: 'scale(1.1)' });
+    if (it?.image) bg.style.background = `url(${JSON.stringify(it.image)}) center / cover`;
+
+    const lines = document.createElement('div');
+    Object.assign(lines.style, {
+      position: 'absolute', inset: '0',
+      background: 'repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 2px, transparent 2px 4px)'
+    });
+
+    const title = document.createElement('div');
+    title.textContent = it?.title ?? '';
+    Object.assign(title.style, {
+      position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)',
+      fontFamily: "'VT323', monospace", fontSize: 'clamp(48px, 9vw, 120px)', color: '#fff',
+      textTransform: 'uppercase', textAlign: 'center', textShadow: '4px 4px 0 #4c1d95', opacity: '0', padding: '0 5vw'
+    });
+
+    const flash = document.createElement('div');
+    Object.assign(flash.style, { position: 'absolute', inset: '0', background: '#fff', opacity: '0' });
+
+    ov.append(bg, lines, title, flash);
+    document.body.appendChild(ov);
+
+    // 1) câmera entra na tela
+    cab.style.transformOrigin = `${cx - c.left}px ${cy - c.top}px`;
+    cab.animate(
+      [{ transform: 'scale(1)' }, { transform: `scale(${ZOOM})` }],
+      { duration: 600, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' }
+    );
+    document.querySelectorAll('.rh-copy').forEach(n =>
+      (n as HTMLElement).animate(
+        [{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: 'translateX(-40px)' }],
+        { duration: 400, easing: 'ease-in', fill: 'forwards' }
+      )
+    );
+    ov.animate(
+      [{ opacity: 0 }, { opacity: 1 }],
+      { duration: 400, delay: 200, easing: 'ease-out', fill: 'forwards' }
+    );
+
+    // 2) a tela se expande até a janela inteira
+    await ov.animate(
+      [{ clipPath: from }, { clipPath: to }],
+      { duration: 650, delay: 500, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }
+    ).finished;
+
+    // título "liga" na tela
+    await title.animate(
+      [{ opacity: 0, transform: 'translate(-50%, -40%) scale(.9)' }, { opacity: 1, transform: 'translate(-50%, -50%) scale(1)' }],
+      { duration: 220, easing: 'steps(4, end)', fill: 'forwards' }
+    ).finished;
+
+    // 3) CRT desliga (colapsa numa linha) e acende (flash)
+    await Promise.all([
+      bg.animate([{ transform: 'scale(1.1)' }, { transform: 'scale(1.1, .004)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished,
+      title.animate([{ transform: 'translate(-50%, -50%) scale(1)' }, { transform: 'translate(-50%, -50%) scale(1, .004)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished
+    ]);
+    await flash.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' }).finished;
+
+    // 4) troca a rota por baixo e dissolve o painel
     this.arcGo();
-    return;
+    setTimeout(async () => {
+      await ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out', fill: 'forwards' }).finished;
+      ov.remove();
+    }, 250);
   }
-  this.arcZooming = true;
-  this.arcPaused = true;
 
-  const cab = el.querySelector('.cab') as HTMLElement | null;
-  cab?.animate(
-    [
-      { transform: 'scale(1)', opacity: 1, offset: 0 },
-      { transform: 'scale(4.5)', opacity: 1, offset: 0.7 },
-      { transform: 'scale(6)', opacity: 0, offset: 1 }
-    ],
-    { duration: 700, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' }
-  );
-  if (cab) cab.style.transformOrigin = '50% 36%';
-
-  const copy = document.querySelector('.rh-copy') as HTMLElement | null;
-  if (copy) copy.style.opacity = '0';
-
-  this.arcZoomTimer = setTimeout(() => this.arcGo(), 700);
-}
   // abre a página de fato
   arcGo(): void {
     const it = this.arcFeatured[0];
