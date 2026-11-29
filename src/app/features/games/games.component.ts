@@ -1,9 +1,10 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../environments/environments';
+import { RevealDirective, TiltDirective } from '../../shared/scroll-fx.directive';
 
 interface Game {
   id: number;
@@ -14,32 +15,43 @@ interface Game {
   fileUrl: string | null;
 }
 
+interface FilterChip {
+  value: string;
+  label: string;
+  count: number;
+}
+
 @Component({
   selector: 'app-games',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, RouterLinkActive, FormsModule, RevealDirective, TiltDirective],
   templateUrl: './games.component.html',
   styleUrls: ['./games.component.scss']
 })
 export class GamesComponent implements OnInit {
   games: Game[] = [];
   filteredGames: Game[] = [];
-  consoles: string[] = [];
+  filters: FilterChip[] = [{ value: 'TODOS', label: 'TODOS', count: 0 }];
   activeFilter = 'TODOS';
   searchQuery = '';
   loading = true;
   error = false;
   selectedGame: Game | null = null;
+  skeletons = Array.from({ length: 12 });
 
   constructor(private http: HttpClient, private cdr: ChangeDetectorRef) {}
 
-  ngOnInit() {
+  ngOnInit() { this.load(); }
+
+  load() {
+    this.loading = true;
+    this.error = false;
     this.http.get<{ success: boolean; data: Game[] }>(`${environment.apiUrl}/games`)
       .subscribe({
         next: (res) => {
           this.games = res.data;
-          this.filteredGames = res.data;
-          this.consoles = [...new Set(res.data.map(g => g.console))];
+          this.buildFilters();
+          this.applyFilters();
           this.loading = false;
           this.cdr.detectChanges();
         },
@@ -51,12 +63,39 @@ export class GamesComponent implements OnInit {
       });
   }
 
-  setFilter(console: string) {
-    this.activeFilter = console;
+  private buildFilters() {
+    const map = new Map<string, number>();
+    for (const g of this.games) map.set(g.console, (map.get(g.console) ?? 0) + 1);
+    const rest = [...map.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([value, count]) => ({ value, label: value.toUpperCase(), count }));
+    this.filters = [{ value: 'TODOS', label: 'TODOS', count: this.games.length }, ...rest];
+  }
+
+  get consolesCount(): number { return Math.max(this.filters.length - 1, 0); }
+
+  get hasActiveFilters(): boolean {
+    return this.activeFilter !== 'TODOS' || !!this.searchQuery.trim();
+  }
+
+  setFilter(value: string) {
+    this.activeFilter = value;
     this.applyFilters();
   }
 
-  onSearch() {
+  onSearchChange(value: string) {
+    this.searchQuery = value ?? '';
+    this.applyFilters();
+  }
+
+  clearSearch() {
+    this.searchQuery = '';
+    this.applyFilters();
+  }
+
+  clearFilters() {
+    this.searchQuery = '';
+    this.activeFilter = 'TODOS';
     this.applyFilters();
   }
 
@@ -65,12 +104,19 @@ export class GamesComponent implements OnInit {
     if (this.activeFilter !== 'TODOS') {
       result = result.filter(g => g.console === this.activeFilter);
     }
-    if (this.searchQuery.trim()) {
-      const q = this.searchQuery.toLowerCase();
-      result = result.filter(g => g.title.toLowerCase().includes(q));
+    const q = this.searchQuery.toLowerCase().trim();
+    if (q) {
+      result = result.filter(g => g.title.toLowerCase().includes(q) || g.console.toLowerCase().includes(q));
     }
     this.filteredGames = result;
     this.cdr.detectChanges();
+  }
+
+  trackGame = (_: number, g: Game) => g.id;
+  trackFilter = (_: number, f: FilterChip) => f.value;
+
+  onImgError(event: Event) {
+    (event.target as HTMLImageElement).src = 'assets/placeholder-game.png';
   }
 
   openModal(game: Game) { this.selectedGame = game; }

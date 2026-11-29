@@ -1,169 +1,203 @@
-﻿<div class="games-page">
+﻿<div class="library-wrapper">
 
-  <header class="games-hero">
-    <div class="hero-left">
-      <span class="hero-brand">▣ ARCHV.ROOMS</span>
-      <span class="hero-sep">//</span>
-      <span class="hero-page">BIBLIOTECA DE JOGOS</span>
-    </div>
-    <div class="hero-actions">
-      <a routerLink="/login" class="btn btn-ghost btn-sm">entrar</a>
-      <a routerLink="/register" class="btn btn-outline btn-sm">cadastrar</a>
-    </div>
-  </header>
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <nav class="sidebar-nav">
 
-  <div class="filter-bar" *ngIf="!loading && !error">
-    <div class="filter-left">
-      <span class="filter-icon">▼</span>
-      <span class="filter-label">filtrar_por_plataforma:</span>
-      <button
-        class="filter-btn"
-        [class.active]="activeFilter === 'TODOS'"
-        (click)="setFilter('TODOS')">todos</button>
-      <button
-        class="filter-btn"
-        *ngFor="let c of consoles"
-        [class.active]="activeFilter === c"
-        (click)="setFilter(c)">{{ c }}</button>
-    </div>
-    <div class="filter-right">
-      <span class="result-count">{{ filteredGames.length }} jogos_encontrados</span>
-    </div>
-  </div>
+      <a class="nav-btn" routerLink="/" data-label="Home" aria-label="Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+        </svg>
+      </a>
 
-  <div class="search-bar" *ngIf="!loading && !error">
-    <span class="search-icon">○</span>
-    <input
-      class="search-input"
-      type="text"
-      placeholder="BUSCAR_JOGO..."
-      [(ngModel)]="searchQuery"
-      (input)="onSearch()" />
-    <span class="search-clear" *ngIf="searchQuery" (click)="searchQuery = ''; onSearch()">✕</span>
-  </div>
+      <a class="nav-btn" routerLink="/games" routerLinkActive="active" data-label="Catálogo" aria-label="Catálogo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M3 10h18M3 14h12M3 18h8"/></svg>
+      </a>
 
-  <div class="library-body">
+      <a class="nav-btn" routerLink="/pricing" routerLinkActive="active" data-label="Planos" aria-label="Planos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+      </a>
 
-    <div class="state-container" *ngIf="loading">
-      <div class="loading-dots">
-        <span></span><span></span><span></span>
+      <a class="nav-btn" routerLink="/donate" routerLinkActive="donate-active" data-label="Apoiar" aria-label="Apoiar">
+        <svg class="heart-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
+          <path d="M12 21C12 21 3 14.5 3 8.5a4.5 4.5 0 0 1 9-0.5 4.5 4.5 0 0 1 9 .5c0 6-9 12.5-9 12.5z"/>
+        </svg>
+      </a>
+
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+
+    <header class="topbar">
+      <span class="topbar-brand">▣ ARCHV.ROOMS</span>
+      <div class="topbar-right">
+        <a class="btn-sm" routerLink="/login">entrar</a>
+        <a class="btn-sm btn-sm--solid" routerLink="/register">criar conta</a>
       </div>
-      <p class="loading-text">carregando...</p>
-    </div>
+    </header>
 
-    <div class="state-container" *ngIf="error && !loading">
-      <p class="error-text">⚠ ERRO AO CARREGAR JOGOS</p>
-      <a routerLink="/" class="btn btn-outline btn-sm">← voltar</a>
-    </div>
+    <div class="scroll-body">
 
-    <section class="games-grid" *ngIf="!loading && !error">
-      <div
-        class="game-card"
-        *ngFor="let game of filteredGames"
-        (click)="openModal(game)">
-        <div class="game-thumb">
-          <img [src]="game.image" [alt]="game.title" loading="lazy" />
-          <div class="card-scanline"></div>
-          <div class="card-overlay">
-            <span class="overlay-text">ver detalhes</span>
+      <!-- CABEÇALHO -->
+      <section class="lib-wrap lib-head">
+        <p class="lib-kicker"><span class="lib-led"></span>SELECT GAME</p>
+        <h1 class="lib-title">Catálogo de <span class="lib-hl">cartuchos</span></h1>
+
+        <ul class="lib-stats" *ngIf="!loading && !error && games.length > 0">
+          <li><b>{{ games.length }}</b> jogos</li>
+          <li><b>{{ consolesCount }}</b> consoles</li>
+        </ul>
+      </section>
+
+      <!-- TOOLBAR (fixa no topo ao rolar) -->
+      <div class="toolbar" *ngIf="!error">
+        <div class="lib-wrap toolbar-in">
+
+          <div class="toolbar-row">
+            <label class="search">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input class="search-input" type="text" placeholder="Buscar jogo ou console…"
+                     [ngModel]="searchQuery" (ngModelChange)="onSearchChange($event)"
+                     (keydown.escape)="clearSearch()" aria-label="Buscar jogo" />
+              <button class="search-clear" *ngIf="searchQuery" (click)="clearSearch()" aria-label="Limpar busca">✕</button>
+            </label>
           </div>
-          <span class="console-badge">{{ game.console }}</span>
-          <span class="card-lock" *ngIf="isLocked(game)">🔒</span>
+
+          <div class="toolbar-row toolbar-row--chips">
+            <div class="chips" role="group" aria-label="Filtrar por console">
+              <button class="chip" *ngFor="let f of filters; trackBy: trackFilter"
+                      [class.on]="activeFilter === f.value" (click)="setFilter(f.value)">
+                {{ f.label }}<small>{{ f.count }}</small>
+              </button>
+            </div>
+
+            <div class="toolbar-count">
+              <span>{{ filteredGames.length }} de {{ games.length }}</span>
+              <button class="link-btn" *ngIf="hasActiveFilters" (click)="clearFilters()">limpar filtros</button>
+            </div>
+          </div>
+
         </div>
-        <div class="game-info">
-          <span class="game-title">{{ game.title }}</span>
-          <div class="game-meta">
-            <span class="meta-item">{{ game.console }}</span>
+      </div>
+
+      <!-- CONTEÚDO -->
+      <section class="lib-wrap lib-body">
+
+        <!-- carregando -->
+        <div class="games-grid" *ngIf="loading" aria-busy="true">
+          <div class="card card--skel" *ngFor="let s of skeletons">
+            <div class="card-thumb"></div>
+            <div class="card-info"><i></i><i></i></div>
           </div>
         </div>
-      </div>
 
-      <div class="no-results" *ngIf="filteredGames.length === 0">
-        <p class="no-results-text">// nenhum jogo encontrado</p>
-      </div>
-    </section>
+        <!-- erro -->
+        <div class="state" *ngIf="error && !loading">
+          <span class="state-ico">!</span>
+          <h2 class="state-title">Falha ao carregar</h2>
+          <p class="state-sub">Não foi possível carregar o catálogo.</p>
+          <button class="px-btn px-btn--main" (click)="load()">▶ Tentar de novo</button>
+        </div>
 
-  </div>
+        <ng-container *ngIf="!loading && !error">
 
-  <footer class="games-footer" *ngIf="!loading && !error">
-    <p class="footer-text">// faça login para jogar qualquer título do catálogo</p>
-    <div class="footer-actions">
-      <a routerLink="/register" class="btn btn-outline btn-sm">criar conta grátis</a>
-      <a routerLink="/login" class="btn btn-ghost btn-sm">já tenho conta</a>
+          <!-- vazio -->
+          <div class="state" *ngIf="filteredGames.length === 0">
+            <span class="state-ico">?</span>
+            <h2 class="state-title">Nada encontrado</h2>
+            <p class="state-sub">Tente outro nome ou limpe os filtros.</p>
+            <button class="px-btn" *ngIf="hasActiveFilters" (click)="clearFilters()">Limpar filtros</button>
+          </div>
+
+          <!-- grade -->
+          <div class="games-grid" *ngIf="filteredGames.length > 0">
+            <div class="card-slot" *ngFor="let game of filteredGames; let i = index; trackBy: trackGame"
+                 appReveal [style.--i]="i % 6">
+              <article class="card" appTilt tabindex="0"
+                       [attr.aria-label]="'Ver detalhes de ' + game.title"
+                       (click)="openModal(game)" (keydown.enter)="openModal(game)">
+
+                <div class="card-thumb">
+                  <img [src]="game.image" [alt]="game.title" loading="lazy" draggable="false" (error)="onImgError($event)" />
+                  <span class="card-badge">{{ game.console }}</span>
+                  <span class="card-lock" *ngIf="isLocked(game)" aria-label="Requer plano">🔒</span>
+
+                  <div class="card-play"><span>▶ VER</span></div>
+                  <span class="card-glow"></span>
+                </div>
+
+                <div class="card-info">
+                  <h3 class="card-title">{{ game.title }}</h3>
+                  <div class="card-meta">
+                    <span>{{ game.console }}</span>
+                    <span>#{{ formatId(game.id) }}</span>
+                  </div>
+                </div>
+
+              </article>
+            </div>
+          </div>
+
+        </ng-container>
+      </section>
+
+      <!-- CTA -->
+      <section class="lib-wrap games-cta" *ngIf="!loading && !error">
+        <p class="cta-kicker">PRESS START</p>
+        <h2 class="cta-title">Crie sua conta e jogue.</h2>
+        <div class="cta-actions">
+          <a class="px-btn px-btn--main" routerLink="/register">▶ Criar conta grátis</a>
+          <a class="px-btn" routerLink="/login">Já tenho conta</a>
+        </div>
+      </section>
+
     </div>
-  </footer>
-
+  </main>
 </div>
 
 <!-- MODAL -->
 <div class="modal-backdrop" *ngIf="selectedGame" (click)="closeModal()">
-  <div class="modal-wrap" (click)="$event.stopPropagation()">
+  <div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="selectedGame.title" (click)="$event.stopPropagation()">
 
-    <div class="modal-topbar">
-      <div class="modal-topbar-left">
-        <span>▣ ARCHV.ROOMS</span>
-        <span class="modal-sep">//</span>
-        <span class="modal-page">game preview</span>
-      </div>
-      <button class="modal-close" (click)="closeModal()">✕ fechar</button>
+    <div class="modal-top">
+      <span class="modal-brand">▣ GAME PREVIEW</span>
+      <button class="modal-close" (click)="closeModal()" aria-label="Fechar">✕</button>
     </div>
 
-    <div class="artifact-layout">
-      <div class="artifact-left">
-        <div class="artifact-img-wrap">
-          <img [src]="selectedGame.image" [alt]="selectedGame.title" />
-          <div class="img-scanline"></div>
+    <div class="modal-body">
+
+      <div class="modal-left">
+        <div class="modal-cover">
+          <img [src]="selectedGame.image" [alt]="selectedGame.title" (error)="onImgError($event)" />
+          <span class="card-badge">{{ selectedGame.console }}</span>
         </div>
-        <div class="artifact-title-bar">
-          <span class="artifact-name">{{ selectedGame.title | uppercase }}</span>
-          <span class="artifact-id">#{{ formatId(selectedGame.id) }} · {{ selectedGame.console }}</span>
-        </div>
-        <div class="artifact-description">
-          <p class="desc-text">
-            Plataforma: {{ selectedGame.console }}.
-            Nível de acesso: {{ selectedGame.accessLevel }}.
-            Status: <span class="status-archived">arquivado</span>.
-          </p>
+        <h2 class="modal-title">{{ selectedGame.title }}</h2>
+        <p class="modal-id">#{{ formatId(selectedGame.id) }} · {{ selectedGame.console }}</p>
+      </div>
+
+      <div class="modal-right">
+        <ul class="meta">
+          <li><span>console</span><b>{{ selectedGame.console | uppercase }}</b></li>
+          <li><span>região</span><b>{{ getRegion(selectedGame.console) }}</b></li>
+          <li><span>formato</span><b>{{ getFormat(selectedGame.console) }}</b></li>
+          <li><span>acesso</span><b>nível {{ selectedGame.accessLevel }}</b></li>
+        </ul>
+
+        <div class="access">
+          <span class="access-ico">🔒</span>
+          <p class="access-title">Login necessário</p>
+          <p class="access-sub">Entre para jogar este título.</p>
+          <a class="px-btn px-btn--main" routerLink="/register" (click)="closeModal()">▶ Criar conta</a>
+          <a class="px-btn" routerLink="/login" (click)="closeModal()">Entrar</a>
         </div>
       </div>
 
-      <div class="artifact-right">
-        <div class="metadata-cluster">
-          <div class="metadata-header">
-            <span class="metadata-title">metadata</span>
-            <span class="metadata-badge">{{ selectedGame.id }}</span>
-          </div>
-          <div class="metadata-row">
-            <span class="meta-key">console</span>
-            <span class="meta-val">{{ selectedGame.console | uppercase }}</span>
-          </div>
-          <div class="metadata-row">
-            <span class="meta-key">região</span>
-            <span class="meta-val">{{ getRegion(selectedGame.console) }}</span>
-          </div>
-          <div class="metadata-row">
-            <span class="meta-key">formato</span>
-            <span class="meta-val">{{ getFormat(selectedGame.console) }}</span>
-          </div>
-          <div class="metadata-row">
-            <span class="meta-key">acesso</span>
-            <span class="meta-val">nível {{ selectedGame.accessLevel }}</span>
-          </div>
-          <div class="metadata-row">
-            <span class="meta-key">integridade</span>
-            <span class="meta-val verified">verificado</span>
-          </div>
-        </div>
-
-        <div class="access-panel">
-          <div class="access-icon">🔒</div>
-          <p class="access-title">login necessário</p>
-          <p class="access-sub">faça login para acessar o arquivo.</p>
-          <a routerLink="/register" class="btn btn-outline btn-sm" (click)="closeModal()">▶ criar conta</a>
-          <a routerLink="/login" class="btn btn-ghost btn-sm" (click)="closeModal()">entrar</a>
-        </div>
-      </div>
     </div>
-
   </div>
 </div>
