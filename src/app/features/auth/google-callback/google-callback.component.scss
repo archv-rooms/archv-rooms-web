@@ -1,0 +1,89 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap');
+
+$v:      #8b5cf6;
+$v-hi:   #c4b5fd;
+$v-deep: #4c1d95;
+$bg:     #0b0b12;
+$panel:  #12131d;
+$paper:  #f3efff;
+$dim:    #6f6a8f;
+$px:     'Press Start 2P', monospace;
+$big:    'VT323', monospace;
+$ease:   cubic-bezier(.2, .7, .2, 1);
+
+:host { display: block; }
+
+.gc {
+  position: relative; display: grid; place-items: center; width: 100%; height: 100vh; padding: 24px; overflow: hidden;
+  background: $bg; color: $paper;
+
+  // linhas de varredura bem sutis
+  &::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(#000, .22) 0 1px, transparent 1px 3px);
+  }
+  // brilho roxo ao fundo
+  &::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: min(720px, 90vw); height: 420px; transform: translate(-50%, -50%); pointer-events: none;
+    background: radial-gradient(ellipse, rgba($v, .22), transparent 70%);
+  }
+}
+
+.gc-box {
+  position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 30px; text-align: center;
+  animation: gcIn .5s $ease both;
+}
+
+.gc-brand { font-family: $px; font-size: 10px; letter-spacing: 1px; color: $dim; }
+
+.gc-title {
+  font-family: $big; font-weight: 400; font-size: clamp(56px, 9vw, 96px); line-height: .95; text-transform: uppercase;
+  color: $paper; text-shadow: 4px 4px 0 $v-deep;
+}
+.gc-cur { margin-left: .05em; color: $v-hi; animation: gcBlink 1s steps(1, end) infinite; }
+
+// barra de blocos: enche em passos e esvazia, em loop
+.gc-bar {
+  display: flex; gap: 6px; padding: 8px; background: $panel; border: 2px solid $v-hi; box-shadow: 4px 4px 0 $v-deep;
+  i {
+    width: 16px; height: 22px; background: rgba($v-hi, .15);
+    animation: gcBlock 3s steps(1, end) infinite; animation-delay: calc(var(--i) * .2s);
+  }
+}
+
+// mensagens empilhadas, uma por vez
+.gc-msgs {
+  display: grid; font-family: $px; font-size: 10px; line-height: 1.6; color: $v-hi; min-height: 16px;
+  span {
+    grid-area: 1 / 1; opacity: 0;
+    animation: gcMsg 3.6s steps(1, end) infinite;
+    &:nth-child(2) { animation-delay: 1.2s; }
+    &:nth-child(3) { animation-delay: 2.4s; }
+  }
+}
+
+@keyframes gcIn    { from { opacity: 0; transform: translateY(16px); } }
+@keyframes gcBlink { 50% { opacity: 0; } }
+@keyframes gcBlock {
+  0%   { background: rgba($v-hi, .15); }
+  1%   { background: $v; box-shadow: 0 0 10px rgba($v, .7); }
+  85%  { background: $v; box-shadow: 0 0 10px rgba($v, .7); }
+  86%  { background: rgba($v-hi, .15); box-shadow: none; }
+  100% { background: rgba($v-hi, .15); box-shadow: none; }
+}
+@keyframes gcMsg {
+  0%      { opacity: 1; }
+  33.3%   { opacity: 0; }
+  100%    { opacity: 0; }
+}
+
+@media (max-width: 480px) {
+  .gc-bar i { width: 12px; height: 18px; }
+  .gc-bar { gap: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+  .gc-bar i { background: $v; }
+  .gc-msgs span:first-child { opacity: 1; }
+}
