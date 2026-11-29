@@ -97,12 +97,9 @@
     </header>
 
     <div class="scroll-body">
-      <div class="scroll-progress"></div>
 
       <!-- HERO -->
       <section class="rh">
-        <div class="rh-px" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-
         <div class="rh-grid">
 
           <div class="rh-copy">
@@ -143,19 +140,19 @@
                         </div>
                         <div class="crt-meta">
                           <h3 class="crt-name">{{ it.title }}</h3>
-                          <span class="crt-go">▶ JOGAR<span class="blink">_</span></span>
+                          <span class="crt-go">▶ JOGAR_</span>
                         </div>
                         <i class="crt-timer"></i>
                       </div>
                     </ng-container>
 
-                    <p class="crt-empty" *ngIf="arcItems.length === 0">CARREGANDO<span class="blink">_</span></p>
+                    <p class="crt-empty" *ngIf="arcItems.length === 0">CARREGANDO_</p>
 
                     <div class="crt-thumbs">
                       <button class="crt-thumb" *ngFor="let it of arcItems; let i = index"
                               [class.on]="arcActive(i)" (mouseenter)="arcSelect(i)" (click)="arcSelect(i)"
                               [attr.aria-label]="it.title">
-                        <img *ngIf="it.image" [src]="it.image" [alt]="it.title" (error)="onImgError($event)" />
+                        <img *ngIf="it.image" [src]="it.image" [alt]="it.title" loading="lazy" decoding="async" (error)="onImgError($event)" />
                         <span *ngIf="!it.image">{{ it.title.slice(0, 3) }}</span>
                       </button>
                     </div>
@@ -171,7 +168,7 @@
 
               <div class="cab-coin">
                 <span class="coin-slot"><i></i></span>
-                <span class="coin-txt">INSERT<br>COIN<span class="blink">_</span></span>
+                <span class="coin-txt">INSERT<br>COIN_</span>
                 <span class="coin-slot"><i></i></span>
               </div>
 
@@ -180,8 +177,6 @@
           </div>
 
         </div>
-
-        <div class="rh-cue" aria-hidden="true">▼</div>
       </section>
 
       <!-- ESTANTE -->
@@ -196,11 +191,6 @@
 
         <div class="cf" *ngIf="!loadingGames && !gamesError && coverGames.length > 0" appReveal>
 
-          <div class="cf-amb">
-            <i *ngFor="let g of coverGames; let i = index" [class.on]="i === coverIndex"
-               [style.background-image]="'url(&quot;' + g.image + '&quot;)'"></i>
-          </div>
-
           <div class="cf-stage" #stage tabindex="0" [class.dragging]="coverDragging"
                (pointerdown)="onCoverDown($event)" (wheel)="onCoverWheel($event)" (keydown)="onCoverKey($event)">
 
@@ -209,12 +199,10 @@
                  [style.transform]="coverTf(i)"
                  [style.opacity]="coverOp(i)"
                  [style.z-index]="coverZ(i)"
-                 [style.filter]="coverFilter(i)"
                  [style.pointer-events]="coverOp(i) === 0 ? 'none' : 'auto'"
                  (click)="onCoverClick(i)">
               <div class="cf-face">
-                <img [src]="g.image" [alt]="g.title" draggable="false" (error)="onImgError($event)" />
-                <span class="cf-shine"></span>
+                <img [src]="g.image" [alt]="g.title" loading="lazy" decoding="async" draggable="false" (error)="onImgError($event)" />
               </div>
             </div>
 
