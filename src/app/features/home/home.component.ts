@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener, NgZone, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ChangeDetectorRef, HostListener, NgZone, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -7,6 +7,7 @@ import { environment } from '../../../environments/environments';
 import { AuthService } from '../../core/services/auth.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { RevealDirective } from '../../shared/scroll-fx.directive';
+import { initHomeFx, HomeFx } from './home-fx';
 
 interface Game {
   id: number;
@@ -37,7 +38,7 @@ interface PlatformsResponse {
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss']
 })
-export class HomeComponent implements OnInit, OnDestroy {
+export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   isLoggedIn = false;
   userName = '';
@@ -77,6 +78,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   private stageRaf = 0;
   private renderRaf = 0;
   private gamesTimer: any;
+  private fx?: HomeFx;
 
   jumpscareActive = false;
   jumpscareVideoUrl = '/videos/hihi.mp4';
@@ -94,12 +96,19 @@ export class HomeComponent implements OnInit, OnDestroy {
     private authService: AuthService,
     private cdr: ChangeDetectorRef,
     private notificationService: NotificationService,
-    private ngZone: NgZone
+    private ngZone: NgZone,
+    private host: ElementRef<HTMLElement>
   ) {}
 
   ngOnInit(): void {
     this.loadPlatforms();
     this.checkAuth();
+  }
+
+  ngAfterViewInit(): void {
+    this.ngZone.runOutsideAngular(() => {
+      this.fx = initHomeFx(this.host.nativeElement);
+    });
   }
 
   ngOnDestroy(): void {
@@ -111,6 +120,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     window.removeEventListener('pointermove', this.onWinMove);
     window.removeEventListener('pointerup', this.onWinUp);
     window.removeEventListener('pointercancel', this.onWinUp);
+    this.fx?.destroy();
   }
 
   private checkAuth(): void {
@@ -138,6 +148,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   logout(): void {
+    this.fx?.killShelf();
     clearTimeout(this.gamesTimer);
     this.authService.logout();
     this.isLoggedIn = false;
@@ -212,6 +223,7 @@ export class HomeComponent implements OnInit, OnDestroy {
         }
         this.loadingGames = false;
         this.cdr.detectChanges();
+        if (res.success) this.setupShelfFx();
       },
       error: (err) => {
         console.error(err);
@@ -219,6 +231,20 @@ export class HomeComponent implements OnInit, OnDestroy {
         this.loadingGames = false;
         this.cdr.detectChanges();
       }
+    });
+  }
+
+  // ── Efeito: estante fixa na tela, avança com a rolagem ──
+  private setupShelfFx(): void {
+    if (!this.fx || this.coverBase.length < 2) return;
+    const steps = Math.min(this.coverBase.length - 1, 12);
+    requestAnimationFrame(() => {
+      this.ngZone.runOutsideAngular(() => {
+        this.fx?.shelf(steps, (pos) => {
+          this.coverPos = pos;
+          this.queueRender();
+        });
+      });
     });
   }
 
