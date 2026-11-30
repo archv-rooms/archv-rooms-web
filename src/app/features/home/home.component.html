@@ -122,6 +122,7 @@
 
           <!-- MENU DE CONSOLES -->
           <div class="menu">
+
             <ul class="menu-list" *ngIf="heroPlats.length > 0">
               <li *ngFor="let p of heroPlats; let i = index; trackBy: trackPlat" [style.--i]="i">
                 <button class="menu-item" (click)="openPlatform(p)" [attr.aria-label]="'Abrir ' + p.name + ' na biblioteca, ' + p.count + ' títulos'">
@@ -140,14 +141,6 @@
 
         </div>
       </section>
-
-      <!-- CENAS (rolagem em cenas, pixel) -->
-      <app-home-scenes
-        [covers]="coverBase"
-        [total]="totalGames"
-        [loggedIn]="isLoggedIn"
-        (start)="onInitializeLink()">
-      </app-home-scenes>
 
       <!-- ESTANTE -->
       <section class="section cf-section" *ngIf="isLoggedIn">

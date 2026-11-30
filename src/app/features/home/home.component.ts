@@ -7,7 +7,6 @@ import { environment } from '../../../environments/environments';
 import { AuthService } from '../../core/services/auth.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { RevealDirective } from '../../shared/scroll-fx.directive';
-import { HomeScenesComponent } from './home-scenes/home-scenes.component';
 
 interface Game {
   id: number;
@@ -34,7 +33,7 @@ interface PlatformsResponse {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RevealDirective, HomeScenesComponent],
+  imports: [CommonModule, RevealDirective],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss']
 })
@@ -298,7 +297,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     return Math.max(0, Math.min(n - 1, Math.round(this.coverPos)));
   }
 
-  // Posição "real" (sem as cópias)
+  // Posição "real" (sem as cópias), usada no contador
   get coverRealIndex(): number {
     const b = this.coverBase.length;
     return b ? this.coverIndex % b : 0;
