@@ -263,7 +263,7 @@ button { font-family: inherit; }
 
 .cf-floor { position: absolute; left: 50%; bottom: 2%; width: calc(var(--w) * 1.5); height: 30px; transform: translateX(-50%); background: radial-gradient(ellipse, rgba($v, .55), transparent 70%); pointer-events: none; animation: glowPulse 4s ease-in-out infinite; }
 
-.cf-info { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: -18px; padding-bottom: 20px; text-align: center; }
+.cf-info { position: relative; display: flex; flex-direction: column; align-items: center; gap: 22px; margin-top: -18px; padding-bottom: 20px; text-align: center; }
 .cf-meta { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .cf-tags { display: flex; align-items: center; gap: 14px; }
 
@@ -294,8 +294,8 @@ button { font-family: inherit; }
 }
 
 .cf-title {
-  max-width: 720px; font-size: clamp(32px, 3.6vw, 48px); line-height: .95; color: #fff; text-shadow: 3px 3px 0 $v-deep;
-  animation: riseIn .4s steps(4, end) .1s both;
+  max-width: 720px; font-size: clamp(36px, 4vw, 54px); line-height: .95; color: #fff; text-shadow: 3px 3px 0 $v-deep;
+  animation: riseIn .4s steps(4, end) both;
 }
 .cf-actions { display: flex; align-items: center; gap: 18px; }
 .cf-skel { display: flex; justify-content: center; align-items: center; gap: 20px; height: 300px; i { width: 200px; height: 200px; background: $card; opacity: .6; } }

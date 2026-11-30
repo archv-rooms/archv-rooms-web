@@ -174,22 +174,15 @@
             <div class="cf-floor"></div>
           </div>
 
-          <div class="cf-info">
-            <ng-container *ngFor="let g of coverCurrentList; trackBy: trackGame">
-              <div class="cf-meta">
-                <div class="cf-tags">
-                  <span class="cf-badge">{{ g.console }}</span>
-                  <span class="cf-count">{{ pad(coverRealIndex + 1) }}/{{ pad(coverTotal) }}</span>
-                </div>
-                <h3 class="cf-title">{{ g.title }}</h3>
-              </div>
-            </ng-container>
+<div class="cf-info">
+  <ng-container *ngFor="let g of coverCurrentList; trackBy: trackGame">
+    <h3 class="cf-title">{{ g.title }}</h3>
+  </ng-container>
 
-            <div class="cf-actions">
-              <button class="px-btn px-btn--main px-btn--xl" (click)="coverCurrent && onGameClick(coverCurrent)">Jogar</button>
-            </div>
-          </div>
-        </div>
+  <div class="cf-actions">
+    <button class="px-btn px-btn--main px-btn--xl" (click)="coverCurrent && onGameClick(coverCurrent)">Jogar</button>
+  </div>
+</div>
 
         <p class="section-hint" *ngIf="!loadingGames && gamesError">falha ao carregar acervo.</p>
       </section>
