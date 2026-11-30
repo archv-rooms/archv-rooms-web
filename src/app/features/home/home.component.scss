@@ -33,11 +33,10 @@ button { font-family: inherit; }
   &::-webkit-scrollbar-thumb { background: $v-deep; border: 2px solid $bg; }
 }
 
-// Não pinta o rodapé enquanto está fora da tela
-// (a estante e o CTA ficam de fora porque o pin e o clip-path precisam deles sempre renderizados)
-.site-footer {
+// Não pinta o que está fora da tela (estante 3D, CTA e rodapé)
+.cf-section, .cta-section, .site-footer {
   content-visibility: auto;
-  contain-intrinsic-size: auto 200px;
+  contain-intrinsic-size: auto 640px;
 }
 
 // ── Sidebar ──
