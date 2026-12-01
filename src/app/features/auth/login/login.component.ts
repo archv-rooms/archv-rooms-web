@@ -21,7 +21,7 @@ export class LoginComponent implements OnInit {
   private http = inject(HttpClient);
 
   loginForm: FormGroup = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
+    identifier: ['', [Validators.required]],
     password: ['', [Validators.required, Validators.minLength(6)]]
   });
 
@@ -49,7 +49,13 @@ export class LoginComponent implements OnInit {
     this.unverifiedEmail = false;
     this.sessionConflict = false;
 
-    this.authService.login(this.loginForm.value).subscribe({
+    const identifier = this.loginForm.value.identifier.trim();
+    const password = this.loginForm.value.password;
+    const credentials = identifier.includes('@')
+      ? { email: identifier, password }
+      : { username: identifier, password };
+
+    this.authService.login(credentials).subscribe({
       next: () => {
         this.isLoading = false;
         const role = this.authService.getUserRole();

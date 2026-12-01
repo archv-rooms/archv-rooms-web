@@ -82,12 +82,12 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
 
 // Variante em grid (register): Nome + Username lado a lado
 .form--grid {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px;
   > * { grid-column: 1 / -1; }          // alertas, email, senha, botão = linha toda
   > .field--half { grid-column: auto; } // nome e username = meia linha
 }
 
-.field { display: flex; flex-direction: column; gap: 7px; animation: rise .45s $ease both; }
+.field { display: flex; flex-direction: column; gap: 7px; min-width: 0; animation: rise .45s $ease both; }
 .field:nth-child(1) { animation-delay: .12s; }
 .field:nth-child(2) { animation-delay: .18s; }
 .field:nth-child(3) { animation-delay: .24s; }
@@ -181,7 +181,7 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
 
 // celular: volta pra 1 coluna
 @media (max-width: 520px) {
-  .form--grid { grid-template-columns: 1fr; }
+  .form--grid { grid-template-columns: minmax(0, 1fr); }
   .form--grid > .field--half { grid-column: 1 / -1; }
 }
 
