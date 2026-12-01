@@ -41,7 +41,7 @@
         <div class="field">
           <label class="label" for="identifier">E-mail ou username</label>
           <div class="input-wrap" [class.invalid]="loginForm.get('identifier')?.invalid && loginForm.get('identifier')?.touched">
-            <input id="identifier" type="text" formControlName="identifier" class="input" placeholder="voce@email.com ou player_01" autocomplete="username" autocapitalize="none">
+            <input id="identifier" type="text" formControlName="identifier" class="input" autocomplete="username" autocapitalize="none">
           </div>
           <span class="err" *ngIf="loginForm.get('identifier')?.invalid && loginForm.get('identifier')?.touched">Informe seu e-mail ou username</span>
         </div>
@@ -52,7 +52,7 @@
             <a routerLink="/forgot" class="link">Esqueci a senha</a>
           </div>
           <div class="input-wrap" [class.invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
-            <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" class="input" placeholder="••••••" autocomplete="current-password">
+            <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" class="input" placeholder="" autocomplete="current-password">
             <button type="button" class="toggle" (click)="showPassword = !showPassword">{{ showPassword ? 'ocultar' : 'ver' }}</button>
           </div>
           <span class="err" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">Mínimo de 6 caracteres</span>
