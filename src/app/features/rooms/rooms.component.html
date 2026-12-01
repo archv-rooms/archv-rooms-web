@@ -204,13 +204,18 @@
       <div class="emu-head">
         <span class="emu-title">▣ {{ game?.title }}</span>
         <div class="emu-acts">
+          <button class="emu-btn" *ngIf="isLoggedIn" [class.emu-btn--on]="netplayMode" (click)="toggleNetplay()" aria-label="Modo online">
+            🌐 {{ netplayMode ? 'ONLINE: ON' : 'ONLINE' }}
+          </button>
           <button class="emu-btn" (click)="openSavePanel()" [disabled]="!emulatorReady" aria-label="Abrir saves">▣ Saves</button>
           <button class="ic" (click)="closeEmulator()" aria-label="Fechar emulador">✕</button>
         </div>
       </div>
 
       <div class="emu-stage">
-        <div id="game-container" class="emu-container"></div>
+        <iframe *ngIf="netplayMode && netplayHtml" id="netplay-frame" class="emu-frame"
+                [srcdoc]="netplayHtml" allow="autoplay; gamepad; fullscreen; microphone" allowfullscreen></iframe>
+        <div *ngIf="!netplayMode" id="game-container" class="emu-container"></div>
       </div>
 
       <!-- SAVES -->

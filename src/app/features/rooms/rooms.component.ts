@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, HostListener }
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { environment } from '../../../environments/environments';
 import { SaveService, SaveSlot } from '../../core/services/save.service';
 import { SessionService } from '../../core/services/session.service';
@@ -15,6 +16,10 @@ interface Game {
   accessLevel: number;
   planId?: number;
 }
+
+// ─── Netplay (mesmo servidor e versão do app) ───
+const NETPLAY_URL = 'https://archv-netplay-new.onrender.com';
+const EJS_NETPLAY_VERSION = '4.3.0-pre';
 
 // ─── Conversão do estado do emulador (Uint8Array <-> base64) ───
 
@@ -53,6 +58,7 @@ export class RoomsComponent implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
   private saveService = inject(SaveService);
   private sessionService = inject(SessionService);
+  private sanitizer = inject(DomSanitizer);
 
   game: Game | null = null;
   isLoading = true;
@@ -83,6 +89,10 @@ export class RoomsComponent implements OnInit, OnDestroy {
   emulatorReady = false;
   private ejsScript?: HTMLScriptElement;
   private startTimer: any;
+
+  // Netplay (modo online)
+  netplayMode = false;
+  netplayHtml: SafeHtml | null = null;
 
   // Save
   readonly slots = [1, 2, 3];
@@ -306,29 +316,115 @@ export class RoomsComponent implements OnInit, OnDestroy {
       }
     });
 
+    this.netplayMode = false;
+    this.netplayHtml = null;
     this.showEmulator = true;
     this.emulatorReady = false;
     this.cdr.detectChanges();
 
-    this.startTimer = setTimeout(() => {
-      this.teardownEmulator();
+    this.startTimer = setTimeout(() => this.startEmulator(), 100);
+  }
 
-      (window as any).EJS_player = '#game-container';
-      (window as any).EJS_core = this.getEmulatorCore();
-      (window as any).EJS_gameUrl = this.game!.fileUrl;
-      (window as any).EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
-      (window as any).EJS_startOnLoaded = true;
+  // Modo normal: EmulatorJS "stable" direto na página
+  private startEmulator(): void {
+    this.teardownEmulator();
 
-      (window as any).EJS_onGameStart = () => {
-        this.emulatorReady = true;
-        this.cdr.detectChanges();
-      };
+    (window as any).EJS_player = '#game-container';
+    (window as any).EJS_core = this.getEmulatorCore();
+    (window as any).EJS_gameUrl = this.game!.fileUrl;
+    (window as any).EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+    (window as any).EJS_startOnLoaded = true;
 
-      const script = document.createElement('script');
-      script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
-      document.body.appendChild(script);
-      this.ejsScript = script;
-    }, 100);
+    (window as any).EJS_onGameStart = () => {
+      this.emulatorReady = true;
+      this.cdr.detectChanges();
+    };
+
+    const script = document.createElement('script');
+    script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+    document.body.appendChild(script);
+    this.ejsScript = script;
+  }
+
+  // Liga/desliga o modo online (netplay)
+  toggleNetplay(): void {
+    if (!this.game?.fileUrl) return;
+
+    this.teardownEmulator();
+    this.emulatorReady = false;
+    this.showSavePanel = false;
+    this.netplayMode = !this.netplayMode;
+
+    if (this.netplayMode) {
+      this.netplayHtml = this.sanitizer.bypassSecurityTrustHtml(this.buildNetplayHtml());
+      this.cdr.detectChanges();
+    } else {
+      this.netplayHtml = null;
+      this.cdr.detectChanges();
+      this.startTimer = setTimeout(() => this.startEmulator(), 100);
+    }
+  }
+
+  // Página do iframe do modo online (igual ao buildHtml do app)
+  private buildNetplayHtml(): string {
+    const g = this.game!;
+    const core = JSON.stringify(this.getEmulatorCore(true));
+    const url = JSON.stringify(g.fileUrl || '').replace(/</g, '\\u003c');
+    const dataPath = `https://cdn.emulatorjs.org/${EJS_NETPLAY_VERSION}/data/`;
+
+    return `<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+  #game-container { width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div id="game-container"></div>
+<script>
+  window.EJS_player = '#game-container';
+  window.EJS_core = ${core};
+  window.EJS_gameUrl = ${url};
+  window.EJS_pathtodata = '${dataPath}';
+  window.EJS_startOnLoaded = true;
+  window.EJS_threads = false;
+  window.EJS_color = '#8E7CF0';
+
+  window.EJS_gameID = ${Number(g.id) || 1};
+  window.EJS_netplayServer = '${NETPLAY_URL}';
+  window.EJS_netplayICEServers = [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' }
+  ];
+
+  window.EJS_onGameStart = function () {
+    window.parent.postMessage('ejs-game-started', '*');
+  };
+</script>
+<script src="${dataPath}loader.js"></script>
+</body>
+</html>`;
+  }
+
+  // Pega o emulador certo (normal = página, online = dentro do iframe)
+  private getEjs(): any {
+    if (this.netplayMode) {
+      const frame = document.getElementById('netplay-frame') as HTMLIFrameElement | null;
+      return (frame?.contentWindow as any)?.EJS_emulator;
+    }
+    return (window as any).EJS_emulator;
+  }
+
+  @HostListener('window:message', ['$event'])
+  onFrameMessage(e: MessageEvent): void {
+    if (e.data !== 'ejs-game-started' || !this.netplayMode) return;
+    const frame = document.getElementById('netplay-frame') as HTMLIFrameElement | null;
+    if (e.source !== frame?.contentWindow) return;
+    this.emulatorReady = true;
+    this.cdr.detectChanges();
   }
 
   closeEmulator(): void {
@@ -337,6 +433,8 @@ export class RoomsComponent implements OnInit, OnDestroy {
     this.showEmulator = false;
     this.emulatorReady = false;
     this.showSavePanel = false;
+    this.netplayMode = false;
+    this.netplayHtml = null;
     this.cdr.detectChanges();
   }
 
@@ -406,7 +504,7 @@ export class RoomsComponent implements OnInit, OnDestroy {
 
   async saveToSlot(slot: number): Promise<void> {
     if (!this.game || this.isSaving) return;
-    const ejs = (window as any).EJS_emulator;
+    const ejs = this.getEjs();
     if (!ejs || !ejs.gameManager || typeof ejs.gameManager.getState !== 'function') {
       this.saveMessage = 'Emulador não pronto.';
       return;
@@ -444,7 +542,7 @@ export class RoomsComponent implements OnInit, OnDestroy {
 
   async loadFromSlot(slot: number): Promise<void> {
     if (!this.game) return;
-    const ejs = (window as any).EJS_emulator;
+    const ejs = this.getEjs();
     if (!ejs || !ejs.gameManager || typeof ejs.gameManager.loadState !== 'function') {
       this.saveMessage = 'Emulador não pronto.';
       return;
@@ -485,7 +583,8 @@ export class RoomsComponent implements OnInit, OnDestroy {
 
   // ─── Utilitários ─────────────────────────────────────────
 
-  getEmulatorCore(): string {
+  // netplay = true usa o mesmo core do app (ex.: Mega Drive = segaMD)
+  getEmulatorCore(netplay = false): string {
     const cores: Record<string, string> = {
       'NES': 'nes', 'SNES': 'snes9x', 'SFC': 'snes9x',
       'GBA': 'gba', 'GB': 'gambatte', 'GBC': 'gambatte',
@@ -493,7 +592,8 @@ export class RoomsComponent implements OnInit, OnDestroy {
       'PS1': 'pcsx_rearmed', 'PSX': 'pcsx_rearmed',
       'MD': 'genesis_plus_gx', 'MEGA DRIVE': 'genesis_plus_gx',
     };
-    return cores[this.game?.console?.toUpperCase() ?? ''] ?? 'nes';
+    const core = cores[this.game?.console?.toUpperCase() ?? ''] ?? 'nes';
+    return netplay && core === 'genesis_plus_gx' ? 'segaMD' : core;
   }
 
   getRegion(consoleName: string): string {
