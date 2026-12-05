@@ -1,69 +1,34 @@
-# Archv.rooms — Frontend
+<h1 align="center">Archv.Rooms</h1>
 
-Plataforma de acesso a jogos retro por assinatura. Desenvolvida com Angular + Node.js + Prisma + MySQL.
+<p align="center">
+  Um projeto de jogos retrô para descobrir clássicos, jogar no navegador e encontrar amigos.
+</p>
 
-## 🌐 URLs de Produção
+<p align="center">
+  <a href="https://archv-rooms-web.vercel.app/"><strong>Abrir o site</strong></a> ·
+  <a href="#por-dentro-do-projeto">Ver os repositórios</a>
+</p>
 
-| Serviço | URL |
-|---|---|
-| Frontend | *[Teste a plataforma](https://archv-rooms-web.vercel.app/)* |
-| Backend | `https://archv-rooms.onrender.com` |
+<img width="1440" height="806" alt="archv-rooms" src="https://github.com/user-attachments/assets/c5410831-a84d-41ae-9b7d-5d8ec93ff975" />
 
-## 🔑 Credenciais de Teste
+## O que é o Archv.Rooms?
 
-| Perfil | Email | Senha |
-|---|---|---|
-| Usuário comum | `teste@teste.com` | `123456` |
-| Administrador | `admin@teste.com` | `123456` |
+O Archv.Rooms reúne uma biblioteca de jogos retrô e uma comunidade em torno dela. Na versão web, dá para explorar o catálogo, abrir jogos no navegador e descobrir salas. O projeto também tem um aplicativo mobile e um serviço de jogo online que sincroniza partidas entre jogadores.
 
-> ⚠️ As credenciais acima são para o ambiente de testes. Não serão usadas em produção.
+## Por dentro do projeto
 
-## Mapa de Navegação
+| Área | Tecnologias | Código |
+| --- | --- | --- |
+| **Web** | Angular 21, TypeScript, SCSS, RxJS e Socket.IO Client | [archv-rooms-web](https://github.com/archv-rooms/archv-rooms-web) |
+| **Mobile** | React Native, Expo, TypeScript e React Navigation | [archv-rooms-mobile](https://github.com/archv-rooms/archv-rooms-mobile) |
+| **API** | Node.js, Express, Prisma, PostgreSQL, Swagger e Cloudinary | [archv-rooms-service](https://github.com/archv-rooms/archv-rooms-service) |
+| **Serviço NestJS** | NestJS, TypeScript, Prisma, PostgreSQL e Swagger | [archv-service-nest](https://github.com/archv-rooms/archv-service-nest) |
+| **Jogo online** | Node.js, Express e Socket.IO | [archv-netplay-new](https://github.com/archv-rooms/archv-netplay-new) |
 
-### Rotas públicas
-- `/` — Home com vitrine de jogos
-- `/login` — Login
-- `/register` — Cadastro
-- `/pricing` — Planos e preços
+## Login no celular
 
-### Rotas autenticadas (usuário logado)
-- `/library` — Biblioteca de jogos do usuário
-- `/rooms/:id` — Sala de jogo
-- `/profile` — Perfil do usuário
-- `/checkout/:planId` — Checkout de plano
+![Tela de entrada do Archv.Rooms no navegador de um celular, com os campos vazios](./assets/login-mobile.png)
 
-### Rotas administrativas (apenas admin)
-- `/admin` — Painel de administração
-  - **Games:** listar, criar, editar e excluir jogos
-  - **Users:** listar usuários e alterar roles
-  - **Categories:** CRUD de categorias
+## Acompanhe o projeto
 
-## ⚙️ Rodando Localmente
-
-### Frontend
-```bash
-npm install
-ng serve
-```
-Acesse: `http://localhost:4200`
-
-### Backend
-```bash
-npm install
-node src/server.js
-```
-API disponível em: `http://localhost:3000`
-
-### Banco de dados
-```bash
-npx prisma migrate dev
-npx prisma studio
-```
-
-## 🛠️ Stack
-
-- **Frontend:** Angular 21
-- **Backend:** Node.js + Express
-- **ORM:** Prisma
-- **Banco:** MySQL (Aiven) / SQLite (local)
-- **Deploy:** Vercel (frontend) + Render (backend)
+Para acompanhar mudanças ou sugerir melhorias, abra o repositório correspondente na tabela acima. Este perfil apresenta o projeto; as instruções de desenvolvimento ficam nos repositórios de cada parte.
