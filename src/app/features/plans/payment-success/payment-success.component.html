@@ -1,16 +1,16 @@
 <div class="success-wrapper">
   <div class="success-card">
     <div class="icon">✓</div>
-    <span class="eye">PAGAMENTO_CONFIRMADO</span>
-    <h1 class="title">Pagamento recebido!</h1>
+    <span class="eye">{{ "PAGAMENTO_CONFIRMADO" | t }}</span>
+    <h1 class="title">{{ "Pagamento recebido!" | t }}</h1>
     <p class="desc">
-      Seu pagamento via PIX foi confirmado pelo Mercado Pago.<br>
-      Seu acesso foi liberado automaticamente.<br>
-      Bem-vindo ao Archv Rooms!
+      {{ "Seu pagamento via PIX foi confirmado pelo Mercado Pago." | t }}<br>
+      {{ "Seu acesso foi liberado automaticamente." | t }}<br>
+      {{ "Bem-vindo ao Archv Rooms!" | t }}
     </p>
     <div class="actions">
-      <button class="btn btn-outline" (click)="navigate('/library')">ACESSAR BIBLIOTECA</button>
-      <button class="btn btn-outline" (click)="navigate('/profile')">VER PERFIL</button>
+      <button class="btn btn-outline" (click)="navigate('/library')">{{ "ACESSAR BIBLIOTECA" | t }}</button>
+      <button class="btn btn-outline" (click)="navigate('/profile')">{{ "VER PERFIL" | t }}</button>
     </div>
   </div>
   <div class="crt-overlay"></div>

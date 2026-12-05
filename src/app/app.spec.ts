@@ -1,23 +1,40 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { App } from './app';
 
-describe('App', () => {
+describe('Web shell accessibility', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [provideRouter([])],
     }).compileComponents();
   });
 
-  it('should create the app', () => {
+  it('offers a keyboard skip link to the routed content', () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const link = root.querySelector<HTMLAnchorElement>('a[href="#main-content"]');
+    expect(link).not.toBeNull();
+    expect(root.querySelector('#main-content router-outlet')).not.toBeNull();
+
+    const content = root.querySelector<HTMLElement>('#main-content')!;
+    const main = document.createElement('main');
+    main.scrollIntoView = () => {};
+    content.appendChild(main);
+    link?.click();
+
+    expect(document.activeElement).toBe(main);
+    expect(main.getAttribute('tabindex')).toBe('-1');
   });
 
-  it('should render title', async () => {
+  it('renders support as a real link with an accessible name on mobile', () => {
     const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, frontend');
+    fixture.detectChanges();
+    const link = fixture.nativeElement.querySelector('a.support-btn') as HTMLAnchorElement;
+    expect(new URL(link.href).searchParams.get('to')).toBe('contatoarchvrooms@gmail.com');
+    expect(link.getAttribute('aria-label')).toBeTruthy();
+    expect(link.getAttribute('rel')).toContain('noopener');
+    expect(link.hasAttribute('onclick')).toBe(false);
   });
 });

@@ -1,88 +1,88 @@
-<div class="auth-wrapper">
-  <div class="bg-grid"></div>
-  <div class="scanlines"></div>
+<main class="auth-wrapper" aria-labelledby="auth-title">
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
 
   <div class="auth-terminal">
 
     <div class="terminal-header">
-      <button class="back-btn" routerLink="/login">
-        <span class="back-arrow">←</span>
-        <span class="back-text">LOGIN</span>
-      </button>
+      <a class="back-btn" routerLink="/login">
+        <span class="back-arrow" aria-hidden="true">←</span>
+        <span class="back-text">{{ "LOGIN" | t }}</span>
+      </a>
       <span class="terminal-status">● SECURE</span>
     </div>
 
     <div class="auth-body">
 
       <div class="auth-header">
-        <div class="auth-icon">▶</div>
+        <div class="auth-icon" aria-hidden="true">▶</div>
         <div>
-          <h1 class="auth-title">NOVA SENHA</h1>
-          <p class="auth-subtitle">defina sua nova senha</p>
+          <h1 id="auth-title" class="auth-title">{{ "NOVA SENHA" | t }}</h1>
+          <p class="auth-subtitle">{{ "defina sua nova senha" | t }}</p>
         </div>
       </div>
 
-      <form [formGroup]="resetForm" (ngSubmit)="onSubmit()" class="auth-form" autocomplete="off">
+      <form [formGroup]="resetForm" (ngSubmit)="onSubmit()" class="auth-form" novalidate>
 
         <div class="field-group">
+          <label for="password">{{ 'Nova senha' | t }}</label>
           <div class="field-wrapper" [class.field-error]="resetForm.get('password')?.invalid && resetForm.get('password')?.touched">
-            <span class="field-icon">▒</span>
-            <input
+            <span class="field-icon" aria-hidden="true">▒</span>
+            <input id="password"
               type="password"
               formControlName="password"
               class="field-input"
-              placeholder="nova senha"
-              autocomplete="new-password"
-            >
+              [placeholder]="&quot;nova senha&quot; | t"
+              autocomplete="new-password" required [attr.aria-invalid]="resetForm.get('password')?.invalid && resetForm.get('password')?.touched" [attr.aria-describedby]="resetForm.get('password')?.invalid && resetForm.get('password')?.touched ? 'reset-password-error' : null">
           </div>
-          <span class="error-msg" *ngIf="resetForm.get('password')?.invalid && resetForm.get('password')?.touched">
-            ⚠ mínimo 6 caracteres
+          <span class="error-msg" *ngIf="resetForm.get('password')?.invalid && resetForm.get('password')?.touched" id="reset-password-error">
+            {{ "⚠ mínimo 6 caracteres" | t }}
           </span>
         </div>
 
         <div class="field-group">
+          <label for="confirmPassword">{{ 'Confirme sua senha' | t }}</label>
           <div class="field-wrapper" [class.field-error]="resetForm.get('confirmPassword')?.invalid && resetForm.get('confirmPassword')?.touched">
-            <span class="field-icon">▒</span>
-            <input
+            <span class="field-icon" aria-hidden="true">▒</span>
+            <input id="confirmPassword"
               type="password"
               formControlName="confirmPassword"
               class="field-input"
-              placeholder="confirmar senha"
-              autocomplete="new-password"
-            >
+              [placeholder]="&quot;confirmar senha&quot; | t"
+              autocomplete="new-password" required [attr.aria-invalid]="resetForm.get('confirmPassword')?.invalid && resetForm.get('confirmPassword')?.touched" [attr.aria-describedby]="resetForm.get('confirmPassword')?.invalid && resetForm.get('confirmPassword')?.touched ? 'reset-confirmPassword-error' : null">
           </div>
-          <span class="error-msg" *ngIf="resetForm.get('confirmPassword')?.invalid && resetForm.get('confirmPassword')?.touched">
-            ⚠ confirme sua senha
+          <span class="error-msg" *ngIf="resetForm.get('confirmPassword')?.invalid && resetForm.get('confirmPassword')?.touched" id="reset-confirmPassword-error">
+            {{ "⚠ confirme sua senha" | t }}
           </span>
         </div>
 
-        <div class="server-success" *ngIf="successMessage">
+        <div class="server-success" role="status" *ngIf="successMessage">
           <span class="success-tag">[OK]</span>
           {{ successMessage }}
         </div>
 
-        <div class="server-error" *ngIf="errorMessage">
+        <div class="server-error" role="alert" *ngIf="errorMessage">
           <span class="error-tag">[DENIED]</span>
           {{ errorMessage }}
         </div>
 
         <button type="submit" class="btn-submit" [disabled]="isLoading">
-          <span *ngIf="!isLoading">REDEFINIR SENHA ▶</span>
+          <span *ngIf="!isLoading">{{ "REDEFINIR SENHA ▶" | t }}</span>
           <span *ngIf="isLoading" class="loading-text">
-            SALVANDO <span class="dots">...</span>
+            {{ "SALVANDO" | t }} <span class="dots" aria-hidden="true">...</span>
           </span>
         </button>
 
       </form>
 
       <div class="auth-footer">
-        <p class="footer-text">lembrou a senha?</p>
+        <p class="footer-text">{{ "lembrou a senha?" | t }}</p>
         <a routerLink="/login" class="footer-link">
-          <span class="link-arrow">→</span>
-          <span class="link-text">VOLTAR AO LOGIN</span>
+          <span class="link-arrow" aria-hidden="true">→</span>
+          <span class="link-text">{{ "VOLTAR AO LOGIN" | t }}</span>
         </a>
       </div>
 
     </div>
   </div>
-</div>
+</main>

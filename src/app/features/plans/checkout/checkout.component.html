@@ -5,7 +5,7 @@
     <nav class="sidebar-nav">
 
       <!-- Home -->
-      <button class="nav-btn" title="Home" (click)="navigate('/home')">
+      <button class="nav-btn" [attr.title]="'Home' | t" (click)="navigate('/home')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
           <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
@@ -13,14 +13,14 @@
       </button>
 
       <!-- Biblioteca -->
-      <button class="nav-btn" title="Biblioteca" (click)="navigate('/library')">
+      <button class="nav-btn" [attr.title]="'Biblioteca' | t" (click)="navigate('/library')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <path d="M3 6h18M3 10h18M3 14h12M3 18h8"/>
         </svg>
       </button>
 
       <!-- Planos -->
-      <button class="nav-btn active" title="Planos" (click)="navigate('/pricing')">
+      <button class="nav-btn active" [attr.title]="'Planos' | t" (click)="navigate('/pricing')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="12" cy="12" r="3"/>
           <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
@@ -28,21 +28,21 @@
       </button>
 
       <!-- Apoiar -->
-      <button class="nav-btn" [class.donate-active]="isActive('/donate')" title="Apoiar" (click)="navigate('/donate')">
+      <button class="nav-btn" [class.donate-active]="isActive('/donate')" [attr.title]="'Apoiar' | t" (click)="navigate('/donate')">
         <svg class="heart-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 21C12 21 3 14.5 3 8.5a4.5 4.5 0 0 1 9-0.5 4.5 4.5 0 0 1 9 .5c0 6-9 12.5-9 12.5z"/>
         </svg>
       </button>
 
       <!-- Perfil (só quando logado) -->
-      <button class="nav-btn" title="Perfil" *ngIf="isLoggedIn" (click)="navigate('/profile')">
+      <button class="nav-btn" [attr.title]="'Perfil' | t" *ngIf="isLoggedIn" (click)="navigate('/profile')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="12" cy="8" r="4"/>
           <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
         </svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/friends')" title="Amigos" *ngIf="isLoggedIn" (click)="navigate('/friends')">
+      <button class="nav-btn" [class.active]="isActive('/friends')" [attr.title]="'Amigos' | t" *ngIf="isLoggedIn" (click)="navigate('/friends')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
           <path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/>
@@ -50,13 +50,13 @@
       </button>
 
       <!-- Leaderboard -->
-<button class="nav-btn" [class.active]="isActive('/leaderboard')" title="Leaderboard" *ngIf="isLoggedIn" (click)="navigate('/leaderboard')">
+<button class="nav-btn" [class.active]="isActive('/leaderboard')" [attr.title]="'Leaderboard' | t" *ngIf="isLoggedIn" (click)="navigate('/leaderboard')">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
   <path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/>
 </svg>
 </button>
 
-      <button class="nav-btn" title="Histórico" *ngIf="isLoggedIn" (click)="navigate('/history')">
+      <button class="nav-btn" [attr.title]="'Histórico' | t" *ngIf="isLoggedIn" (click)="navigate('/history')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
         </svg>
@@ -64,7 +64,7 @@
 
 
       <!-- Admin -->
-      <button class="nav-btn" title="Admin" *ngIf="isAdmin" (click)="navigate('/admin')">
+      <button class="nav-btn" [attr.title]="'Admin' | t" *ngIf="isAdmin" (click)="navigate('/admin')">
         <svg class="star-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 2l3 7h7l-6 4.5 2.3 7L12 17l-6.3 3.5L8 13 2 8.5h7z"/>
         </svg>
@@ -94,14 +94,14 @@
 
         <!-- LOADING -->
         <div class="state-screen" *ngIf="isLoadingPlan">
-          <span class="blink-text">▓▓▓░░ CARREGANDO...</span>
+          <span class="blink-text">{{ "▓▓▓░░ CARREGANDO..." | t }}</span>
         </div>
 
         <!-- ERRO -->
         <div class="state-screen" *ngIf="!isLoadingPlan && errorMessage">
-          <span class="err-label">ERRO</span>
-          <p class="err-msg">{{ errorMessage }}</p>
-          <button class="btn btn-ghost btn-sm" (click)="navigate('/pricing')">← VOLTAR</button>
+          <span class="err-label">{{ "ERRO" | t }}</span>
+          <p class="err-msg">{{ errorMessage | t }}</p>
+          <button class="btn btn-ghost btn-sm" (click)="navigate('/pricing')">{{ "← VOLTAR" | t }}</button>
         </div>
 
         <!-- CONTEÚDO -->
@@ -109,7 +109,7 @@
 
           <!-- PLANO -->
           <div class="card-section">
-            <span class="section-eye">PLANO SELECIONADO</span>
+            <span class="section-eye">{{ "PLANO SELECIONADO" | t }}</span>
             <div class="plan-name">{{ selectedPlan.name | uppercase }}</div>
             <p class="plan-desc">{{ selectedPlan.description }}</p>
           </div>
@@ -118,11 +118,11 @@
 
           <!-- PREÇO -->
           <div class="card-section price-section">
-            <span class="section-eye">COBRANÇA MENSAL</span>
+            <span class="section-eye">{{ "COBRANÇA MENSAL" | t }}</span>
             <div class="price-display">
               <span class="price-currency">R$</span>
               <span class="price-amount">{{ selectedPlan.price | number:'1.2-2' }}</span>
-              <span class="price-period">/mês</span>
+              <span class="price-period">{{ "/mês" | t }}</span>
             </div>
           </div>
 
@@ -130,24 +130,24 @@
 
           <!-- PAGAMENTO -->
           <div class="card-section">
-            <span class="section-eye">PAGAMENTO SEGURO VIA PIX</span>
+            <span class="section-eye">{{ "PAGAMENTO SEGURO VIA PIX" | t }}</span>
 
             <div class="pix-notice">
               <span class="notice-dot">ℹ</span>
-              <p>Você será redirecionado para o <strong>Mercado Pago</strong> para concluir o pagamento via Pix. Após a confirmação, seu acesso será liberado automaticamente.</p>
+              <p>{{ "Você será redirecionado para o" | t }} <strong>Mercado Pago</strong> {{ "para concluir o pagamento via Pix. Após a confirmação, seu acesso será liberado automaticamente." | t }}</p>
             </div>
 
             <div class="pix-row">
-              <span class="pix-label">VALOR</span>
+              <span class="pix-label">{{ "VALOR" | t }}</span>
               <span class="pix-value highlight">R$ {{ selectedPlan.price | number:'1.2-2' }}</span>
             </div>
             <div class="pix-row">
-              <span class="pix-label">MÉTODO</span>
+              <span class="pix-label">{{ "MÉTODO" | t }}</span>
               <span class="pix-value">PIX</span>
             </div>
             <div class="pix-row">
-              <span class="pix-label">LIBERAÇÃO</span>
-              <span class="pix-value">AUTOMÁTICA APÓS PAGAMENTO</span>
+              <span class="pix-label">{{ "LIBERAÇÃO" | t }}</span>
+              <span class="pix-value">{{ "AUTOMÁTICA APÓS PAGAMENTO" | t }}</span>
             </div>
           </div>
 
@@ -156,11 +156,11 @@
           <!-- AÇÕES -->
           <div class="card-actions">
             <button class="btn btn-ghost" (click)="navigate('/pricing')" [disabled]="isProcessing">
-              ← VOLTAR
+              {{ "← VOLTAR" | t }}
             </button>
             <button class="btn btn-outline" (click)="startCheckout()" [disabled]="isProcessing">
-              <span *ngIf="!isProcessing">▶ PAGAR COM PIX</span>
-              <span *ngIf="isProcessing">▓▓░░ AGUARDE...</span>
+              <span *ngIf="!isProcessing">{{ "▶ PAGAR COM PIX" | t }}</span>
+              <span *ngIf="isProcessing">{{ "▓▓░░ AGUARDE..." | t }}</span>
             </button>
           </div>
 

@@ -22,23 +22,23 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
 .auth {
   min-height: 100vh; min-height: 100dvh;
   display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-  background: $bg; color: $paper; font-family: 'Sora', system-ui, sans-serif;
+  background: var(--appearance-base, $bg); color: var(--appearance-text, $paper); font-family: 'Sora', system-ui, sans-serif;
 }
 
 // ── Lado esquerdo ──
 .aside {
   position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 40px 48px;
-  background-color: $panel;
+  background-color: var(--appearance-panel, $panel);
   background-image:
-    radial-gradient(circle at 15% 105%, rgba($v, .4), transparent 55%),
+    radial-gradient(circle at 15% 105%, color-mix(in srgb, var(--appearance-primary, $v) 40%, transparent), transparent 55%),
     radial-gradient(circle, rgba(#fff, .07) 1px, transparent 1.6px);
   background-size: auto, 28px 28px;
-  border-right: 2px solid rgba($v-hi, .15);
+  border-right: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 15%, transparent);
 }
 
 .back {
   align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: pointer;
-  font-family: $px; font-size: 8px; color: $paper; background: transparent; border: 2px solid $v-hi; box-shadow: 3px 3px 0 $v-deep;
+  font-family: $px; font-size: 8px; color: var(--appearance-text, $paper); background: transparent; border: 2px solid var(--appearance-accent, $v-hi); box-shadow: 3px 3px 0 $v-deep;
   transition: transform .12s, box-shadow .12s;
   .arr { display: inline-block; transition: transform .15s; }
   &:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 $v-deep; .arr { transform: translateX(-3px); } }
@@ -47,11 +47,11 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
 }
 
 .aside-body { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
-.brand { font-family: $px; font-size: 10px; letter-spacing: 1px; color: $muted; }
+.brand { font-family: $px; font-size: 10px; letter-spacing: 1px; color: var(--appearance-muted, $muted); }
 .aside-title {
   font-family: $big; font-weight: 400; text-transform: uppercase; font-size: clamp(64px, 7.4vw, 118px); line-height: .9; letter-spacing: 1px;
-  color: $paper; text-shadow: 4px 4px 0 $v-deep; margin: 0;
-  .cursor { color: $v-hi; animation: blink 1s steps(2) infinite; }
+  color: var(--appearance-text, $paper); text-shadow: 4px 4px 0 $v-deep; margin: 0;
+  .cursor { color: var(--appearance-accent, $v-hi); animation: blink 1s steps(2) infinite; }
 }
 
 // cartucho: cai e depois flutua (só transform)
@@ -64,16 +64,16 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
 
 .card {
   width: 100%; max-width: 420px; padding: 36px 32px 28px;
-  background: $panel; border: 3px solid #fff; box-shadow: 8px 8px 0 $v-deep;
+  background: var(--appearance-panel, $panel); border: 3px solid #fff; box-shadow: 8px 8px 0 $v-deep;
   animation: cardIn .5s $ease both;
 }
 .card--wide { max-width: 480px; }
 .card-head { margin-bottom: 28px; }
 .title {
   margin: 0; font-family: $big; font-weight: 400; text-transform: uppercase; font-size: 60px; line-height: .9; letter-spacing: 1px;
-  color: $paper; text-shadow: 3px 3px 0 $v-deep;
+  color: var(--appearance-text, $paper); text-shadow: 3px 3px 0 $v-deep;
 }
-.sub { margin: 10px 0 0; font-size: 14px; color: $muted; }
+.sub { margin: 10px 0 0; font-size: 14px; color: var(--appearance-muted, $muted); }
 
 .form { display: flex; flex-direction: column; gap: 18px; }
 
@@ -90,36 +90,36 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
 .field:nth-child(3) { animation-delay: .24s; }
 .field:nth-child(4) { animation-delay: .30s; }
 
-.label { font-family: $big; font-size: 21px; letter-spacing: 1.5px; text-transform: uppercase; color: $v-hi; line-height: 1; }
+.label { font-family: $big; font-size: 21px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--appearance-accent, $v-hi); line-height: 1; }
 .label-row { display: flex; align-items: baseline; justify-content: space-between; }
 
 .input-wrap {
-  display: flex; align-items: center; background: $bg; border: 2px solid rgba($v-hi, .3);
+  display: flex; align-items: center; background: var(--appearance-base, $bg); border: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 30%, transparent);
   transition: border-color .15s, box-shadow .15s;
   &:focus-within { border-color: #fff; box-shadow: 4px 4px 0 $v-deep; }
-  &.invalid { border-color: $red; box-shadow: 4px 4px 0 $red-deep; }
+  &.invalid { border-color: var(--appearance-error, $red); box-shadow: 4px 4px 0 $red-deep; }
 }
 .input {
-  flex: 1; min-width: 0; padding: 14px; background: transparent; border: 0; outline: 0; color: $paper;
+  flex: 1; min-width: 0; padding: 14px; background: transparent; border: 0; outline: 0; color: var(--appearance-text, $paper);
   font-family: 'Sora', sans-serif; font-size: 15px;
-  &::placeholder { color: $dim; }
-  &:-webkit-autofill { -webkit-box-shadow: 0 0 0 100px $bg inset; -webkit-text-fill-color: $paper; }
+  &::placeholder { color: var(--appearance-muted, $dim); }
+  &:-webkit-autofill { -webkit-box-shadow: 0 0 0 100px $bg inset; -webkit-text-fill-color: var(--appearance-text, $paper); }
 }
 .toggle {
   padding: 0 14px; align-self: stretch; cursor: pointer; background: transparent; border: 0;
-  font-family: $big; font-size: 19px; letter-spacing: 1px; color: $dim; transition: color .15s;
-  &:hover { color: #fff; }
+  font-family: $big; font-size: 19px; letter-spacing: 1px; color: var(--appearance-muted, $dim); transition: color .15s;
+  &:hover { color: var(--appearance-text, #fff); }
 }
-.err { font-size: 12px; color: $red; }
+.err { font-size: 12px; color: var(--appearance-error, $red); }
 
-.alert { padding: 12px 14px; font-size: 13px; line-height: 1.5; border: 2px solid; animation: rise .3s $ease both; small { display: block; margin-top: 6px; font-size: 12px; color: $muted; } }
-.alert--error { color: $red;   border-color: $red;   background: rgba($red, .08); }
-.alert--ok    { color: $green; border-color: $green; background: rgba($green, .08); }
-.alert--warn  { color: $amber; border-color: $amber; background: rgba($amber, .08); }
+.alert { padding: 12px 14px; font-size: 13px; line-height: 1.5; border: 2px solid; animation: rise .3s $ease both; small { display: block; margin-top: 6px; font-size: 12px; color: var(--appearance-muted, $muted); } }
+.alert--error { color: var(--appearance-error, $red);   border-color: var(--appearance-error, $red);   background: color-mix(in srgb, var(--appearance-error, $red) 8%, transparent); }
+.alert--ok    { color: var(--appearance-success, $green); border-color: var(--appearance-success, $green); background: color-mix(in srgb, var(--appearance-success, $green) 8%, transparent); }
+.alert--warn  { color: var(--appearance-warning, $amber); border-color: var(--appearance-warning, $amber); background: color-mix(in srgb, var(--appearance-warning, $amber) 8%, transparent); }
 
 .btn {
   position: relative; overflow: hidden; width: 100%; margin-top: 4px; padding: 18px 20px; cursor: pointer;
-  font-family: $px; font-size: 11px; color: #fff; background: $v; border: 2px solid #fff; box-shadow: 4px 4px 0 $v-deep;
+  font-family: $px; font-size: 11px; color: #fff; background: var(--appearance-primary, $v); border: 2px solid #fff; box-shadow: 4px 4px 0 $v-deep;
   transition: transform .12s, box-shadow .12s;
   &::after {
     content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -134,8 +134,8 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
 .dots { display: inline-block; animation: blink .9s steps(3, end) infinite; }
 
 .divider {
-  display: flex; align-items: center; gap: 14px; margin: 22px 0 18px; font-family: $big; font-size: 18px; color: $dim; text-transform: uppercase;
-  &::before, &::after { content: ''; flex: 1; border-top: 2px dashed rgba($v-hi, .2); }
+  display: flex; align-items: center; gap: 14px; margin: 22px 0 18px; font-family: $big; font-size: 18px; color: var(--appearance-muted, $dim); text-transform: uppercase;
+  &::before, &::after { content: ''; flex: 1; border-top: 2px dashed color-mix(in srgb, var(--appearance-accent, $v-hi) 20%, transparent); }
 }
 
 .btn-google {
@@ -148,13 +148,13 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
 }
 
 .link {
-  font-family: $big; font-size: 19px; letter-spacing: 1px; color: $v-hi; text-decoration: none; cursor: pointer;
-  background-image: linear-gradient($v, $v); background-size: 0 2px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size .25s $ease, color .15s;
-  &:hover { color: #fff; background-size: 100% 2px; }
+  font-family: $big; font-size: 19px; letter-spacing: 1px; color: var(--appearance-accent, $v-hi); text-decoration: none; cursor: pointer;
+  background-image: linear-gradient(var(--appearance-primary, $v), var(--appearance-primary, $v)); background-size: 0 2px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size .25s $ease, color .15s;
+  &:hover { color: var(--appearance-text, #fff); background-size: 100% 2px; }
   &:focus-visible { outline: 2px dashed #fff; outline-offset: 3px; }
-  &--strong { color: #fff; font-size: 21px; }
+  &--strong { color: var(--appearance-text, #fff); font-size: 21px; }
 }
-.foot { margin: 24px 0 0; text-align: center; font-size: 13px; color: $dim; }
+.foot { margin: 24px 0 0; text-align: center; font-size: 13px; color: var(--appearance-muted, $dim); }
 
 // ── Animações (só transform e opacity, em elementos pequenos) ──
 @keyframes cardIn { from { opacity: 0; transform: translateY(24px); } }
@@ -166,7 +166,7 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
 // ── Responsivo ──
 @media (max-width: 860px) {
   .auth { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .aside { flex-direction: row; align-items: center; justify-content: space-between; padding: 16px 20px; border-right: 0; border-bottom: 2px solid rgba($v-hi, .15); }
+  .aside { flex-direction: row; align-items: center; justify-content: space-between; padding: 16px 20px; border-right: 0; border-bottom: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 15%, transparent); }
   .aside-title, .cart { display: none; }
   .panel { padding: 24px 16px 40px; align-items: start; }
   .card { padding: 28px 22px 24px; }

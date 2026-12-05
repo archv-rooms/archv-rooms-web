@@ -1,0 +1,25 @@
+/* Include after src/styles.scss so navigation focus wins over generic resets. */
+:where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--archv-keyboard-focus, #a78bfa);
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  :where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto;
+  }
+
+  /* Decorative effects must never gate content. Keep functional indicators. */
+  app-theme-effects,
+  app-page-runner,
+  .auth .cursor,
+  .auth .dots {
+    display: none !important;
+  }
+}

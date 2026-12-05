@@ -3,16 +3,16 @@
 
     <span class="gc-brand">▣ ARCHV.ROOMS</span>
 
-    <h1 class="gc-title">Autenticando<span class="gc-cur">_</span></h1>
+    <h1 class="gc-title">{{ "Autenticando" | t }}<span class="gc-cur">_</span></h1>
 
     <div class="gc-bar" aria-hidden="true">
       <i *ngFor="let b of blocks; let i = index" [style.--i]="i"></i>
     </div>
 
     <p class="gc-msgs" aria-hidden="true">
-      <span>lendo cartucho...</span>
-      <span>soprando a poeira...</span>
-      <span>abrindo a sala...</span>
+      <span>{{ "lendo cartucho..." | t }}</span>
+      <span>{{ "soprando a poeira..." | t }}</span>
+      <span>{{ "abrindo a sala..." | t }}</span>
     </p>
 
   </div>

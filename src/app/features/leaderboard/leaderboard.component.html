@@ -4,35 +4,35 @@
   <aside class="sidebar">
     <nav class="sidebar-nav">
 
-      <button class="nav-btn" [class.active]="isActive('/home')" data-label="Home" aria-label="Home" (click)="onHomeIconClick()">
+      <button class="nav-btn" [class.active]="isActive('/home')" [attr.data-label]="'Home' | t" [attr.aria-label]="'Home' | t" (click)="onHomeIconClick()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
           <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
         </svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/library')" data-label="Biblioteca" aria-label="Biblioteca" (click)="navigate('/library')">
+      <button class="nav-btn" [class.active]="isActive('/library')" [attr.data-label]="'Biblioteca' | t" [attr.aria-label]="'Biblioteca' | t" (click)="navigate('/library')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M3 10h18M3 14h12M3 18h8"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/pricing')" data-label="Planos" aria-label="Planos" (click)="navigate('/pricing')">
+      <button class="nav-btn" [class.active]="isActive('/pricing')" [attr.data-label]="'Planos' | t" [attr.aria-label]="'Planos' | t" (click)="navigate('/pricing')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="12" cy="12" r="3"/>
           <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
         </svg>
       </button>
 
-      <button class="nav-btn" [class.donate-active]="isActive('/donate')" data-label="Apoiar" aria-label="Apoiar" (click)="navigate('/donate')">
+      <button class="nav-btn" [class.donate-active]="isActive('/donate')" [attr.data-label]="'Apoiar' | t" [attr.aria-label]="'Apoiar' | t" (click)="navigate('/donate')">
         <svg class="heart-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 21C12 21 3 14.5 3 8.5a4.5 4.5 0 0 1 9-0.5 4.5 4.5 0 0 1 9 .5c0 6-9 12.5-9 12.5z"/>
         </svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/profile')" data-label="Perfil" aria-label="Perfil" *ngIf="isLoggedIn" (click)="navigate('/profile')">
+      <button class="nav-btn" [class.active]="isActive('/profile')" [attr.data-label]="'Perfil' | t" [attr.aria-label]="'Perfil' | t" *ngIf="isLoggedIn" (click)="navigate('/profile')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/friends')" data-label="Amigos" aria-label="Amigos" *ngIf="isLoggedIn" (click)="navigate('/friends')">
+      <button class="nav-btn" [class.active]="isActive('/friends')" [attr.data-label]="'Amigos' | t" [attr.aria-label]="'Amigos' | t" *ngIf="isLoggedIn" (click)="navigate('/friends')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
           <path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/>
@@ -43,11 +43,11 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/history')" data-label="Histórico" aria-label="Histórico" *ngIf="isLoggedIn" (click)="navigate('/history')">
+      <button class="nav-btn" [class.active]="isActive('/history')" [attr.data-label]="'Histórico' | t" [attr.aria-label]="'Histórico' | t" *ngIf="isLoggedIn" (click)="navigate('/history')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/admin')" data-label="Admin" aria-label="Admin" *ngIf="isAdmin" (click)="navigate('/admin')">
+      <button class="nav-btn" [class.active]="isActive('/admin')" [attr.data-label]="'Admin' | t" [attr.aria-label]="'Admin' | t" *ngIf="isAdmin" (click)="navigate('/admin')">
         <svg class="star-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 2l3 7h7l-6 4.5 2.3 7L12 17l-6.3 3.5L8 13 2 8.5h7z"/>
         </svg>
@@ -71,19 +71,19 @@
               <span class="user-caret" [class.open]="menuOpen">▾</span>
             </button>
             <div class="user-drop" *ngIf="menuOpen" role="menu" (click)="$event.stopPropagation()">
-              <button role="menuitem" (click)="go('/profile')">Perfil</button>
-              <button role="menuitem" (click)="go('/history')">Histórico</button>
-              <button role="menuitem" (click)="go('/friends')">Amigos</button>
-              <button role="menuitem" *ngIf="isAdmin" (click)="go('/admin')">Admin</button>
+              <button role="menuitem" (click)="go('/profile')">{{ 'Perfil' | t }}</button>
+              <button role="menuitem" (click)="go('/history')">{{ 'Histórico' | t }}</button>
+              <button role="menuitem" (click)="go('/friends')">{{ 'Amigos' | t }}</button>
+              <button role="menuitem" *ngIf="isAdmin" (click)="go('/admin')">{{ 'Admin' | t }}</button>
               <hr />
-              <button role="menuitem" class="danger" (click)="menuOpen = false; logout()">Sair</button>
+              <button role="menuitem" class="danger" (click)="menuOpen = false; logout()">{{ 'Sair' | t }}</button>
             </div>
           </div>
         </ng-container>
 
         <ng-container *ngIf="!isLoggedIn">
-          <button class="btn-sm" (click)="navigate('/login')">entrar</button>
-          <button class="btn-sm btn-sm--solid" (click)="navigate('/register')">criar conta</button>
+          <button class="btn-sm" (click)="navigate('/login')">{{ 'entrar' | t }}</button>
+          <button class="btn-sm btn-sm--solid" (click)="navigate('/register')">{{ 'criar conta' | t }}</button>
         </ng-container>
 
       </div>
@@ -93,22 +93,22 @@
 
       <!-- CABEÇALHO -->
       <section class="lb-wrap lb-head">
-        <p class="lb-kicker"><span class="lb-led"></span>HIGH SCORES</p>
-        <h1 class="lb-title">Placar <span class="lb-hl">global</span></h1>
-        <p class="lb-sub">Quem passou mais tempo dentro dos jogos. Sobe no ranking jogando.</p>
+        <p class="lb-kicker"><span class="lb-led"></span>{{ "HIGH SCORES" | t }}</p>
+        <h1 class="lb-title">{{ "Placar" | t }} <span class="lb-hl">global</span></h1>
+        <p class="lb-sub">{{ "Quem passou mais tempo dentro dos jogos. Sobe no ranking jogando." | t }}</p>
       </section>
 
       <!-- FILTRO (fixo no topo ao rolar) -->
       <div class="toolbar">
         <div class="lb-wrap toolbar-in">
           <label class="select">
-            <span>JOGO</span>
-            <select (change)="onGameFilterChange($event)" [disabled]="isLoadingGames()" aria-label="Filtrar por jogo">
-              <option value="">Todos os jogos</option>
+            <span>{{ "JOGO" | t }}</span>
+            <select (change)="onGameFilterChange($event)" [disabled]="isLoadingGames()" [attr.aria-label]="&quot;Filtrar por jogo&quot; | t">
+              <option value="">{{ "Todos os jogos" | t }}</option>
               <option *ngFor="let game of games(); trackBy: trackById" [value]="game.id" [selected]="selectedGameId() === game.id">{{ game.title }}</option>
             </select>
           </label>
-          <button class="link-btn" *ngIf="selectedGameId() !== undefined" (click)="clearGameFilter()">limpar filtro</button>
+          <button class="link-btn" *ngIf="selectedGameId() !== undefined" (click)="clearGameFilter()">{{ "limpar filtro" | t }}</button>
         </div>
       </div>
 
@@ -117,20 +117,20 @@
 
         <!-- RANKING -->
         <div class="card" appReveal>
-          <h3 class="card-title">Ranking <small>top 50</small></h3>
+          <h3 class="card-title">{{ "Ranking" | t }} <small>top 50</small></h3>
 
           <div class="skel" *ngIf="isLoadingRanking()" aria-busy="true"><i></i><i></i><i></i><i></i><i></i></div>
 
           <div class="state" *ngIf="!isLoadingRanking() && rankingError()">
             <span class="state-ico">!</span>
-            <b>Falha ao carregar</b>
-            <button class="px-btn px-btn--main px-btn--sm" (click)="loadRanking()">▶ Tentar de novo</button>
+            <b>{{ "Falha ao carregar" | t }}</b>
+            <button class="px-btn px-btn--main px-btn--sm" (click)="loadRanking()">{{ "▶ Tentar de novo" | t }}</button>
           </div>
 
           <div class="state" *ngIf="!isLoadingRanking() && !rankingError() && ranking().length === 0">
             <span class="state-ico">?</span>
-            <b>Ninguém no ranking ainda</b>
-            <small>Jogue uma partida para aparecer aqui.</small>
+            <b>{{ "Ninguém no ranking ainda" | t }}</b>
+            <small>{{ "Jogue uma partida para aparecer aqui." | t }}</small>
           </div>
 
           <ng-container *ngIf="!isLoadingRanking() && !rankingError() && ranking().length > 0">
@@ -161,7 +161,7 @@
                 <div class="rank-info">
                   <span class="rank-name">
                     {{ r.entry.username }}
-                    <span class="you" *ngIf="isCurrentUser(r.entry.userId)">VOCÊ</span>
+                    <span class="you" *ngIf="isCurrentUser(r.entry.userId)">{{ "VOCÊ" | t }}</span>
                   </span>
                   <span class="rank-game" *ngIf="r.entry.gameName">{{ r.entry.gameName }}</span>
                 </div>
@@ -174,19 +174,19 @@
 
         <!-- PARTIDAS RECENTES -->
         <div class="card" appReveal [style.--i]="1">
-          <h3 class="card-title">Partidas recentes</h3>
+          <h3 class="card-title">{{ "Partidas recentes" | t }}</h3>
 
           <div class="skel" *ngIf="isLoadingHistory()" aria-busy="true"><i></i><i></i><i></i></div>
 
           <div class="state" *ngIf="!isLoadingHistory() && historyError()">
             <span class="state-ico">!</span>
-            <b>Falha ao carregar</b>
-            <button class="px-btn px-btn--main px-btn--sm" (click)="loadHistory()">▶ Tentar de novo</button>
+            <b>{{ "Falha ao carregar" | t }}</b>
+            <button class="px-btn px-btn--main px-btn--sm" (click)="loadHistory()">{{ "▶ Tentar de novo" | t }}</button>
           </div>
 
           <div class="state" *ngIf="!isLoadingHistory() && !historyError() && history().length === 0">
             <span class="state-ico">?</span>
-            <b>Nenhuma partida registrada</b>
+            <b>{{ "Nenhuma partida registrada" | t }}</b>
           </div>
 
           <div class="hist-list" *ngIf="!isLoadingHistory() && !historyError() && history().length > 0">
@@ -200,7 +200,7 @@
               <div class="hist-bot">
                 <button class="hist-user" (click)="openPlayerProfile(match.username, $event)">{{ match.username }}</button>
                 <span class="hist-date">{{ match.playedAt | date:'dd/MM/yyyy HH:mm' }}</span>
-                <span class="hist-go">▶ JOGAR</span>
+                <span class="hist-go">{{ "▶ JOGAR" | t }}</span>
               </div>
             </div>
           </div>
@@ -213,15 +213,15 @@
         <div class="footer-inner">
           <div class="footer-brand-block">
             <span class="footer-brand">▣ ARCHV.ROOMS</span>
-            <span class="footer-tagline">preservando a história dos games</span>
+            <span class="footer-tagline">{{ "preservando a história dos games" | t }}</span>
           </div>
           <div class="footer-links">
-            <span class="footer-link" (click)="navigate('/home')">home</span>
-            <span class="footer-link" (click)="navigate('/library')">biblioteca</span>
-            <span class="footer-link" (click)="navigate('/pricing')">planos</span>
-            <span class="footer-link" (click)="navigate('/about')">sobre</span>
-            <span class="footer-link" (click)="navigate('/terms')">termos</span>
-            <span class="footer-link" (click)="navigate('/privacy')">privacidade</span>
+            <span class="footer-link" (click)="navigate('/home')">{{ "home" | t }}</span>
+            <span class="footer-link" (click)="navigate('/library')">{{ "biblioteca" | t }}</span>
+            <span class="footer-link" (click)="navigate('/pricing')">{{ "planos" | t }}</span>
+            <span class="footer-link" (click)="navigate('/about')">{{ "sobre" | t }}</span>
+            <span class="footer-link" (click)="navigate('/terms')">{{ "termos" | t }}</span>
+            <span class="footer-link" (click)="navigate('/privacy')">{{ "privacidade" | t }}</span>
           </div>
           <span class="footer-copy">© 2026 archv.rooms</span>
         </div>
@@ -237,18 +237,18 @@
 
   <!-- MODAL DO JOGADOR -->
   <div class="overlay" *ngIf="showProfileModal()" (click)="closeProfileModal()">
-    <div class="modal" role="dialog" aria-modal="true" aria-label="Perfil do jogador" (click)="$event.stopPropagation()">
+    <div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="&quot;Perfil do jogador&quot; | t" (click)="$event.stopPropagation()">
 
       <div class="modal-head">
         <span class="modal-tag">PLAYER</span>
-        <button class="ic" (click)="closeProfileModal()" aria-label="Fechar">✕</button>
+        <button class="ic" (click)="closeProfileModal()" [attr.aria-label]="&quot;Fechar&quot; | t">✕</button>
       </div>
 
       <div class="skel skel--modal" *ngIf="isLoadingProfile()" aria-busy="true"><i></i><i></i><i></i></div>
 
       <div class="state state--modal" *ngIf="!isLoadingProfile() && !playerProfile()">
         <span class="state-ico">!</span>
-        <b>Não foi possível carregar o perfil</b>
+        <b>{{ "Não foi possível carregar o perfil" | t }}</b>
       </div>
 
       <ng-container *ngIf="!isLoadingProfile() && playerProfile() as pp">
@@ -264,41 +264,41 @@
             <span class="mp-badge" [class.mp-badge--top]="pp.rank <= 3">#{{ pp.rank < 10 ? '0' + pp.rank : pp.rank }} GLOBAL</span>
             <h2 class="mp-name">{{ pp.username }}</h2>
             <p class="mp-meta">
-              favorito: <b>{{ pp.favoriteGame || '—' }}</b> · membro desde {{ pp.memberSince | date:'MMM yyyy' }}
+              {{ "favorito:" | t }} <b>{{ pp.favoriteGame || '—' }}</b> {{ "· membro desde" | t }} {{ pp.memberSince | date:'MMM yyyy' }}
             </p>
           </div>
         </div>
 
         <!-- números -->
         <div class="mp-stats">
-          <div class="mp-stat"><b>{{ formatTime(pp.bestTime) }}</b><small>melhor tempo</small></div>
-          <div class="mp-stat"><b>{{ pp.totalMatches }}</b><small>partidas</small></div>
-          <div class="mp-stat"><b>{{ pp.totalGames }}</b><small>jogos</small></div>
-          <div class="mp-stat"><b>#{{ pp.rank }}</b><small>ranking</small></div>
+          <div class="mp-stat"><b>{{ formatTime(pp.bestTime) }}</b><small>{{ "melhor tempo" | t }}</small></div>
+          <div class="mp-stat"><b>{{ pp.totalMatches }}</b><small>{{ "partidas" | t }}</small></div>
+          <div class="mp-stat"><b>{{ pp.totalGames }}</b><small>{{ "jogos" | t }}</small></div>
+          <div class="mp-stat"><b>#{{ pp.rank }}</b><small>{{ "ranking" | t }}</small></div>
         </div>
 
         <!-- histórico -->
         <div class="mp-sec">
-          <h3 class="mp-title">Histórico de jogos</h3>
+          <h3 class="mp-title">{{ "Histórico de jogos" | t }}</h3>
           <div class="mp-game" *ngFor="let g of pp.recentMatches; let i = index"
                tabindex="0" (click)="navigateToGame(g.gameId); closeProfileModal()" (keydown.enter)="navigateToGame(g.gameId); closeProfileModal()">
             <span class="mp-pos">{{ (i + 1) < 10 ? '0' + (i + 1) : (i + 1) }}</span>
             <span class="mp-gname">{{ g.gameName }}</span>
-            <span class="mp-fav" *ngIf="g.gameName === pp.favoriteGame">FAVORITO</span>
+            <span class="mp-fav" *ngIf="g.gameName === pp.favoriteGame">{{ "FAVORITO" | t }}</span>
             <span class="mp-gtime">{{ formatTime(g.durationSeconds) }}</span>
             <span class="mp-gdate">{{ g.playedAt | date:'dd/MM/yy' }}</span>
           </div>
-          <p class="mp-empty" *ngIf="!pp.recentMatches?.length">Nenhuma partida registrada.</p>
+          <p class="mp-empty" *ngIf="!pp.recentMatches?.length">{{ "Nenhuma partida registrada." | t }}</p>
         </div>
 
         <!-- comparar -->
         <div class="mp-sec" *ngIf="isLoggedIn && !isCurrentUser(pp.userId)">
-          <h3 class="mp-title">Comparar com você</h3>
-          <p class="mp-empty" *ngIf="!pp.commonGames?.length">Nenhum jogo em comum ainda.</p>
+          <h3 class="mp-title">{{ "Comparar com você" | t }}</h3>
+          <p class="mp-empty" *ngIf="!pp.commonGames?.length">{{ "Nenhum jogo em comum ainda." | t }}</p>
 
           <div class="vs" *ngFor="let g of pp.commonGames">
             <div class="vs-side">
-              <span class="vs-lbl">você</span>
+              <span class="vs-lbl">{{ "você" | t }}</span>
               <span class="vs-time" [class.win]="g.yourTime <= g.theirTime">{{ formatTime(g.yourTime) }}</span>
             </div>
             <div class="vs-mid"><b>VS</b><small>{{ g.gameName }}</small></div>
@@ -314,10 +314,10 @@
           <button class="px-btn px-btn--main" (click)="sendFriendRequest()"
                   [disabled]="friendRequestStatus() === 'loading' || friendRequestStatus() === 'sent'">
             <ng-container [ngSwitch]="friendRequestStatus()">
-              <span *ngSwitchCase="'loading'">Enviando…</span>
-              <span *ngSwitchCase="'sent'">✓ Convite enviado</span>
-              <span *ngSwitchCase="'error'">Erro · tentar de novo</span>
-              <span *ngSwitchDefault>+ Adicionar amigo</span>
+              <span *ngSwitchCase="'loading'">{{ "Enviando…" | t }}</span>
+              <span *ngSwitchCase="'sent'">{{ "✓ Convite enviado" | t }}</span>
+              <span *ngSwitchCase="'error'">{{ "Erro · tentar de novo" | t }}</span>
+              <span *ngSwitchDefault>{{ "+ Adicionar amigo" | t }}</span>
             </ng-container>
           </button>
         </div>

@@ -33,9 +33,9 @@ $amber:       #fbbf24;
   display: block;
   width: 100%;
   height: 100vh;
-  background: $bg;
+  background: var(--appearance-base, $bg);
   font-family: 'Share Tech Mono', monospace;
-  color: $text-base;
+  color: var(--appearance-text, $text-base);
 }
 
 // ─────────────────────────────────────────────────────
@@ -46,7 +46,7 @@ $amber:       #fbbf24;
   width: 100%;
   height: 100vh;
   overflow: hidden;
-  background: $bg;
+  background: var(--appearance-base, $bg);
   position: relative;
 }
 
@@ -70,8 +70,8 @@ $amber:       #fbbf24;
   gap: 10px;
   flex-shrink: 0;
   z-index: 10;
-  background: linear-gradient(180deg, rgba($bg-panel, 1) 0%, rgba(#1d2130, 1) 100%);
-  border-right: 1px solid rgba($border-glow, 0.25);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--appearance-panel, $bg-panel) 100%, transparent) 0%, color-mix(in srgb, var(--appearance-panel, #1d2130) 100%, transparent) 100%);
+  border-right: 1px solid color-mix(in srgb, var(--appearance-accent, $border-glow) 25%, transparent);
   box-shadow: inset -1px 0 0 rgba(255,255,255,0.03), 0 0 25px rgba($purple, 0.08);
 }
 
@@ -92,16 +92,16 @@ $amber:       #fbbf24;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 6px;
-  color: $text-muted;
+  color: var(--appearance-muted, $text-muted);
   cursor: pointer;
   transition: all 0.2s ease;
 
   svg { width: 22px; height: 22px; }
 
   &:hover {
-    border-color: $border-glow;
+    border-color: var(--appearance-accent, $border-glow);
     color: $purple-bright;
-    background: rgba($purple, 0.1);
+    background: color-mix(in srgb, var(--appearance-primary, $purple) 10%, transparent);
   }
 }
 
@@ -114,15 +114,15 @@ $amber:       #fbbf24;
   align-items: center;
   justify-content: space-between;
   padding: 0 20px;
-  background: rgba($bg-panel, 0.92);
-  border-bottom: 1px solid $border;
+  background: color-mix(in srgb, var(--appearance-panel, $bg-panel) 92%, transparent);
+  border-bottom: 1px solid var(--appearance-border, $border);
   flex-shrink: 0;
 }
 
 .topbar-brand {
   font-size: 14px;
   letter-spacing: 3px;
-  color: $text-muted;
+  color: var(--appearance-muted, $text-muted);
   text-transform: uppercase;
 }
 
@@ -134,14 +134,14 @@ $amber:       #fbbf24;
   gap: 8px;
   font-size: 11px;
   letter-spacing: 2px;
-  color: $red-alert;
+  color: var(--appearance-error, $red-alert);
 }
 
 .status-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: $red-alert;
+  background: var(--appearance-error, $red-alert);
   animation: blinkDot 1.2s ease-in-out infinite;
 }
 
@@ -154,8 +154,8 @@ $amber:       #fbbf24;
   overflow-x: hidden;
 
   &::-webkit-scrollbar { width: 5px; }
-  &::-webkit-scrollbar-track { background: $bg; }
-  &::-webkit-scrollbar-thumb { background: $border-glow; border-radius: 4px; }
+  &::-webkit-scrollbar-track { background: var(--appearance-base, $bg); }
+  &::-webkit-scrollbar-thumb { background: var(--appearance-accent, $border-glow); border-radius: 4px; }
 }
 
 // ─────────────────────────────────────────────────────
@@ -177,7 +177,7 @@ $amber:       #fbbf24;
     position: absolute;
     width: 700px;
     height: 500px;
-    background: radial-gradient(ellipse, rgba($red-alert, 0.06) 0%, transparent 70%);
+    background: radial-gradient(ellipse, color-mix(in srgb, var(--appearance-error, $red-alert) 6%, transparent) 0%, transparent 70%);
     pointer-events: none;
   }
 }
@@ -196,7 +196,7 @@ $amber:       #fbbf24;
 .error-pre {
   font-size: 10px;
   letter-spacing: 3px;
-  color: $red-alert;
+  color: var(--appearance-error, $red-alert);
   text-transform: uppercase;
 }
 
@@ -205,7 +205,7 @@ $amber:       #fbbf24;
   font-size: clamp(100px, 18vw, 180px);
   font-weight: 400;
   letter-spacing: 12px;
-  color: $text-bright;
+  color: var(--appearance-text, $text-bright);
   line-height: 1;
   position: relative;
 
@@ -240,7 +240,7 @@ $amber:       #fbbf24;
   width: 100%;
   max-width: 360px;
   height: 2px;
-  background: linear-gradient(90deg, transparent, $red-alert, transparent);
+  background: linear-gradient(90deg, transparent, var(--appearance-error, $red-alert), transparent);
   opacity: 0.5;
   animation: scanbarMove 2s ease-in-out infinite;
 }
@@ -261,7 +261,7 @@ $amber:       #fbbf24;
   font-family: 'VT323', monospace;
   font-size: clamp(28px, 4vw, 38px);
   letter-spacing: 4px;
-  color: $text-bright;
+  color: var(--appearance-text, $text-bright);
   text-transform: uppercase;
 }
 
@@ -269,7 +269,7 @@ $amber:       #fbbf24;
   font-size: 14px;
   line-height: 1.8;
   letter-spacing: 0.5px;
-  color: $text-muted;
+  color: var(--appearance-muted, $text-muted);
 }
 
 // ─────────────────────────────────────────────────────
@@ -277,8 +277,8 @@ $amber:       #fbbf24;
 // ─────────────────────────────────────────────────────
 .error-log {
   width: 100%;
-  background: $bg-card;
-  border: 1px solid rgba($border-glow, 0.3);
+  background: var(--appearance-card, $bg-card);
+  border: 1px solid color-mix(in srgb, var(--appearance-accent, $border-glow) 30%, transparent);
   border-radius: 6px;
   padding: 14px 18px;
   display: flex;
@@ -295,16 +295,16 @@ $amber:       #fbbf24;
 }
 
 .log-key {
-  color: $text-dim;
+  color: var(--appearance-muted, $text-dim);
   min-width: 90px;
 }
 
 .log-val {
-  color: $text-bright;
+  color: var(--appearance-text, $text-bright);
 }
 
 .error-status {
-  color: $red-alert;
+  color: var(--appearance-error, $red-alert);
   animation: blinkDot 1.2s ease-in-out infinite;
 }
 
@@ -335,19 +335,19 @@ $amber:       #fbbf24;
     box-shadow: 0 0 8px rgba($purple, 0.3), inset 0 0 8px rgba($purple, 0.05);
 
     &:hover {
-      background: rgba($purple, 0.15);
+      background: color-mix(in srgb, var(--appearance-primary, $purple) 15%, transparent);
       box-shadow: 0 0 16px rgba($purple, 0.5);
     }
   }
 
   &-ghost {
     background: transparent;
-    border: 1px solid $border-glow;
-    color: $text-muted;
+    border: 1px solid var(--appearance-accent, $border-glow);
+    color: var(--appearance-muted, $text-muted);
 
     &:hover {
-      border-color: $text-muted;
-      color: $text-bright;
+      border-color: var(--appearance-muted, $text-muted);
+      color: var(--appearance-text, $text-bright);
     }
   }
 }
@@ -355,7 +355,7 @@ $amber:       #fbbf24;
 .error-note {
   font-size: 10px;
   letter-spacing: 2px;
-  color: $text-dim;
+  color: var(--appearance-muted, $text-dim);
 }
 
 // ─────────────────────────────────────────────────────
@@ -368,10 +368,10 @@ $amber:       #fbbf24;
   flex-wrap: wrap;
   gap: 10px;
   padding: 14px 20px;
-  border-top: 1px solid $border;
+  border-top: 1px solid var(--appearance-border, $border);
   font-size: 10px;
   letter-spacing: 2px;
-  color: $text-dim;
+  color: var(--appearance-muted, $text-dim);
 }
 
 .footer-links { display: flex; gap: 16px; }

@@ -4,50 +4,50 @@
   <aside class="sidebar">
     <nav class="sidebar-nav">
 
-      <button class="nav-btn" [class.active]="isActive('/home')" data-label="Home" aria-label="Home" (click)="navigate('/home')">
+      <button class="nav-btn" [class.active]="isActive('/home')" [attr.data-label]="'Home' | t" [attr.aria-label]="'Home' | t" (click)="navigate('/home')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
           <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
         </svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/library')" data-label="Biblioteca" aria-label="Biblioteca" (click)="navigate('/library')">
+      <button class="nav-btn" [class.active]="isActive('/library')" [attr.data-label]="'Biblioteca' | t" [attr.aria-label]="'Biblioteca' | t" (click)="navigate('/library')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M3 10h18M3 14h12M3 18h8"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/pricing')" data-label="Planos" aria-label="Planos" (click)="navigate('/pricing')">
+      <button class="nav-btn" [class.active]="isActive('/pricing')" [attr.data-label]="'Planos' | t" [attr.aria-label]="'Planos' | t" (click)="navigate('/pricing')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="12" cy="12" r="3"/>
           <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
         </svg>
       </button>
 
-      <button class="nav-btn" [class.donate-active]="isActive('/donate')" data-label="Apoiar" aria-label="Apoiar" (click)="navigate('/donate')">
+      <button class="nav-btn" [class.donate-active]="isActive('/donate')" [attr.data-label]="'Apoiar' | t" [attr.aria-label]="'Apoiar' | t" (click)="navigate('/donate')">
         <svg class="heart-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 21C12 21 3 14.5 3 8.5a4.5 4.5 0 0 1 9-0.5 4.5 4.5 0 0 1 9 .5c0 6-9 12.5-9 12.5z"/>
         </svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/profile')" data-label="Perfil" aria-label="Perfil" *ngIf="isLoggedIn" (click)="navigate('/profile')">
+      <button class="nav-btn" [class.active]="isActive('/profile')" [attr.data-label]="'Perfil' | t" [attr.aria-label]="'Perfil' | t" *ngIf="isLoggedIn" (click)="navigate('/profile')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/friends')" data-label="Amigos" aria-label="Amigos" *ngIf="isLoggedIn" (click)="navigate('/friends')">
+      <button class="nav-btn" [class.active]="isActive('/friends')" [attr.data-label]="'Amigos' | t" [attr.aria-label]="'Amigos' | t" *ngIf="isLoggedIn" (click)="navigate('/friends')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
           <path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/>
         </svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/leaderboard')" data-label="Leaderboard" aria-label="Leaderboard" *ngIf="isLoggedIn" (click)="navigate('/leaderboard')">
+      <button class="nav-btn" [class.active]="isActive('/leaderboard')" [attr.data-label]="'Leaderboard' | t" [attr.aria-label]="'Leaderboard' | t" *ngIf="isLoggedIn" (click)="navigate('/leaderboard')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/history')" data-label="Histórico" aria-label="Histórico" *ngIf="isLoggedIn" (click)="navigate('/history')">
+      <button class="nav-btn" [class.active]="isActive('/history')" [attr.data-label]="'Histórico' | t" [attr.aria-label]="'Histórico' | t" *ngIf="isLoggedIn" (click)="navigate('/history')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/admin')" data-label="Admin" aria-label="Admin" *ngIf="isAdmin" (click)="navigate('/admin')">
+      <button class="nav-btn" [class.active]="isActive('/admin')" [attr.data-label]="'Admin' | t" [attr.aria-label]="'Admin' | t" *ngIf="isAdmin" (click)="navigate('/admin')">
         <svg class="star-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 2l3 7h7l-6 4.5 2.3 7L12 17l-6.3 3.5L8 13 2 8.5h7z"/>
         </svg>
@@ -71,19 +71,19 @@
               <span class="user-caret" [class.open]="menuOpen">▾</span>
             </button>
             <div class="user-drop" *ngIf="menuOpen" role="menu" (click)="$event.stopPropagation()">
-              <button role="menuitem" (click)="go('/profile')">Perfil</button>
-              <button role="menuitem" (click)="go('/history')">Histórico</button>
-              <button role="menuitem" (click)="go('/friends')">Amigos</button>
-              <button role="menuitem" *ngIf="isAdmin" (click)="go('/admin')">Admin</button>
+              <button role="menuitem" (click)="go('/profile')">{{ 'Perfil' | t }}</button>
+              <button role="menuitem" (click)="go('/history')">{{ 'Histórico' | t }}</button>
+              <button role="menuitem" (click)="go('/friends')">{{ 'Amigos' | t }}</button>
+              <button role="menuitem" *ngIf="isAdmin" (click)="go('/admin')">{{ 'Admin' | t }}</button>
               <hr />
-              <button role="menuitem" class="danger" (click)="menuOpen = false; logout()">Sair</button>
+              <button role="menuitem" class="danger" (click)="menuOpen = false; logout()">{{ 'Sair' | t }}</button>
             </div>
           </div>
         </ng-container>
 
         <ng-container *ngIf="!isLoggedIn">
-          <button class="btn-sm" (click)="navigate('/login')">entrar</button>
-          <button class="btn-sm btn-sm--solid" (click)="navigate('/register')">criar conta</button>
+          <button class="btn-sm" (click)="navigate('/login')">{{ 'entrar' | t }}</button>
+          <button class="btn-sm btn-sm--solid" (click)="navigate('/register')">{{ 'criar conta' | t }}</button>
         </ng-container>
 
       </div>
@@ -93,11 +93,11 @@
 
       <!-- HERO -->
       <section class="pr-wrap pr-head">
-        <p class="pr-kicker"><span class="pr-led"></span>SELECT PLAN</p>
-        <h1 class="pr-title">Escolha seu <span class="pr-hl">plano</span></h1>
+        <p class="pr-kicker"><span class="pr-led"></span>{{ "SELECT PLAN" | t }}</p>
+        <h1 class="pr-title">{{ "Escolha seu" | t }} <span class="pr-hl">{{ "plano" | t }}</span></h1>
         <p class="pr-sub">
-          Biblioteca expandida, save na nuvem e prioridade de sinal.
-          Cancele quando quiser.
+          {{ "Biblioteca expandida, save na nuvem e prioridade de sinal." | t }}
+          {{ "Cancele quando quiser." | t }}
         </p>
       </section>
 
@@ -114,9 +114,9 @@
       <section class="pr-wrap pr-body" *ngIf="errorMessage && !isLoading">
         <div class="state">
           <span class="state-ico">!</span>
-          <h2 class="state-title">Falha ao carregar</h2>
-          <p class="state-sub">{{ errorMessage }}</p>
-          <button class="px-btn px-btn--main" (click)="loadPlans()">▶ Tentar de novo</button>
+          <h2 class="state-title">{{ "Falha ao carregar" | t }}</h2>
+          <p class="state-sub">{{ errorMessage | t }}</p>
+          <button class="px-btn px-btn--main" (click)="loadPlans()">{{ "▶ Tentar de novo" | t }}</button>
         </div>
       </section>
 
@@ -125,8 +125,8 @@
 
         <div class="section-header" appReveal>
           <span class="section-tag">01</span>
-          <h2 class="section-title">Planos</h2>
-          <span class="section-meta">{{ plans.length }} disponíveis</span>
+          <h2 class="section-title">{{ "Planos" | t }}</h2>
+          <span class="section-meta">{{ plans.length }} {{ "disponíveis" | t }}</span>
         </div>
 
         <div class="plans-grid">
@@ -135,8 +135,8 @@
 
             <article class="plan" appTilt [class.plan--feat]="isFeatured(i)" [attr.data-tier]="i">
 
-              <span class="plan-flag" *ngIf="isFeatured(i)">★ MAIS POPULAR</span>
-              <span class="plan-no">TIER {{ i + 1 }}</span>
+              <span class="plan-flag" *ngIf="isFeatured(i)">{{ "★ MAIS POPULAR" | t }}</span>
+              <span class="plan-no">{{ "TIER" | t }} {{ i + 1 }}</span>
 
               <div class="plan-icon" aria-hidden="true">{{ plan.icon }}</div>
               <h3 class="plan-name">{{ plan.name }}</h3>
@@ -145,16 +145,16 @@
               <div class="plan-price">
                 <span class="cur">R$</span>
                 <span class="amt">{{ plan.price }}</span>
-                <span class="per">/mês</span>
+                <span class="per">{{ "/mês" | t }}</span>
               </div>
 
               <ul class="plan-list">
-                <li *ngFor="let b of plan.benefits">{{ b }}</li>
+                <li *ngFor="let b of plan.benefits">{{ b | t }}</li>
               </ul>
 
               <button class="px-btn plan-btn" [class.px-btn--main]="isFeatured(i)" [class.px-btn--light]="!isFeatured(i)"
                       (click)="onSelectPlan(plan)">
-                ▶ {{ plan.buttonText }}
+                ▶ {{ plan.buttonText | t }}
               </button>
 
               <span class="plan-glow"></span>
@@ -167,12 +167,12 @@
       <!-- TODOS INCLUEM -->
       <section class="pr-wrap pr-all" *ngIf="!isLoading && !errorMessage">
         <div class="all-band" appReveal>
-          <span class="all-title">Todos os planos incluem</span>
+          <span class="all-title">{{ "Todos os planos incluem" | t }}</span>
           <ul>
-            <li>Jogos direto no navegador</li>
-            <li>Salas com amigos</li>
-            <li>Placar global</li>
-            <li>Cancelamento a qualquer hora</li>
+            <li>{{ "Jogos direto no navegador" | t }}</li>
+            <li>{{ "Salas com amigos" | t }}</li>
+            <li>{{ "Placar global" | t }}</li>
+            <li>{{ "Cancelamento a qualquer hora" | t }}</li>
           </ul>
         </div>
       </section>
@@ -181,16 +181,16 @@
       <section class="pr-wrap pr-faq">
         <div class="section-header" appReveal>
           <span class="section-tag">02</span>
-          <h2 class="section-title">Dúvidas rápidas</h2>
+          <h2 class="section-title">{{ "Dúvidas rápidas" | t }}</h2>
         </div>
 
         <div class="faq-list">
           <div class="faq" *ngFor="let q of faqs; let i = index" appReveal [style.--i]="i" [class.open]="openFaq === i">
             <button class="faq-q" (click)="toggleFaq(i)" [attr.aria-expanded]="openFaq === i">
-              <span>{{ q.q }}</span>
+              <span>{{ q.q | t }}</span>
               <i aria-hidden="true">+</i>
             </button>
-            <div class="faq-a"><p>{{ q.a }}</p></div>
+            <div class="faq-a"><p>{{ q.a | t }}</p></div>
           </div>
         </div>
       </section>
@@ -200,15 +200,15 @@
         <div class="footer-inner">
           <div class="footer-brand-block">
             <span class="footer-brand">▣ ARCHV.ROOMS</span>
-            <span class="footer-tagline">preservando a história dos games</span>
+            <span class="footer-tagline">{{ "preservando a história dos games" | t }}</span>
           </div>
           <div class="footer-links">
-            <span class="footer-link" (click)="navigate('/home')">home</span>
-            <span class="footer-link" (click)="navigate('/library')">biblioteca</span>
-            <span class="footer-link" (click)="navigate('/pricing')">planos</span>
-            <span class="footer-link" (click)="navigate('/about')">sobre</span>
-            <span class="footer-link" (click)="navigate('/terms')">termos</span>
-            <span class="footer-link" (click)="navigate('/privacy')">privacidade</span>
+            <span class="footer-link" (click)="navigate('/home')">{{ "home" | t }}</span>
+            <span class="footer-link" (click)="navigate('/library')">{{ "biblioteca" | t }}</span>
+            <span class="footer-link" (click)="navigate('/pricing')">{{ "planos" | t }}</span>
+            <span class="footer-link" (click)="navigate('/about')">{{ "sobre" | t }}</span>
+            <span class="footer-link" (click)="navigate('/terms')">{{ "termos" | t }}</span>
+            <span class="footer-link" (click)="navigate('/privacy')">{{ "privacidade" | t }}</span>
             <span class="footer-link" (click)="navigate('/faq')">faq</span>
           </div>
           <span class="footer-copy">© 2026 archv.rooms</span>

@@ -4,35 +4,35 @@
   <aside class="sidebar">
     <nav class="sidebar-nav">
 
-      <button class="nav-btn" [class.active]="isActive('/home')" data-label="Home" aria-label="Home" (click)="onHomeIconClick()">
+      <button class="nav-btn" [class.active]="isActive('/home')" [attr.data-label]="'Home' | t" [attr.aria-label]="'Home' | t" (click)="onHomeIconClick()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
           <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
         </svg>
       </button>
 
-      <button class="nav-btn active" data-label="Biblioteca" aria-label="Biblioteca" aria-current="page" (click)="navigate('/library')">
+      <button class="nav-btn active" [attr.data-label]="'Biblioteca' | t" [attr.aria-label]="'Biblioteca' | t" aria-current="page" (click)="navigate('/library')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M3 10h18M3 14h12M3 18h8"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/pricing')" data-label="Planos" aria-label="Planos" (click)="navigate('/pricing')">
+      <button class="nav-btn" [class.active]="isActive('/pricing')" [attr.data-label]="'Planos' | t" [attr.aria-label]="'Planos' | t" (click)="navigate('/pricing')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="12" cy="12" r="3"/>
           <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
         </svg>
       </button>
 
-      <button class="nav-btn" [class.donate-active]="isActive('/donate')" data-label="Apoiar" aria-label="Apoiar" (click)="navigate('/donate')">
+      <button class="nav-btn" [class.donate-active]="isActive('/donate')" [attr.data-label]="'Apoiar' | t" [attr.aria-label]="'Apoiar' | t" (click)="navigate('/donate')">
         <svg class="heart-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 21C12 21 3 14.5 3 8.5a4.5 4.5 0 0 1 9-0.5 4.5 4.5 0 0 1 9 .5c0 6-9 12.5-9 12.5z"/>
         </svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/profile')" data-label="Perfil" aria-label="Perfil" *ngIf="isLoggedIn" (click)="navigate('/profile')">
+      <button class="nav-btn" [class.active]="isActive('/profile')" [attr.data-label]="'Perfil' | t" [attr.aria-label]="'Perfil' | t" *ngIf="isLoggedIn" (click)="navigate('/profile')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/friends')" data-label="Amigos" aria-label="Amigos" *ngIf="isLoggedIn" (click)="navigate('/friends')">
+      <button class="nav-btn" [class.active]="isActive('/friends')" [attr.data-label]="'Amigos' | t" [attr.aria-label]="'Amigos' | t" *ngIf="isLoggedIn" (click)="navigate('/friends')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
           <path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/>
@@ -43,11 +43,11 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/history')" data-label="Histórico" aria-label="Histórico" *ngIf="isLoggedIn" (click)="navigate('/history')">
+      <button class="nav-btn" [class.active]="isActive('/history')" [attr.data-label]="'Histórico' | t" [attr.aria-label]="'Histórico' | t" *ngIf="isLoggedIn" (click)="navigate('/history')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/admin')" data-label="Admin" aria-label="Admin" *ngIf="isAdmin" (click)="navigate('/admin')">
+      <button class="nav-btn" [class.active]="isActive('/admin')" [attr.data-label]="'Admin' | t" [attr.aria-label]="'Admin' | t" *ngIf="isAdmin" (click)="navigate('/admin')">
         <svg class="star-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
           <path d="M12 2l3 7h7l-6 4.5 2.3 7L12 17l-6.3 3.5L8 13 2 8.5h7z"/>
         </svg>
@@ -71,19 +71,19 @@
               <span class="user-caret" [class.open]="menuOpen">▾</span>
             </button>
             <div class="user-drop" *ngIf="menuOpen" role="menu" (click)="$event.stopPropagation()">
-              <button role="menuitem" (click)="go('/profile')">Perfil</button>
-              <button role="menuitem" (click)="go('/history')">Histórico</button>
-              <button role="menuitem" (click)="go('/friends')">Amigos</button>
-              <button role="menuitem" *ngIf="isAdmin" (click)="go('/admin')">Admin</button>
+              <button role="menuitem" (click)="go('/profile')">{{ 'Perfil' | t }}</button>
+              <button role="menuitem" (click)="go('/history')">{{ 'Histórico' | t }}</button>
+              <button role="menuitem" (click)="go('/friends')">{{ 'Amigos' | t }}</button>
+              <button role="menuitem" *ngIf="isAdmin" (click)="go('/admin')">{{ 'Admin' | t }}</button>
               <hr />
-              <button role="menuitem" class="danger" (click)="menuOpen = false; logout()">Sair</button>
+              <button role="menuitem" class="danger" (click)="menuOpen = false; logout()">{{ 'Sair' | t }}</button>
             </div>
           </div>
         </ng-container>
 
         <ng-container *ngIf="!isLoggedIn">
-          <button class="btn-sm" (click)="navigate('/login')">entrar</button>
-          <button class="btn-sm btn-sm--solid" (click)="navigate('/register')">criar conta</button>
+          <button class="btn-sm" (click)="navigate('/login')">{{ 'entrar' | t }}</button>
+          <button class="btn-sm btn-sm--solid" (click)="navigate('/register')">{{ 'criar conta' | t }}</button>
         </ng-container>
 
       </div>
@@ -93,7 +93,7 @@
 
       <div class="toast" *ngIf="feedbackMessage" role="status" aria-live="polite"
            [class.toast--ok]="feedbackType === 'success'" [class.toast--err]="feedbackType === 'error'">
-        {{ feedbackMessage }}
+        {{ feedbackMessage | t }}
       </div>
 
       <!-- CARREGANDO -->
@@ -105,11 +105,11 @@
       <section class="rm-wrap rm-pad" *ngIf="!isLoading && errorMessage">
         <div class="state" role="alert">
           <span class="state-ico">!</span>
-          <b>{{ errorMessage }}</b>
+          <b>{{ errorMessage | t }}</b>
           <div class="state-acts">
-            <button class="px-btn px-btn--sm" (click)="navigate('/library')">◀ Biblioteca</button>
-            <button class="px-btn px-btn--main px-btn--sm" *ngIf="accessDenied" (click)="navigate('/pricing')">▶ Ver planos</button>
-            <button class="px-btn px-btn--main px-btn--sm" *ngIf="canRetry" (click)="retry()">▶ Tentar de novo</button>
+            <button class="px-btn px-btn--sm" (click)="navigate('/library')">{{ "◀ Biblioteca" | t }}</button>
+            <button class="px-btn px-btn--main px-btn--sm" *ngIf="accessDenied" (click)="navigate('/pricing')">{{ "▶ Ver planos" | t }}</button>
+            <button class="px-btn px-btn--main px-btn--sm" *ngIf="canRetry" (click)="retry()">{{ "▶ Tentar de novo" | t }}</button>
           </div>
         </div>
       </section>
@@ -118,13 +118,13 @@
 
         <!-- CABEÇALHO -->
         <section class="rm-wrap rm-head">
-          <p class="rm-kicker"><span class="rm-led"></span>ARTIFACT #{{ formatId(game.id) }}</p>
+          <p class="rm-kicker"><span class="rm-led"></span>{{ "ARTIFACT #" | t }}{{ formatId(game.id) }}</p>
           <h1 class="rm-title">{{ game.title }}</h1>
 
           <ul class="rm-stats">
-            <li><b>{{ game.console }}</b> console</li>
-            <li><b>{{ game.accessLevel }}</b> nível de acesso</li>
-            <li><b>arquivado</b></li>
+            <li><b>{{ game.console }}</b> {{ "console" | t }}</li>
+            <li><b>{{ game.accessLevel }}</b> {{ "nível de acesso" | t }}</li>
+            <li><b>{{ "arquivado" | t }}</b></li>
           </ul>
         </section>
 
@@ -145,10 +145,10 @@
             </div>
 
             <div class="card">
-              <h3 class="card-title">Sobre</h3>
+              <h3 class="card-title">{{ "Sobre" | t }}</h3>
               <p class="desc">
-                Plataforma: {{ game.console }}. Nível de acesso: {{ game.accessLevel }}.
-                Status: <span class="tag">arquivado</span>
+                {{ "Plataforma:" | t }} {{ game.console }}{{ ". Nível de acesso:" | t }} {{ game.accessLevel }}.
+                {{ "Status:" | t }} <span class="tag">{{ "arquivado" | t }}</span>
               </p>
             </div>
           </div>
@@ -157,30 +157,30 @@
           <div class="col">
 
             <div class="card card--acc">
-              <h3 class="card-title">Acesso liberado</h3>
-              <p class="acc-sub" *ngIf="game.fileUrl">Arquivo disponível para jogar e baixar.</p>
-              <p class="acc-sub" *ngIf="!game.fileUrl">Arquivo indisponível no momento.</p>
+              <h3 class="card-title">{{ "Acesso liberado" | t }}</h3>
+              <p class="acc-sub" *ngIf="game.fileUrl">{{ "Arquivo disponível para jogar e baixar." | t }}</p>
+              <p class="acc-sub" *ngIf="!game.fileUrl">{{ "Arquivo indisponível no momento." | t }}</p>
 
               <div class="acc-btns">
-                <button class="px-btn px-btn--white" (click)="playGame()" [disabled]="!game.fileUrl">▶ Jogar</button>
+                <button class="px-btn px-btn--white" (click)="playGame()" [disabled]="!game.fileUrl">{{ "▶ Jogar" | t }}</button>
                 <button class="px-btn" (click)="downloadRom()" [disabled]="!game.fileUrl || isDownloading">
-                  {{ isDownloading ? 'Baixando…' : '⬇ Download' }}
+                  {{ isDownloading ? ("Baixando…" | t) : ("⬇ Download" | t) }}
                 </button>
               </div>
             </div>
 
             <div class="card">
               <h3 class="card-title">
-                Metadata
+                {{ "Metadata" | t }}
                 <span class="count">{{ game.id }}</span>
               </h3>
 
               <dl class="meta">
-                <div class="meta-row"><dt>console</dt><dd>{{ game.console | uppercase }}</dd></div>
-                <div class="meta-row"><dt>região</dt><dd>{{ getRegion(game.console) }}</dd></div>
-                <div class="meta-row"><dt>formato</dt><dd>{{ getFormat(game.console) }}</dd></div>
-                <div class="meta-row"><dt>acesso</dt><dd>nível {{ game.accessLevel }}</dd></div>
-                <div class="meta-row"><dt>integridade</dt><dd class="meta-ok">verificado</dd></div>
+                <div class="meta-row"><dt>{{ "console" | t }}</dt><dd>{{ game.console | uppercase }}</dd></div>
+                <div class="meta-row"><dt>{{ "região" | t }}</dt><dd>{{ getRegion(game.console) }}</dd></div>
+                <div class="meta-row"><dt>{{ "formato" | t }}</dt><dd>{{ getFormat(game.console) }}</dd></div>
+                <div class="meta-row"><dt>{{ "acesso" | t }}</dt><dd>{{ "nível" | t }} {{ game.accessLevel }}</dd></div>
+                <div class="meta-row"><dt>{{ "integridade" | t }}</dt><dd class="meta-ok">{{ "verificado" | t }}</dd></div>
               </dl>
             </div>
 
@@ -199,16 +199,16 @@
 
   <!-- EMULADOR -->
   <div class="overlay" *ngIf="showEmulator">
-    <div class="emu" role="dialog" aria-modal="true" [attr.aria-label]="'Emulador: ' + game?.title">
+    <div class="emu" role="dialog" aria-modal="true" [attr.aria-label]="'Emulador: {game}' | t: { game: game?.title ?? '' }">
 
       <div class="emu-head">
         <span class="emu-title">▣ {{ game?.title }}</span>
         <div class="emu-acts">
-          <button class="emu-btn" *ngIf="isLoggedIn" [class.emu-btn--on]="netplayMode" (click)="toggleNetplay()" aria-label="Modo online">
-            🌐 {{ netplayMode ? 'ONLINE: ON' : 'ONLINE' }}
+          <button class="emu-btn" *ngIf="isLoggedIn" [class.emu-btn--on]="netplayMode" (click)="toggleNetplay()" [attr.aria-label]="&quot;Modo online&quot; | t">
+            🌐 {{ netplayMode ? ("ONLINE: ON" | t) : 'ONLINE' }}
           </button>
-          <button class="emu-btn" (click)="openSavePanel()" [disabled]="!emulatorReady" aria-label="Abrir saves">▣ Saves</button>
-          <button class="ic" (click)="closeEmulator()" aria-label="Fechar emulador">✕</button>
+          <button class="emu-btn" (click)="openSavePanel()" [disabled]="!emulatorReady" [attr.aria-label]="&quot;Abrir saves&quot; | t">{{ "▣ Saves" | t }}</button>
+          <button class="ic" (click)="closeEmulator()" [attr.aria-label]="&quot;Fechar emulador&quot; | t">✕</button>
         </div>
       </div>
 
@@ -219,26 +219,26 @@
       </div>
 
       <!-- SAVES -->
-      <div class="saves" *ngIf="showSavePanel" role="dialog" aria-label="Save states">
+      <div class="saves" *ngIf="showSavePanel" role="dialog" [attr.aria-label]="&quot;Save states&quot; | t">
         <div class="saves-head">
-          <span>SAVE STATES</span>
-          <button class="ic" (click)="closeSavePanel()" aria-label="Fechar saves">✕</button>
+          <span>{{ "SAVE STATES" | t }}</span>
+          <button class="ic" (click)="closeSavePanel()" [attr.aria-label]="&quot;Fechar saves&quot; | t">✕</button>
         </div>
 
         <div class="slots">
           <div class="slot" *ngFor="let n of slots">
             <div class="slot-info">
-              <span class="slot-lbl">SLOT {{ n }}</span>
+              <span class="slot-lbl">{{ "SLOT" | t }} {{ n }}</span>
               <span class="slot-date">{{ slotDate(n) }}</span>
             </div>
             <div class="slot-acts">
-              <button class="px-btn px-btn--main px-btn--sm" (click)="saveToSlot(n)" [disabled]="isSaving">Salvar</button>
-              <button class="px-btn px-btn--sm" (click)="loadFromSlot(n)" [disabled]="isSaving || slotDate(n) === 'vazio'">Carregar</button>
+              <button class="px-btn px-btn--main px-btn--sm" (click)="saveToSlot(n)" [disabled]="isSaving">{{ "Salvar" | t }}</button>
+              <button class="px-btn px-btn--sm" (click)="loadFromSlot(n)" [disabled]="isSaving || slotDate(n) === 'vazio'">{{ "Carregar" | t }}</button>
             </div>
           </div>
         </div>
 
-        <p class="saves-msg" *ngIf="saveMessage" role="status" aria-live="polite">{{ saveMessage }}</p>
+        <p class="saves-msg" *ngIf="saveMessage" role="status" aria-live="polite">{{ saveMessage | t }}</p>
       </div>
 
     </div>

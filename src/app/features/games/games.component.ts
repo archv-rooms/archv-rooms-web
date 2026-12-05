@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
@@ -24,7 +25,7 @@ interface FilterChip {
 @Component({
   selector: 'app-games',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, FormsModule, RevealDirective, TiltDirective],
+  imports: [TranslatePipe, CommonModule, RouterLink, RouterLinkActive, FormsModule, RevealDirective, TiltDirective],
   templateUrl: './games.component.html',
   styleUrls: ['./games.component.scss']
 })

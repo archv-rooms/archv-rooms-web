@@ -5,8 +5,8 @@
   right: 0;
   z-index: 9999;
 
-  background: #1a1728;
-  border-top: 1px solid #342e55;
+  background: var(--appearance-panel, #1a1728);
+  border-top: 1px solid var(--appearance-border, #342e55);
 
   padding: 16px 24px;
 
@@ -29,13 +29,13 @@
   font-family: 'Share Tech Mono', monospace;
   font-size: 12px;
 
-  color: #7070a0;
+  color: var(--appearance-muted, #7070a0);
 
   letter-spacing: 1px;
 }
 
 .cookie-link {
-  color: #c084fc;
+  color: var(--appearance-accent, #c084fc);
   text-decoration: none;
 
   &:hover {
@@ -48,7 +48,7 @@
 
   padding: 8px 20px;
 
-  background: #7c3aed;
+  background: var(--appearance-primary, #7c3aed);
   border: none;
 
   color: #fff;

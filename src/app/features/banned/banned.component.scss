@@ -15,18 +15,18 @@ $red-alert:   #fb7185;
 
 :host {
   display: block; width: 100%; height: 100vh;
-  background: $bg; font-family: 'Share Tech Mono', monospace;
+  background: var(--appearance-base, $bg); font-family: 'Share Tech Mono', monospace;
 }
 
 .banned-wrapper {
   width: 100%; height: 100vh;
   display: flex; align-items: center; justify-content: center;
-  background: $bg; position: relative; overflow: hidden;
+  background: var(--appearance-base, $bg); position: relative; overflow: hidden;
 }
 
 .banned-terminal {
   width: 100%; max-width: 560px;
-  background: $bg-card; border: 1px solid rgba($red-alert, 0.4);
+  background: var(--appearance-card, $bg-card); border: 1px solid color-mix(in srgb, var(--appearance-error, $red-alert) 40%, transparent);
   border-radius: 6px; overflow: hidden;
   box-shadow: 0 0 40px rgba($red-alert, 0.12), 0 0 80px rgba($red-alert, 0.05);
   animation: fadeIn 0.4s ease;
@@ -34,24 +34,24 @@ $red-alert:   #fb7185;
 
 .terminal-header {
   display: flex; align-items: center; gap: 8px;
-  padding: 12px 16px; background: rgba($bg-panel, 0.8);
-  border-bottom: 1px solid rgba($red-alert, 0.2);
+  padding: 12px 16px; background: color-mix(in srgb, var(--appearance-panel, $bg-panel) 80%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--appearance-error, $red-alert) 20%, transparent);
 }
 .dot { width: 10px; height: 10px; border-radius: 50%; }
 .dot-red    { background: #fb7185; }
 .dot-yellow { background: #fbbf24; }
 .dot-green  { background: #4ade80; }
-.terminal-label { font-size: 11px; letter-spacing: 2px; color: $text-dim; margin-left: 6px; }
+.terminal-label { font-size: 11px; letter-spacing: 2px; color: var(--appearance-muted, $text-dim); margin-left: 6px; }
 
 .terminal-body { padding: 24px; display: flex; flex-direction: column; gap: 24px; }
 
 .boot-lines {
   display: flex; flex-direction: column; gap: 6px;
-  p { font-size: 12px; letter-spacing: 1px; color: $text-muted; }
+  p { font-size: 12px; letter-spacing: 1px; color: var(--appearance-muted, $text-muted); }
 }
-.prompt { color: $purple-dim; margin-right: 10px; }
-.prompt.err { color: $red-alert; }
-.red { color: $red-alert; }
+.prompt { color: var(--appearance-primary, $purple-dim); margin-right: 10px; }
+.prompt.err { color: var(--appearance-error, $red-alert); }
+.red { color: var(--appearance-error, $red-alert); }
 
 .ban-block {
   display: flex; flex-direction: column; align-items: center;
@@ -60,22 +60,22 @@ $red-alert:   #fb7185;
 .ban-icon  { font-size: 36px; }
 .ban-title {
   font-family: 'VT323', monospace; font-size: 48px;
-  letter-spacing: 6px; color: $red-alert;
+  letter-spacing: 6px; color: var(--appearance-error, $red-alert);
   text-shadow: 0 0 20px rgba($red-alert, 0.5);
 }
-.ban-code  { font-size: 11px; letter-spacing: 2px; color: $text-dim; }
-.ban-msg   { font-size: 12px; letter-spacing: 1px; color: $text-muted; line-height: 1.8; max-width: 420px; }
+.ban-code  { font-size: 11px; letter-spacing: 2px; color: var(--appearance-muted, $text-dim); }
+.ban-msg   { font-size: 12px; letter-spacing: 1px; color: var(--appearance-muted, $text-muted); line-height: 1.8; max-width: 420px; }
 
 .ban-divider {
   width: 100%; text-align: left;
-  span { font-size: 11px; letter-spacing: 1px; color: $text-dim; }
+  span { font-size: 11px; letter-spacing: 1px; color: var(--appearance-muted, $text-dim); }
 }
 
 .ban-contact {
   width: 100%; display: flex; gap: 16px; font-size: 12px; letter-spacing: 1px; align-items: baseline;
 }
-.field-label { color: $text-dim; min-width: 90px; text-align: left; }
-.field-value { color: $text-base; }
+.field-label { color: var(--appearance-muted, $text-dim); min-width: 90px; text-align: left; }
+.field-value { color: var(--appearance-text, $text-base); }
 
 .crt-overlay { position: fixed; inset: 0; background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.55) 100%); pointer-events: none; z-index: 100; }
 .scanlines   { position: fixed; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.03) 3px, rgba(0,0,0,0.03) 4px); pointer-events: none; z-index: 99; }

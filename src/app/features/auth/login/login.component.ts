@@ -1,4 +1,5 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { Component, ElementRef, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
@@ -9,11 +10,12 @@ import { environment } from '../../../../environments/environments';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [TranslatePipe, CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
 export class LoginComponent implements OnInit {
+  private readonly host = inject(ElementRef<HTMLElement>);
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
@@ -41,6 +43,7 @@ export class LoginComponent implements OnInit {
   onSubmit(): void {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
+      (this.host.nativeElement.querySelector('input.ng-invalid') as HTMLElement | null)?.focus();
       return;
     }
 

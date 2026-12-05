@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { Component, OnInit, inject, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -14,7 +15,7 @@ interface PlanVisuals {
 @Component({
   selector: 'app-pricing',
   standalone: true,
-  imports: [CommonModule, RevealDirective, TiltDirective],
+  imports: [TranslatePipe, CommonModule, RevealDirective, TiltDirective],
   templateUrl: './pricing.component.html',
   styleUrls: ['./pricing.component.scss']
 })

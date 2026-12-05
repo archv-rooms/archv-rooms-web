@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { Component, ElementRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -8,11 +9,12 @@ import { environment } from '../../../../environments/environments';
 @Component({
   selector: 'app-forgot',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [TranslatePipe, CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './forgot.component.html',
   styleUrls: ['../login/login.component.scss']
 })
 export class ForgotComponent {
+  private readonly host = inject(ElementRef<HTMLElement>);
   private fb = inject(FormBuilder);
   private http = inject(HttpClient);
 
@@ -27,6 +29,7 @@ export class ForgotComponent {
   onSubmit(): void {
     if (this.forgotForm.invalid) {
       this.forgotForm.markAllAsTouched();
+      (this.host.nativeElement.querySelector('input.ng-invalid') as HTMLElement | null)?.focus();
       return;
     }
 

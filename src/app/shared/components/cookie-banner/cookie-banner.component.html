@@ -1,9 +1,9 @@
 <div class="cookie-banner" *ngIf="visible()">
   <div class="cookie-content">
     <p class="cookie-text">
-      ⚠ Este site usa cookies para melhorar sua experiência. Ao continuar navegando, você concorda com nossa
-      <a href="/privacy" class="cookie-link">Política de Privacidade</a>.
+      <span aria-hidden="true">⚠</span> {{ 'Este site usa cookies para melhorar sua experiência. Ao continuar navegando, você concorda com nossa' | t }}
+      <a href="/privacy" class="cookie-link">{{ 'Política de Privacidade' | t }}</a>.
     </p>
-    <button class="cookie-btn" (click)="accept()">ACEITAR</button>
+    <button class="cookie-btn" (click)="accept()">{{ 'ACEITAR' | t }}</button>
   </div>
 </div>

@@ -1,17 +1,17 @@
 :host {
-  --color-bg: #111018;
-  --color-surface: #1a1728;
-  --color-border: #342e55;
+  --color-bg: var(--appearance-base, #111018);
+  --color-surface: var(--appearance-panel, #1a1728);
+  --color-border: var(--appearance-border, #342e55);
 
-  --color-accent: #7c3aed;
+  --color-accent: var(--appearance-primary, #7c3aed);
   --color-accent-glow: rgba(124, 58, 237, 0.35);
 
-  --color-green: #4ade80;
-  --color-cyan: #c084fc;
-  --color-red: #ff0044;
+  --color-green: var(--appearance-success, #4ade80);
+  --color-cyan: var(--appearance-accent, #c084fc);
+  --color-red: var(--appearance-error, #ff0044);
 
-  --color-text: #d8d8ee;
-  --color-text-dim: #7070a0;
+  --color-text: var(--appearance-text, #d8d8ee);
+  --color-text-dim: var(--appearance-muted, #7070a0);
 
   --font-mono: 'Share Tech Mono', monospace;
   --font-display: 'VT323', monospace;

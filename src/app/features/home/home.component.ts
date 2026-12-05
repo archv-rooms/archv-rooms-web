@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener, NgZone, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -33,7 +34,7 @@ interface PlatformsResponse {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RevealDirective],
+  imports: [TranslatePipe, CommonModule, RevealDirective],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss']
 })

@@ -1,16 +1,24 @@
+<a class="skip-link" href="#main-content" (click)="skipToContent($event, content)">
+  {{ 'Pular para o conteúdo' | t }}
+</a>
+<app-site-preferences></app-site-preferences>
 <app-theme-effects></app-theme-effects>
-<router-outlet></router-outlet>
+<div id="main-content" #content tabindex="-1">
+  <router-outlet></router-outlet>
+</div>
 <app-page-runner></app-page-runner>
 <app-cookie-banner></app-cookie-banner>
 
 <!-- Botão de suporte -->
 <a
   class="support-btn"
-  onclick="window.open('https://mail.google.com/mail/?view=cm&to=contatoarchvrooms@gmail.com&su=Suporte%20-%20Archv.Rooms', '_blank')"
-  title="Falar com suporte"
+  href="https://mail.google.com/mail/?view=cm&amp;to=contatoarchvrooms@gmail.com&amp;su=Suporte%20-%20Archv.Rooms"
+  target="_blank"
+  rel="noopener noreferrer"
+  [attr.aria-label]="'Falar com suporte (abre em nova aba)' | t"
 >
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
   </svg>
-  <span class="support-label">suporte</span>
+  <span class="support-label">{{ 'suporte' | t }}</span>
 </a>

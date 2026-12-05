@@ -1,7 +1,7 @@
 .onboarding-overlay {
   position: fixed;
   inset: 0;
-  background: #0d0d1a;
+  background: var(--appearance-base, #0d0d1a);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -17,7 +17,7 @@
 }
 
 .onboarding-modal {
-  background: rgba(26, 20, 64, 0.92);
+  background: var(--appearance-panel, rgba(26, 20, 64, 0.92));
   border: 1px solid rgba(120, 80, 220, 0.35);
   border-radius: 16px;
   padding: 2rem;
@@ -40,7 +40,7 @@
 
   &__bar {
     height: 100%;
-    background: #7c55f5;
+    background: var(--appearance-primary, #7c55f5);
     border-radius: 2px;
     transition: width 0.3s ease;
   }
@@ -72,13 +72,13 @@
   &__title {
     font-size: 1.25rem;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--appearance-text, #ffffff);
     margin: 0;
   }
 
   &__description {
     font-size: 0.95rem;
-    color: #a78bfa;
+    color: var(--appearance-accent, #a78bfa);
     margin: 0;
     line-height: 1.6;
   }
@@ -98,7 +98,7 @@
   transition: background 0.2s;
 
   &--active {
-    background: #7c55f5;
+    background: var(--appearance-primary, #7c55f5);
   }
 }
 
@@ -121,7 +121,7 @@
   &:hover { opacity: 0.85; }
 
   &--primary {
-    background: #7c55f5;
+    background: var(--appearance-primary, #7c55f5);
     color: #fff;
     width: 200px;
   }
@@ -129,14 +129,14 @@
   &--ghost {
     background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.15);
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--appearance-muted, rgba(255, 255, 255, 0.5));
     width: 200px;
   }
 
   &--plans {
     background: transparent;
     border: 1px solid #7c55f5;
-    color: #7c55f5;
+    color: var(--appearance-accent, #7c55f5);
     font-size: 0.85rem;
     padding: 0.4rem 1rem;
     margin-top: 0.25rem;
@@ -146,13 +146,13 @@
 .onboarding-skip {
   background: none;
   border: none;
-  color: rgba(255, 255, 255, 0.35);
+  color: var(--appearance-muted, rgba(255, 255, 255, 0.35));
   font-size: 0.8rem;
   cursor: pointer;
   text-decoration: underline;
   padding: 0;
 
-  &:hover { color: rgba(255, 255, 255, 0.7); }
+  &:hover { color: var(--appearance-muted, rgba(255, 255, 255, 0.7)); }
 }
 
 @keyframes fadeIn {

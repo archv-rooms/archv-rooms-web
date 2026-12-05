@@ -15,26 +15,26 @@
     <div class="terminal-body">
 
       <div class="boot-lines">
-        <p><span class="prompt">SYS &gt;</span> VERIFICANDO CREDENCIAIS...</p>
-        <p><span class="prompt">SYS &gt;</span> CONSULTANDO REGISTRO DE USUÁRIO...</p>
+        <p><span class="prompt">SYS &gt;</span> {{ "VERIFICANDO CREDENCIAIS..." | t }}</p>
+        <p><span class="prompt">SYS &gt;</span> {{ "CONSULTANDO REGISTRO DE USUÁRIO..." | t }}</p>
         <p><span class="prompt err">ERR &gt;</span> <span class="red">ACCOUNT_STATUS: BANNED</span></p>
       </div>
 
       <div class="ban-block">
         <div class="ban-icon">⛔</div>
-        <h1 class="ban-title">ACESSO_NEGADO</h1>
+        <h1 class="ban-title">{{ "ACESSO_NEGADO" | t }}</h1>
         <p class="ban-code">// ERROR_CODE: 403 — ACCOUNT_TERMINATED</p>
         <p class="ban-msg">
-          Sua conta foi suspensa por violação dos termos de uso do ARCHV.ROOMS.<br/>
-          Se acredita que isso é um engano, entre em contato com o suporte.
+          {{ "Sua conta foi suspensa por violação dos termos de uso do ARCHV.ROOMS." | t }}<br/>
+          {{ "Se acredita que isso é um engano, entre em contato com o suporte." | t }}
         </p>
         <div class="ban-divider"><span>── CONTACT ─────────────────────────────────</span></div>
         <p class="ban-contact">
-          <span class="field-label">EMAIL</span>
+          <span class="field-label">{{ "EMAIL" | t }}</span>
           <span class="field-value">suporte@archv.rooms</span>
         </p>
         <p class="ban-contact">
-          <span class="field-label">USERNAME</span>
+          <span class="field-label">{{ "USERNAME" | t }}</span>
           <span class="field-value">{{ userName }}</span>
         </p>
       </div>
