@@ -1,11 +1,11 @@
 <div class="auth">
 
   <aside class="aside">
-    <button type="button" class="back" routerLink="/"><span class="arr">←</span> {{ "HOME" | t }}</button>
+    <a class="back" routerLink="/"><span class="arr" aria-hidden="true">←</span> {{ "HOME" | t }}</a>
 
     <div class="aside-body">
       <span class="brand">▣ ARCHV.ROOMS</span>
-      <h2 class="aside-title">{{ "Crie sua" | t }}<br>{{ "conta" | t }}<span class="cursor">_</span></h2>
+      <h2 class="aside-title">{{ "Crie sua" | t }}<br>{{ "conta" | t }}<span class="cursor" aria-hidden="true">_</span></h2>
       <div class="cart" aria-hidden="true">
         <svg viewBox="0 0 22 27" shape-rendering="crispEdges">
           <rect x="3" y="3" width="18" height="21" fill="#4c1d95"/>
@@ -28,11 +28,11 @@
     </div>
   </aside>
 
-  <main class="panel">
+  <main class="panel" aria-labelledby="auth-title">
     <section class="card card--wide">
 
       <header class="card-head">
-        <h1 class="title">{{ "Cadastro" | t }}</h1>
+        <h1 id="auth-title" class="title">{{ "Cadastro" | t }}</h1>
         <p class="sub">{{ "Leva menos de um minuto." | t }}</p>
       </header>
 
@@ -41,36 +41,37 @@
         <div class="field field--half">
           <label class="label" for="name">{{ "Nome" | t }}</label>
           <div class="input-wrap" [class.invalid]="registerForm.get('name')?.invalid && registerForm.get('name')?.touched">
-            <input id="name" type="text" formControlName="name" class="input" [placeholder]="&quot;Seu nome completo&quot; | t" autocomplete="name">
+            <input id="name" type="text" formControlName="name" class="input" [placeholder]="&quot;Seu nome completo&quot; | t" autocomplete="name" required [attr.aria-invalid]="registerForm.get('name')?.invalid && registerForm.get('name')?.touched" [attr.aria-describedby]="registerForm.get('name')?.invalid && registerForm.get('name')?.touched ? 'register-name-error' : null">
           </div>
-          <span class="err" *ngIf="registerForm.get('name')?.invalid && registerForm.get('name')?.touched">{{ "Mínimo de 3 caracteres" | t }}</span>
+          <span class="err" *ngIf="registerForm.get('name')?.invalid && registerForm.get('name')?.touched" id="register-name-error">{{ "Mínimo de 3 caracteres" | t }}</span>
         </div>
 
         <div class="field field--half">
           <label class="label" for="username">{{ "Username" | t }}</label>
           <div class="input-wrap" [class.invalid]="registerForm.get('username')?.invalid && registerForm.get('username')?.touched">
-            <input id="username" type="text" formControlName="username" class="input" placeholder="player_01" autocomplete="username">
+            <input id="username" type="text" formControlName="username" class="input" placeholder="player_01" autocomplete="username" required [attr.aria-invalid]="registerForm.get('username')?.invalid && registerForm.get('username')?.touched" [attr.aria-describedby]="registerForm.get('username')?.invalid && registerForm.get('username')?.touched ? (registerForm.get('username')?.hasError('required') ? 'register-username-error' : registerForm.get('username')?.hasError('minlength') ? 'register-username-error-2' : registerForm.get('username')?.hasError('pattern') ? 'register-username-error-3' : registerForm.get('username')?.hasError('maxlength') ? 'register-username-error-4' : null) : null">
           </div>
-          <span class="err" *ngIf="registerForm.get('username')?.errors?.['required'] && registerForm.get('username')?.touched">{{ "Username é obrigatório" | t }}</span>
-          <span class="err" *ngIf="registerForm.get('username')?.errors?.['minlength'] && registerForm.get('username')?.touched">{{ "Mínimo de 3 caracteres" | t }}</span>
-          <span class="err" *ngIf="registerForm.get('username')?.errors?.['pattern'] && registerForm.get('username')?.touched">{{ "Apenas letras, números e _" | t }}</span>
+          <span class="err" *ngIf="registerForm.get('username')?.errors?.['required'] && registerForm.get('username')?.touched" id="register-username-error">{{ "Username é obrigatório" | t }}</span>
+          <span class="err" *ngIf="registerForm.get('username')?.errors?.['minlength'] && registerForm.get('username')?.touched" id="register-username-error-2">{{ "Mínimo de 3 caracteres" | t }}</span>
+          <span class="err" *ngIf="registerForm.get('username')?.errors?.['pattern'] && registerForm.get('username')?.touched" id="register-username-error-3">{{ "Apenas letras, números e _" | t }}</span>
+          <span class="err" *ngIf="registerForm.get('username')?.errors?.['maxlength'] && registerForm.get('username')?.touched" id="register-username-error-4">{{ 'Máximo de 20 caracteres' | t }}</span>
         </div>
 
         <div class="field">
           <label class="label" for="email">{{ "E-mail" | t }}</label>
           <div class="input-wrap" [class.invalid]="registerForm.get('email')?.invalid && registerForm.get('email')?.touched">
-            <input id="email" type="email" formControlName="email" class="input" placeholder="voce@email.com" autocomplete="email">
+            <input id="email" type="email" formControlName="email" class="input" placeholder="voce@email.com" autocomplete="email" required [attr.aria-invalid]="registerForm.get('email')?.invalid && registerForm.get('email')?.touched" [attr.aria-describedby]="registerForm.get('email')?.invalid && registerForm.get('email')?.touched ? 'register-email-error' : null">
           </div>
-          <span class="err" *ngIf="registerForm.get('email')?.invalid && registerForm.get('email')?.touched">{{ "E-mail inválido" | t }}</span>
+          <span class="err" *ngIf="registerForm.get('email')?.invalid && registerForm.get('email')?.touched" id="register-email-error">{{ "E-mail inválido" | t }}</span>
         </div>
 
         <div class="field">
           <label class="label" for="password">{{ "Senha" | t }}</label>
           <div class="input-wrap" [class.invalid]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched">
-            <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" class="input" [placeholder]="&quot;Mínimo de 6 caracteres&quot; | t" autocomplete="new-password">
-            <button type="button" class="toggle" (click)="showPassword = !showPassword">{{ showPassword ? ("ocultar" | t) : ("ver" | t) }}</button>
+            <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" class="input" [placeholder]="&quot;Mínimo de 6 caracteres&quot; | t" autocomplete="new-password" required [attr.aria-invalid]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched" [attr.aria-describedby]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched ? 'register-password-error' : null">
+            <button type="button" class="toggle" aria-controls="password" [attr.aria-label]="(showPassword ? 'Ocultar senha' : 'Mostrar senha') | t" (click)="showPassword = !showPassword">{{ showPassword ? ("ocultar" | t) : ("ver" | t) }}</button>
           </div>
-          <span class="err" *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched">{{ "Mínimo de 6 caracteres" | t }}</span>
+          <span class="err" *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched" id="register-password-error">{{ "Mínimo de 6 caracteres" | t }}</span>
         </div>
 
         <div class="alert alert--error" role="alert" *ngIf="errorMessage">{{ errorMessage }}</div>
@@ -78,7 +79,7 @@
 
         <button type="submit" class="btn" [disabled]="isLoading">
           <span *ngIf="!isLoading">{{ "CRIAR CONTA ▶" | t }}</span>
-          <span *ngIf="isLoading">{{ "CRIANDO" | t }}<span class="dots">...</span></span>
+          <span *ngIf="isLoading">{{ "CRIANDO" | t }}<span class="dots" aria-hidden="true">...</span></span>
         </button>
 
       </form>
@@ -86,7 +87,7 @@
       <div class="divider"><span>{{ "ou" | t }}</span></div>
 
       <button type="button" class="btn-google" (click)="loginWithGoogle()">
-        <svg viewBox="0 0 24 24" width="18" height="18" xmlns="http://www.w3.org/2000/svg">
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" xmlns="http://www.w3.org/2000/svg">
           <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
           <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
           <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>

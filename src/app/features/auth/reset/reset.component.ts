@@ -1,5 +1,5 @@
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, ElementRef, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
@@ -14,6 +14,7 @@ import { environment } from '../../../../environments/environments';
   styleUrls: ['./reset.component.scss']
 })
 export class ResetComponent implements OnInit {
+  private readonly host = inject(ElementRef<HTMLElement>);
   private fb = inject(FormBuilder);
   private http = inject(HttpClient);
   private router = inject(Router);
@@ -36,6 +37,7 @@ export class ResetComponent implements OnInit {
   onSubmit(): void {
     if (this.resetForm.invalid) {
       this.resetForm.markAllAsTouched();
+      (this.host.nativeElement.querySelector('input.ng-invalid') as HTMLElement | null)?.focus();
       return;
     }
 

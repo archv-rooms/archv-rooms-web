@@ -1,5 +1,5 @@
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -13,6 +13,7 @@ import { AuthService } from '../../../core/services/auth.service';
   styleUrls: ['../login/login.component.scss']
 })
 export class RegisterComponent {
+  private readonly host = inject(ElementRef<HTMLElement>);
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
@@ -32,6 +33,7 @@ export class RegisterComponent {
   onSubmit(): void {
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
+      (this.host.nativeElement.querySelector('input.ng-invalid') as HTMLElement | null)?.focus();
       return;
     }
 
