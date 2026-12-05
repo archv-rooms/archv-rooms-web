@@ -90,3 +90,48 @@ h1, h2, h3, h4, h5, h6 {
 .glitch-overlay {
   display: none !important;
 }
+:root { color-scheme: dark; --color-black: #0b0b12; }
+
+@mixin light-appearance {
+  color-scheme: light;
+  --appearance-base: #f5f2fb;
+  --appearance-panel: #ffffff;
+  --appearance-card: #ece6f8;
+  --appearance-text: #22203b;
+  --appearance-muted: #56516c;
+  --appearance-primary: #6332b3;
+  --appearance-accent: #532494;
+  --appearance-border: #786493;
+  --appearance-error: #a01b40;
+  --appearance-success: #176546;
+  --appearance-warning: #785000;
+  // User appearance takes precedence over the server-managed seasonal palette.
+  --color-bg: var(--appearance-base) !important;
+  --color-bg-panel: var(--appearance-panel) !important;
+  --color-bg-card: var(--appearance-card) !important;
+  --color-primary: var(--appearance-primary) !important;
+  --color-primary-dim: var(--appearance-accent) !important;
+  --color-secondary: var(--appearance-warning) !important;
+  --color-accent: var(--appearance-primary) !important;
+  --color-text: var(--appearance-text) !important;
+  --color-text-muted: var(--appearance-muted) !important;
+  --color-text-dim: var(--appearance-muted) !important;
+  --color-border: var(--appearance-border) !important;
+  --color-border-glow: var(--appearance-accent) !important;
+  --color-glow: 0 0 8px #b8a0dc !important;
+  --color-error: var(--appearance-error) !important;
+}
+
+:root[data-color-scheme="light"] { @include light-appearance; }
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-color-scheme]) { @include light-appearance; }
+}
+
+.btn-pixel { color: var(--appearance-on-secondary, var(--color-black)); }
+.btn-pixel:hover { color: var(--color-black); }
+.pixel-box, app-header header { background-color: var(--appearance-panel, var(--color-black)); }
+:root[data-color-scheme="light"] { --appearance-on-secondary: #fff; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-color-scheme]) { --appearance-on-secondary: #fff; }
+}

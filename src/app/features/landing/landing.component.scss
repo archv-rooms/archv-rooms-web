@@ -11,16 +11,16 @@ $ease: cubic-bezier(.2, .7, .2, 1);
 // fundo estático (nada animado em tela cheia)
 .wl {
   min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px;
-  color: $paper; font-family: 'Sora', system-ui, sans-serif; background-color: $bg;
+  color: var(--appearance-text, $paper); font-family: 'Sora', system-ui, sans-serif; background-color: var(--appearance-base, $bg);
   background-image:
-    radial-gradient(circle at 50% 110%, rgba($v, .35), transparent 60%),
+    radial-gradient(circle at 50% 110%, color-mix(in srgb, var(--appearance-primary, $v) 35%, transparent), transparent 60%),
     radial-gradient(circle, rgba(#fff, .06) 1px, transparent 1.6px);
   background-size: auto, 28px 28px;
 }
 
 .wl-box {
   width: 100%; max-width: 440px; padding: 40px 32px 30px; text-align: center;
-  background: $panel; border: 3px solid #fff; box-shadow: 8px 8px 0 $v-deep;
+  background: var(--appearance-panel, $panel); border: 3px solid #fff; box-shadow: 8px 8px 0 $v-deep;
   animation: boxIn .5s $ease both;
 }
 
@@ -34,11 +34,11 @@ $ease: cubic-bezier(.2, .7, .2, 1);
   font-size: clamp(64px, 14vw, 88px); line-height: .85; letter-spacing: 2px; text-shadow: 4px 4px 0 $v-deep;
   span { display: block; }
   .hl {
-    display: inline-block; margin-top: 8px; padding: 0 .18em; color: #fff; background: $v;
+    display: inline-block; margin-top: 8px; padding: 0 .18em; color: #fff; background: var(--appearance-primary, $v);
     box-shadow: 5px 5px 0 $v-deep; text-shadow: none; transform: rotate(-1.5deg);
   }
 }
-.wl-sub { margin: 24px 0 0; font-size: 14px; color: $muted; .cursor { color: $v-hi; animation: blink 1s steps(2) infinite; } }
+.wl-sub { margin: 24px 0 0; font-size: 14px; color: var(--appearance-muted, $muted); .cursor { color: var(--appearance-accent, $v-hi); animation: blink 1s steps(2) infinite; } }
 
 .wl-actions { display: flex; flex-direction: column; gap: 14px; margin-top: 28px; }
 .wl-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -46,8 +46,8 @@ $ease: cubic-bezier(.2, .7, .2, 1);
 .wl-btn {
   position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 8px;
   padding: 16px 12px; cursor: pointer; text-decoration: none;
-  font-family: $px; font-size: 9px; line-height: 1.4; color: $paper; background: transparent;
-  border: 2px solid $v-hi; box-shadow: 4px 4px 0 $v-deep; transition: transform .12s, box-shadow .12s;
+  font-family: $px; font-size: 9px; line-height: 1.4; color: var(--appearance-text, $paper); background: transparent;
+  border: 2px solid var(--appearance-accent, $v-hi); box-shadow: 4px 4px 0 $v-deep; transition: transform .12s, box-shadow .12s;
   &::after {
     content: ''; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(110deg, transparent 35%, rgba(#fff, .35) 50%, transparent 65%);
@@ -57,15 +57,15 @@ $ease: cubic-bezier(.2, .7, .2, 1);
   &:active { transform: translate(4px, 4px); box-shadow: none; }
   &:focus-visible { outline: 3px dashed #fff; outline-offset: 4px; }
 
-  &--main { padding: 19px 12px; font-size: 11px; color: #fff; background: $v; border-color: #fff; }
+  &--main { padding: 19px 12px; font-size: 11px; color: #fff; background: var(--appearance-primary, $v); border-color: #fff; }
   &--light { color: $bg; background: #fff; border-color: $bg; }
 }
 
 .wl-link {
-  display: inline-block; margin-top: 24px; font-family: $big; font-size: 21px; letter-spacing: 1px; color: $v-hi; text-decoration: none;
-  background-image: linear-gradient($v, $v); background-size: 0 2px; background-position: 0 100%; background-repeat: no-repeat;
+  display: inline-block; margin-top: 24px; font-family: $big; font-size: 21px; letter-spacing: 1px; color: var(--appearance-accent, $v-hi); text-decoration: none;
+  background-image: linear-gradient(var(--appearance-primary, $v), var(--appearance-primary, $v)); background-size: 0 2px; background-position: 0 100%; background-repeat: no-repeat;
   transition: background-size .25s $ease, color .15s;
-  &:hover { color: #fff; background-size: 100% 2px; }
+  &:hover { color: var(--appearance-accent, #fff); background-size: 100% 2px; }
   &:focus-visible { outline: 2px dashed #fff; outline-offset: 3px; }
 }
 

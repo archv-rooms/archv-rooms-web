@@ -15,7 +15,7 @@ $ease:   cubic-bezier(.2, .7, .2, 1);
 
 .gc {
   position: relative; display: grid; place-items: center; width: 100%; height: 100vh; padding: 24px; overflow: hidden;
-  background: $bg; color: $paper;
+  background: var(--appearance-base, $bg); color: var(--appearance-text, $paper);
 
   // linhas de varredura bem sutis
   &::before {
@@ -25,7 +25,7 @@ $ease:   cubic-bezier(.2, .7, .2, 1);
   // brilho roxo ao fundo
   &::after {
     content: ''; position: absolute; left: 50%; top: 50%; width: min(720px, 90vw); height: 420px; transform: translate(-50%, -50%); pointer-events: none;
-    background: radial-gradient(ellipse, rgba($v, .22), transparent 70%);
+    background: radial-gradient(ellipse, color-mix(in srgb, var(--appearance-primary, $v) 22%, transparent), transparent 70%);
   }
 }
 
@@ -34,26 +34,26 @@ $ease:   cubic-bezier(.2, .7, .2, 1);
   animation: gcIn .5s $ease both;
 }
 
-.gc-brand { font-family: $px; font-size: 10px; letter-spacing: 1px; color: $dim; }
+.gc-brand { font-family: $px; font-size: 10px; letter-spacing: 1px; color: var(--appearance-muted, $dim); }
 
 .gc-title {
   font-family: $big; font-weight: 400; font-size: clamp(56px, 9vw, 96px); line-height: .95; text-transform: uppercase;
-  color: $paper; text-shadow: 4px 4px 0 $v-deep;
+  color: var(--appearance-text, $paper); text-shadow: 4px 4px 0 $v-deep;
 }
-.gc-cur { margin-left: .05em; color: $v-hi; animation: gcBlink 1s steps(1, end) infinite; }
+.gc-cur { margin-left: .05em; color: var(--appearance-accent, $v-hi); animation: gcBlink 1s steps(1, end) infinite; }
 
 // barra de blocos: enche em passos e esvazia, em loop
 .gc-bar {
-  display: flex; gap: 6px; padding: 8px; background: $panel; border: 2px solid $v-hi; box-shadow: 4px 4px 0 $v-deep;
+  display: flex; gap: 6px; padding: 8px; background: var(--appearance-panel, $panel); border: 2px solid var(--appearance-accent, $v-hi); box-shadow: 4px 4px 0 $v-deep;
   i {
-    width: 16px; height: 22px; background: rgba($v-hi, .15);
+    width: 16px; height: 22px; background: color-mix(in srgb, var(--appearance-accent, $v-hi) 15%, transparent);
     animation: gcBlock 3s steps(1, end) infinite; animation-delay: calc(var(--i) * .2s);
   }
 }
 
 // mensagens empilhadas, uma por vez
 .gc-msgs {
-  display: grid; font-family: $px; font-size: 10px; line-height: 1.6; color: $v-hi; min-height: 16px;
+  display: grid; font-family: $px; font-size: 10px; line-height: 1.6; color: var(--appearance-accent, $v-hi); min-height: 16px;
   span {
     grid-area: 1 / 1; opacity: 0;
     animation: gcMsg 3.6s steps(1, end) infinite;
@@ -65,11 +65,11 @@ $ease:   cubic-bezier(.2, .7, .2, 1);
 @keyframes gcIn    { from { opacity: 0; transform: translateY(16px); } }
 @keyframes gcBlink { 50% { opacity: 0; } }
 @keyframes gcBlock {
-  0%   { background: rgba($v-hi, .15); }
-  1%   { background: $v; box-shadow: 0 0 10px rgba($v, .7); }
-  85%  { background: $v; box-shadow: 0 0 10px rgba($v, .7); }
-  86%  { background: rgba($v-hi, .15); box-shadow: none; }
-  100% { background: rgba($v-hi, .15); box-shadow: none; }
+  0%   { background: color-mix(in srgb, var(--appearance-accent, $v-hi) 15%, transparent); }
+  1%   { background: var(--appearance-primary, $v); box-shadow: 0 0 10px rgba($v, .7); }
+  85%  { background: var(--appearance-primary, $v); box-shadow: 0 0 10px rgba($v, .7); }
+  86%  { background: color-mix(in srgb, var(--appearance-accent, $v-hi) 15%, transparent); box-shadow: none; }
+  100% { background: color-mix(in srgb, var(--appearance-accent, $v-hi) 15%, transparent); box-shadow: none; }
 }
 @keyframes gcMsg {
   0%      { opacity: 1; }
@@ -84,6 +84,6 @@ $ease:   cubic-bezier(.2, .7, .2, 1);
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; }
-  .gc-bar i { background: $v; }
+  .gc-bar i { background: var(--appearance-primary, $v); }
   .gc-msgs span:first-child { opacity: 1; }
 }
