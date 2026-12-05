@@ -48,16 +48,16 @@
       <!-- GAMES -->
       <section class="section" [class.hidden]="currentSection !== 'games'">
         <div class="section-header">
-          <span class="section-tag">▣</span> BILIOTECA_DE_JOGOS
-          <button class="btn btn--primary" (click)="openGameModal()">+ INSERIR_JOGO</button>
+          <span class="section-tag">▣</span> {{ "BILIOTECA_DE_JOGOS" | t }}
+          <button class="btn btn--primary" (click)="openGameModal()">{{ "+ INSERIR_JOGO" | t }}</button>
         </div>
         <div class="filter-bar">
           <div class="filter-bar__input-wrap">
             <span class="filter-bar__prompt">&gt;</span>
-            <input type="text" class="filter-bar__input" placeholder="BUSCAR POR TÍTULO..." [(ngModel)]="gameSearch" (input)="filterGames()"/>
+            <input type="text" class="filter-bar__input" [placeholder]="&quot;BUSCAR POR TÍTULO...&quot; | t" [(ngModel)]="gameSearch" (input)="filterGames()"/>
           </div>
           <select class="filter-bar__select" [(ngModel)]="gamePlatformFilter" (change)="filterGames()">
-            <option value="">TODAS PLATAFORMAS</option>
+            <option value="">{{ "TODAS PLATAFORMAS" | t }}</option>
             <option value="NES">NES</option>
             <option value="SNES">SNES</option>
             <option value="GBA">GBA</option>
@@ -70,7 +70,7 @@
         <div class="data-table-wrap">
           <table class="data-table">
             <thead>
-              <tr><th>ID</th><th>CAPA</th><th>TÍTULO</th><th>PLATAFORMA</th><th>ACCESS LEVEL</th><th>AÇÕES</th></tr>
+              <tr><th>ID</th><th>{{ "CAPA" | t }}</th><th>{{ "TÍTULO" | t }}</th><th>{{ "PLATAFORMA" | t }}</th><th>{{ "ACCESS LEVEL" | t }}</th><th>{{ "AÇÕES" | t }}</th></tr>
             </thead>
             <tbody>
               <tr *ngFor="let game of filteredGames">
@@ -92,32 +92,32 @@
               </tr>
             </tbody>
           </table>
-          <div class="table-empty" *ngIf="filteredGames.length === 0"><span>// NO_SIGNAL — SEM REGISTROS</span></div>
+          <div class="table-empty" *ngIf="filteredGames.length === 0"><span>{{ "// NO_SIGNAL — SEM REGISTROS" | t }}</span></div>
         </div>
-        <div class="table-footer"><span>TOTAL: {{ filteredGames.length }} REGISTROS</span></div>
+        <div class="table-footer"><span>TOTAL: {{ filteredGames.length }} {{ "REGISTROS" | t }}</span></div>
       </section>
 
       <!-- USERS -->
       <section class="section" [class.hidden]="currentSection !== 'users'">
         <div class="section-header">
-          <span class="section-tag">▣</span> LOG_DE_USUÁRIO
+          <span class="section-tag">▣</span> {{ "LOG_DE_USUÁRIO" | t }}
         </div>
         <div class="stats-row">
-          <div class="stat-card"><span class="stat-card__label">TOTAL_USERS</span><span class="stat-card__value">{{ userStats.total }}</span></div>
-          <div class="stat-card"><span class="stat-card__label">ONLINE_NOW</span><span class="stat-card__value accent">{{ userStats.online }}</span></div>
-          <div class="stat-card"><span class="stat-card__label">BANNED</span><span class="stat-card__value warn">{{ userStats.banned }}</span></div>
-          <div class="stat-card"><span class="stat-card__label">NEW_24H</span><span class="stat-card__value">{{ userStats.newLast24h }}</span></div>
+          <div class="stat-card"><span class="stat-card__label">{{ "TOTAL_USERS" | t }}</span><span class="stat-card__value">{{ userStats.total }}</span></div>
+          <div class="stat-card"><span class="stat-card__label">{{ "ONLINE_NOW" | t }}</span><span class="stat-card__value accent">{{ userStats.online }}</span></div>
+          <div class="stat-card"><span class="stat-card__label">{{ "BANNED" | t }}</span><span class="stat-card__value warn">{{ userStats.banned }}</span></div>
+          <div class="stat-card"><span class="stat-card__label">{{ "NEW_24H" | t }}</span><span class="stat-card__value">{{ userStats.newLast24h }}</span></div>
         </div>
         <div class="filter-bar">
           <div class="filter-bar__input-wrap">
             <span class="filter-bar__prompt">&gt;</span>
-            <input type="text" class="filter-bar__input" placeholder="BUSCAR POR EMAIL..." [(ngModel)]="userSearch" (input)="filterUsers()"/>
+            <input type="text" class="filter-bar__input" [placeholder]="&quot;BUSCAR POR EMAIL...&quot; | t" [(ngModel)]="userSearch" (input)="filterUsers()"/>
           </div>
         </div>
         <div class="data-table-wrap">
           <table class="data-table">
             <thead>
-              <tr><th>ID</th><th>NOME</th><th>USERNAME</th><th>EMAIL</th><th>ROLE</th><th>CRIADO EM</th><th>AÇÕES</th></tr>
+              <tr><th>ID</th><th>{{ "NOME" | t }}</th><th>{{ "USERNAME" | t }}</th><th>{{ "EMAIL" | t }}</th><th>{{ "ROLE" | t }}</th><th>{{ "CRIADO EM" | t }}</th><th>{{ "AÇÕES" | t }}</th></tr>
             </thead>
             <tbody>
               <tr *ngFor="let user of filteredUsers">
@@ -144,7 +144,7 @@
                       *ngIf="user.role === 'user'"
                       class="btn btn--ghost btn--icon btn--promote"
                       (click)="promoteToAdmin(user)"
-                      title="Promover a admin">
+                      [title]="&quot;Promover a admin&quot; | t">
                       ★
                     </button>
 
@@ -153,7 +153,7 @@
                       *ngIf="user.role === 'admin'"
                       class="btn btn--ghost btn--icon btn--demote"
                       (click)="demoteFromAdmin(user)"
-                      title="Revogar cargo de admin">
+                      [title]="&quot;Revogar cargo de admin&quot; | t">
                       ✦
                     </button>
 
@@ -162,7 +162,7 @@
                       *ngIf="user.role !== 'admin'"
                       class="btn btn--game-over"
                       (click)="openBanModal(user)"
-                      title="Banir usuário">
+                      [title]="&quot;Banir usuário&quot; | t">
                       GAME OVER
                     </button>
 
@@ -171,7 +171,7 @@
                       *ngIf="user.role === 'banned'"
                       class="btn btn--ghost btn--sm"
                       (click)="unbanUser(user)"
-                      title="Remover ban">
+                      [title]="&quot;Remover ban&quot; | t">
                       CONTINUE
                     </button>
 
@@ -180,8 +180,8 @@
                       *ngIf="user.role !== 'admin'"
                       class="btn btn--ghost btn--sm"
                       (click)="deleteUser(user)"
-                      title="Deletar usuário permanentemente">
-                      DELETAR
+                      [title]="&quot;Deletar usuário permanentemente&quot; | t">
+                      {{ "DELETAR" | t }}
                     </button>
 
                   </div>
@@ -189,25 +189,25 @@
               </tr>
             </tbody>
           </table>
-          <div class="table-empty" *ngIf="filteredUsers.length === 0"><span>// NO_SIGNAL — SEM REGISTROS</span></div>
+          <div class="table-empty" *ngIf="filteredUsers.length === 0"><span>{{ "// NO_SIGNAL — SEM REGISTROS" | t }}</span></div>
         </div>
       </section>
 
       <!-- THEMES -->
       <section class="section" [class.hidden]="currentSection !== 'themes'">
         <div class="section-header">
-          <span class="section-tag">▣</span> TEMAS_SAZONAIS
+          <span class="section-tag">▣</span> {{ "TEMAS_SAZONAIS" | t }}
         </div>
 
         <div class="stats-row" style="margin-bottom: 24px;">
           <div class="stat-card">
-            <span class="stat-card__label">TEMA_ATIVO</span>
+            <span class="stat-card__label">{{ "TEMA_ATIVO" | t }}</span>
             <span class="stat-card__value accent">{{ themeService.getActiveTheme().label }}</span>
           </div>
           <div class="stat-card">
-            <span class="stat-card__label">OVERRIDE_MANUAL</span>
+            <span class="stat-card__label">{{ "OVERRIDE_MANUAL" | t }}</span>
             <span class="stat-card__value">
-              {{ activeThemeName === 'default' ? 'AUTO' : 'FORÇADO' }}
+              {{ activeThemeName === 'default' ? 'AUTO' : ("FORÇADO" | t) }}
             </span>
           </div>
         </div>
@@ -216,12 +216,12 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>TEMA</th>
-                <th>PRIMÁRIA</th>
-                <th>SECUNDÁRIA</th>
-                <th>ACCENT</th>
-                <th>STATUS</th>
-                <th>AÇÃO</th>
+                <th>{{ "TEMA" | t }}</th>
+                <th>{{ "PRIMÁRIA" | t }}</th>
+                <th>{{ "SECUNDÁRIA" | t }}</th>
+                <th>{{ "ACCENT" | t }}</th>
+                <th>{{ "STATUS" | t }}</th>
+                <th>{{ "AÇÃO" | t }}</th>
               </tr>
             </thead>
             <tbody>
@@ -260,7 +260,7 @@
                       'badge--active':   activeThemeName === theme.name,
                       'badge--inactive': activeThemeName !== theme.name
                     }">
-                    {{ activeThemeName === theme.name ? 'ATIVO' : 'INATIVO' }}
+                    {{ activeThemeName === theme.name ? ("ATIVO" | t) : ("INATIVO" | t) }}
                   </span>
                 </td>
                 <td>
@@ -269,7 +269,7 @@
                       class="btn btn--primary btn--sm"
                       (click)="setTheme(theme.name)"
                       [disabled]="activeThemeName === theme.name">
-                      ATIVAR
+                      {{ "ATIVAR" | t }}
                     </button>
                     <button
                       *ngIf="activeThemeName === theme.name && theme.name !== 'default'"
@@ -285,20 +285,20 @@
         </div>
 
         <div class="table-footer">
-          <span>O botão AUTO remove o override e deixa o sistema escolher pelo calendário.</span>
+          <span>{{ "O botão AUTO remove o override e deixa o sistema escolher pelo calendário." | t }}</span>
         </div>
       </section>
 
       <!-- CATEGORIES -->
       <section class="section" [class.hidden]="currentSection !== 'categories'">
         <div class="section-header">
-          <span class="section-tag">▣</span> CATEGORY_MATRIX
-          <button class="btn btn--primary" (click)="openCategoryModal()">+ INSERIR_CATEGORIA</button>
+          <span class="section-tag">▣</span> {{ "CATEGORY_MATRIX" | t }}
+          <button class="btn btn--primary" (click)="openCategoryModal()">{{ "+ INSERIR_CATEGORIA" | t }}</button>
         </div>
         <div class="data-table-wrap">
           <table class="data-table">
             <thead>
-              <tr><th>ID</th><th>NOME</th><th>JOGOS</th><th>AÇÕES</th></tr>
+              <tr><th>ID</th><th>{{ "NOME" | t }}</th><th>{{ "JOGOS" | t }}</th><th>{{ "AÇÕES" | t }}</th></tr>
             </thead>
             <tbody>
               <tr *ngFor="let cat of categories">
@@ -314,7 +314,7 @@
               </tr>
             </tbody>
           </table>
-          <div class="table-empty" *ngIf="categories.length === 0"><span>// NO_SIGNAL — SEM REGISTROS</span></div>
+          <div class="table-empty" *ngIf="categories.length === 0"><span>{{ "// NO_SIGNAL — SEM REGISTROS" | t }}</span></div>
         </div>
       </section>
 
@@ -328,7 +328,7 @@
 
     <div class="modal__header modal__header--danger">
       <span class="ban-skull" aria-hidden="true">☠</span>
-      <span>GAME_OVER_PROTOCOL</span>
+      <span>{{ "GAME_OVER_PROTOCOL" | t }}</span>
       <button class="modal__close" (click)="closeBanModal()">✕</button>
     </div>
 
@@ -336,35 +336,35 @@
 
       <!-- Target info -->
       <div class="ban-target-card">
-        <span class="ban-target-card__label">TARGET_DETECTED</span>
+        <span class="ban-target-card__label">{{ "TARGET_DETECTED" | t }}</span>
         <span class="ban-target-card__value">{{ banForm.userName }}</span>
         <span class="ban-target-card__email">{{ banForm.userEmail }}</span>
       </div>
 
       <!-- Tipo de ban -->
       <div class="form-row">
-        <label class="form-label">TIPO_DE_BAN</label>
+        <label class="form-label">{{ "TIPO_DE_BAN" | t }}</label>
         <div class="ban-type-selector">
           <button
             class="ban-type-btn"
             [class.active]="banForm.type === 'temporary'"
             (click)="banForm.type = 'temporary'">
             <span class="ban-type-btn__icon">⏱</span>
-            <span class="ban-type-btn__label">TEMPORÁRIO</span>
+            <span class="ban-type-btn__label">{{ "TEMPORÁRIO" | t }}</span>
           </button>
           <button
             class="ban-type-btn"
             [class.active]="banForm.type === 'permanent'"
             (click)="banForm.type = 'permanent'">
             <span class="ban-type-btn__icon">∞</span>
-            <span class="ban-type-btn__label">PERMANENTE</span>
+            <span class="ban-type-btn__label">{{ "PERMANENTE" | t }}</span>
           </button>
         </div>
       </div>
 
       <!-- Duração (apenas para ban temporário) -->
       <div class="form-row ban-duration-row" *ngIf="banForm.type === 'temporary'">
-        <label class="form-label">DURAÇÃO_DO_BAN</label>
+        <label class="form-label">{{ "DURAÇÃO_DO_BAN" | t }}</label>
         <div class="ban-duration-grid">
           <button
             *ngFor="let preset of banDurationPresets"
@@ -381,14 +381,14 @@
             class="form-input ban-custom-input"
             [(ngModel)]="banForm.durationHours"
             min="1"
-            placeholder="ou digite em horas"/>
-          <span class="config-unit">horas</span>
+            [placeholder]="&quot;ou digite em horas&quot; | t"/>
+          <span class="config-unit">{{ "horas" | t }}</span>
         </div>
       </div>
 
       <!-- Motivo -->
       <div class="form-row">
-        <label class="form-label">MOTIVO</label>
+        <label class="form-label">{{ "MOTIVO" | t }}</label>
         <div class="ban-reason-presets">
           <button
             *ngFor="let reason of banReasonPresets"
@@ -401,19 +401,19 @@
         <textarea
           class="form-input form-textarea"
           [(ngModel)]="banForm.reason"
-          placeholder="Descreva o motivo do banimento...">
+          [placeholder]="&quot;Descreva o motivo do banimento...&quot; | t">
         </textarea>
       </div>
 
     </div>
 
     <div class="modal__footer modal__footer--danger">
-      <button class="btn btn--ghost" (click)="closeBanModal()">CANCELAR</button>
+      <button class="btn btn--ghost" (click)="closeBanModal()">{{ "CANCELAR" | t }}</button>
       <button
         class="btn btn--game-over btn--game-over--lg"
         (click)="confirmBan()"
         [disabled]="!banForm.reason">
-        ☠ EXECUTAR BAN
+        {{ "☠ EXECUTAR BAN" | t }}
       </button>
     </div>
 
@@ -424,18 +424,18 @@
 <div class="modal-backdrop" *ngIf="showCategoryModal">
   <div class="modal modal--sm">
     <div class="modal__header">
-      <span>{{ editingCategory ? 'EDITAR_CATEGORIA' : 'INSERIR_CATEGORIA' }}</span>
+      <span>{{ editingCategory ? ("EDITAR_CATEGORIA" | t) : ("INSERIR_CATEGORIA" | t) }}</span>
       <button class="modal__close" (click)="closeCategoryModal()">✕</button>
     </div>
     <div class="modal__body">
       <div class="form-row">
-        <label class="form-label">NOME</label>
+        <label class="form-label">{{ "NOME" | t }}</label>
         <input type="text" class="form-input" [(ngModel)]="categoryForm.name"/>
       </div>
     </div>
     <div class="modal__footer">
-      <button class="btn btn--ghost" (click)="closeCategoryModal()">CANCELAR</button>
-      <button class="btn btn--primary" (click)="saveCategory()">SALVAR_CATEGORIA</button>
+      <button class="btn btn--ghost" (click)="closeCategoryModal()">{{ "CANCELAR" | t }}</button>
+      <button class="btn btn--primary" (click)="saveCategory()">{{ "SALVAR_CATEGORIA" | t }}</button>
     </div>
   </div>
 </div>
@@ -444,19 +444,19 @@
 <div class="modal-backdrop" *ngIf="showGameModal">
   <div class="modal">
     <div class="modal__header">
-      <span>{{ editingGame ? 'EDITAR_JOGO' : 'INSERIR_JOGO' }}</span>
+      <span>{{ editingGame ? ("EDITAR_JOGO" | t) : ("INSERIR_JOGO" | t) }}</span>
       <button class="modal__close" (click)="closeGameModal()">✕</button>
     </div>
     <div class="modal__body">
 
       <div class="form-row">
-        <label class="form-label">TÍTULO</label>
+        <label class="form-label">{{ "TÍTULO" | t }}</label>
         <input type="text" class="form-input" [(ngModel)]="gameForm.title"/>
       </div>
 
       <div class="form-row form-row--half">
         <div>
-          <label class="form-label">PLATAFORMA</label>
+          <label class="form-label">{{ "PLATAFORMA" | t }}</label>
           <select class="form-input" [(ngModel)]="gameForm.platform">
             <option value="NES">NES</option>
             <option value="SNES">SNES</option>
@@ -468,26 +468,26 @@
           </select>
         </div>
         <div>
-          <label class="form-label">ACCESS LEVEL</label>
+          <label class="form-label">{{ "ACCESS LEVEL" | t }}</label>
           <input type="number" class="form-input" [(ngModel)]="gameForm.accessLevel"/>
         </div>
       </div>
 
       <div class="form-row">
-        <label class="form-label">COVER_URL</label>
+        <label class="form-label">{{ "COVER_URL" | t }}</label>
         <input type="url" class="form-input" [(ngModel)]="gameForm.coverUrl"/>
       </div>
 
       <div class="form-row" *ngIf="gameForm.coverUrl">
-        <label class="form-label">PREVIEW</label>
-        <img [src]="gameForm.coverUrl" alt="preview"
+        <label class="form-label">{{ "PREVIEW" | t }}</label>
+        <img [src]="gameForm.coverUrl" [alt]="&quot;preview&quot; | t"
           style="width:80px;height:80px;object-fit:cover;border-radius:4px;border:1px solid #34384a;"
           (error)="$any($event.target).src='assets/placeholder-game.png'"/>
       </div>
 
       <!-- UPLOAD CAPA -->
       <div class="form-row">
-        <label class="form-label">UPLOAD_CAPA <span class="text-muted" style="font-size:10px;">(substitui COVER_URL)</span></label>
+        <label class="form-label">{{ "UPLOAD_CAPA" | t }} <span class="text-muted" style="font-size:10px;">{{ "(substitui COVER_URL)" | t }}</span></label>
         <input type="file" accept="image/*" class="form-input" style="padding:6px;"
           (change)="onImageSelected($event)"/>
         <span class="text-muted" *ngIf="selectedImage" style="font-size:11px; margin-top:4px;">
@@ -497,7 +497,7 @@
 
       <!-- UPLOAD ROOM -->
       <div class="form-row">
-        <label class="form-label">UPLOAD_ROOM_FILE <span class="text-muted" style="font-size:10px;">(.zip .rar .7z)</span></label>
+        <label class="form-label">{{ "UPLOAD_ROOM_FILE" | t }} <span class="text-muted" style="font-size:10px;">(.zip .rar .7z)</span></label>
         <input type="file" accept=".zip,.rar,.7z" class="form-input" style="padding:6px;"
           (change)="onRoomSelected($event)"/>
         <span class="text-muted" *ngIf="selectedRoom" style="font-size:11px; margin-top:4px;">
@@ -507,8 +507,8 @@
 
     </div>
     <div class="modal__footer">
-      <button class="btn btn--ghost" (click)="closeGameModal()">CANCELAR</button>
-      <button class="btn btn--primary" (click)="saveGame()">SALVAR_JOGO</button>
+      <button class="btn btn--ghost" (click)="closeGameModal()">{{ "CANCELAR" | t }}</button>
+      <button class="btn btn--primary" (click)="saveGame()">{{ "SALVAR_JOGO" | t }}</button>
     </div>
   </div>
 </div>

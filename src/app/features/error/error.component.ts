@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 // error.component.ts
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -40,7 +41,7 @@ const DEFAULT_ERROR = {
 @Component({
   selector:    'app-error',
   standalone:  true,
-  imports:     [CommonModule],
+  imports:     [TranslatePipe, CommonModule],
   templateUrl: './error.component.html',
   styleUrls:   ['./error.component.scss'],
 })

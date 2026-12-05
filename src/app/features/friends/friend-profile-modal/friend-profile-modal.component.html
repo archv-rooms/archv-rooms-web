@@ -1,9 +1,9 @@
 <div class="overlay" *ngIf="friend" (click)="onOverlayClick($event)">
-  <div class="modal" role="dialog" aria-modal="true" aria-label="Perfil do jogador">
+  <div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="&quot;Perfil do jogador&quot; | t">
 
     <div class="modal-head">
       <span class="modal-tag">PLAYER</span>
-      <button class="ic" (click)="close.emit()" aria-label="Fechar">✕</button>
+      <button class="ic" (click)="close.emit()" [attr.aria-label]="&quot;Fechar&quot; | t">✕</button>
     </div>
 
     <div class="modal-body">
@@ -18,9 +18,9 @@
         <div class="who">
           <h2 class="name">{{ friend.username }}</h2>
           <p class="state" [class.state--play]="status === 'playing'">
-            <ng-container *ngIf="status === 'playing'">jogando agora</ng-container>
-            <ng-container *ngIf="status === 'last_played'">jogou recentemente</ng-container>
-            <ng-container *ngIf="status !== 'playing' && status !== 'last_played'">sem atividade</ng-container>
+            <ng-container *ngIf="status === 'playing'">{{ "jogando agora" | t }}</ng-container>
+            <ng-container *ngIf="status === 'last_played'">{{ "jogou recentemente" | t }}</ng-container>
+            <ng-container *ngIf="status !== 'playing' && status !== 'last_played'">{{ "sem atividade" | t }}</ng-container>
           </p>
         </div>
       </div>
@@ -32,35 +32,35 @@
           <b>{{ activity.game?.title }}</b>
           <small>{{ activity.game?.console }}</small>
         </div>
-        <span class="live-tag">AO VIVO</span>
+        <span class="live-tag">{{ "AO VIVO" | t }}</span>
       </div>
 
       <!-- NÚMEROS -->
       <div class="stats">
-        <div class="stat"><b>{{ friend.totalGames ?? '—' }}</b><small>jogos</small></div>
-        <div class="stat"><b>{{ friend.totalHours ?? '—' }}</b><small>horas</small></div>
-        <div class="stat"><b>{{ friend.friendCount ?? '—' }}</b><small>amigos</small></div>
+        <div class="stat"><b>{{ friend.totalGames ?? '—' }}</b><small>{{ "jogos" | t }}</small></div>
+        <div class="stat"><b>{{ friend.totalHours ?? '—' }}</b><small>{{ "horas" | t }}</small></div>
+        <div class="stat"><b>{{ friend.friendCount ?? '—' }}</b><small>{{ "amigos" | t }}</small></div>
       </div>
 
       <!-- JOGOS RECENTES -->
       <div class="recent" *ngIf="recentGames.length > 0">
-        <h3 class="recent-title">Jogos recentes</h3>
+        <h3 class="recent-title">{{ "Jogos recentes" | t }}</h3>
         <div class="game" *ngFor="let g of recentGames">
           <span class="game-ico" aria-hidden="true">▣</span>
           <div class="game-info">
             <b>{{ g.game?.title }}</b>
             <small>{{ timeSince(g.since) }} · {{ g.game?.console }}</small>
           </div>
-          <span class="game-tag" *ngIf="g.status === 'playing'">ATIVO</span>
+          <span class="game-tag" *ngIf="g.status === 'playing'">{{ "ATIVO" | t }}</span>
         </div>
       </div>
 
-      <p class="empty" *ngIf="recentGames.length === 0">Nenhum jogo registrado ainda.</p>
+      <p class="empty" *ngIf="recentGames.length === 0">{{ "Nenhum jogo registrado ainda." | t }}</p>
 
       <!-- AÇÕES -->
       <div class="actions">
-        <button class="px-btn px-btn--main" (click)="onMessage()">Mensagem</button>
-        <button class="px-btn" (click)="onRemove()">Remover</button>
+        <button class="px-btn px-btn--main" (click)="onMessage()">{{ "Mensagem" | t }}</button>
+        <button class="px-btn" (click)="onRemove()">{{ "Remover" | t }}</button>
       </div>
 
     </div>

@@ -46,12 +46,12 @@
 
       <!-- CABEÇALHO -->
       <section class="lib-wrap lib-head">
-        <p class="lib-kicker"><span class="lib-led"></span>SELECT GAME</p>
-        <h1 class="lib-title">Catálogo de <span class="lib-hl">cartuchos</span></h1>
+        <p class="lib-kicker"><span class="lib-led"></span>{{ "SELECT GAME" | t }}</p>
+        <h1 class="lib-title">{{ "Catálogo de" | t }} <span class="lib-hl">{{ "cartuchos" | t }}</span></h1>
 
         <ul class="lib-stats" *ngIf="!loading && !error && games.length > 0">
-          <li><b>{{ games.length }}</b> jogos</li>
-          <li><b>{{ consolesCount }}</b> consoles</li>
+          <li><b>{{ games.length }}</b> {{ "jogos" | t }}</li>
+          <li><b>{{ consolesCount }}</b> {{ "consoles" | t }}</li>
         </ul>
       </section>
 
@@ -62,15 +62,15 @@
           <div class="toolbar-row">
             <label class="search">
               <span class="search-icon" aria-hidden="true">⌕</span>
-              <input class="search-input" type="text" placeholder="Buscar jogo ou console…"
+              <input class="search-input" type="text" [placeholder]="&quot;Buscar jogo ou console…&quot; | t"
                      [ngModel]="searchQuery" (ngModelChange)="onSearchChange($event)"
-                     (keydown.escape)="clearSearch()" aria-label="Buscar jogo" />
-              <button class="search-clear" *ngIf="searchQuery" (click)="clearSearch()" aria-label="Limpar busca">✕</button>
+                     (keydown.escape)="clearSearch()" [attr.aria-label]="&quot;Buscar jogo&quot; | t" />
+              <button class="search-clear" *ngIf="searchQuery" (click)="clearSearch()" [attr.aria-label]="&quot;Limpar busca&quot; | t">✕</button>
             </label>
           </div>
 
           <div class="toolbar-row toolbar-row--chips">
-            <div class="chips" role="group" aria-label="Filtrar por console">
+            <div class="chips" role="group" [attr.aria-label]="&quot;Filtrar por console&quot; | t">
               <button class="chip" *ngFor="let f of filters; trackBy: trackFilter"
                       [class.on]="activeFilter === f.value" (click)="setFilter(f.value)">
                 {{ f.label }}<small>{{ f.count }}</small>
@@ -78,8 +78,8 @@
             </div>
 
             <div class="toolbar-count">
-              <span>{{ filteredGames.length }} de {{ games.length }}</span>
-              <button class="link-btn" *ngIf="hasActiveFilters" (click)="clearFilters()">limpar filtros</button>
+              <span>{{ filteredGames.length }} {{ "de" | t }} {{ games.length }}</span>
+              <button class="link-btn" *ngIf="hasActiveFilters" (click)="clearFilters()">{{ "limpar filtros" | t }}</button>
             </div>
           </div>
 
@@ -100,9 +100,9 @@
         <!-- erro -->
         <div class="state" *ngIf="error && !loading">
           <span class="state-ico">!</span>
-          <h2 class="state-title">Falha ao carregar</h2>
-          <p class="state-sub">Não foi possível carregar o catálogo.</p>
-          <button class="px-btn px-btn--main" (click)="load()">▶ Tentar de novo</button>
+          <h2 class="state-title">{{ "Falha ao carregar" | t }}</h2>
+          <p class="state-sub">{{ "Não foi possível carregar o catálogo." | t }}</p>
+          <button class="px-btn px-btn--main" (click)="load()">{{ "▶ Tentar de novo" | t }}</button>
         </div>
 
         <ng-container *ngIf="!loading && !error">
@@ -110,9 +110,9 @@
           <!-- vazio -->
           <div class="state" *ngIf="filteredGames.length === 0">
             <span class="state-ico">?</span>
-            <h2 class="state-title">Nada encontrado</h2>
-            <p class="state-sub">Tente outro nome ou limpe os filtros.</p>
-            <button class="px-btn" *ngIf="hasActiveFilters" (click)="clearFilters()">Limpar filtros</button>
+            <h2 class="state-title">{{ "Nada encontrado" | t }}</h2>
+            <p class="state-sub">{{ "Tente outro nome ou limpe os filtros." | t }}</p>
+            <button class="px-btn" *ngIf="hasActiveFilters" (click)="clearFilters()">{{ "Limpar filtros" | t }}</button>
           </div>
 
           <!-- grade -->
@@ -126,9 +126,9 @@
                 <div class="card-thumb">
                   <img [src]="game.image" [alt]="game.title" loading="lazy" draggable="false" (error)="onImgError($event)" />
                   <span class="card-badge">{{ game.console }}</span>
-                  <span class="card-lock" *ngIf="isLocked(game)" aria-label="Requer plano">🔒</span>
+                  <span class="card-lock" *ngIf="isLocked(game)" [attr.aria-label]="&quot;Requer plano&quot; | t">🔒</span>
 
-                  <div class="card-play"><span>▶ VER</span></div>
+                  <div class="card-play"><span>{{ "▶ VER" | t }}</span></div>
                   <span class="card-glow"></span>
                 </div>
 
@@ -149,11 +149,11 @@
 
       <!-- CTA -->
       <section class="lib-wrap games-cta" *ngIf="!loading && !error">
-        <p class="cta-kicker">PRESS START</p>
-        <h2 class="cta-title">Crie sua conta e jogue.</h2>
+        <p class="cta-kicker">{{ "PRESS START" | t }}</p>
+        <h2 class="cta-title">{{ "Crie sua conta e jogue." | t }}</h2>
         <div class="cta-actions">
-          <a class="px-btn px-btn--main" routerLink="/register">▶ Criar conta grátis</a>
-          <a class="px-btn" routerLink="/login">Já tenho conta</a>
+          <a class="px-btn px-btn--main" routerLink="/register">{{ "▶ Criar conta grátis" | t }}</a>
+          <a class="px-btn" routerLink="/login">{{ "Já tenho conta" | t }}</a>
         </div>
       </section>
 
@@ -166,8 +166,8 @@
   <div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="selectedGame.title" (click)="$event.stopPropagation()">
 
     <div class="modal-top">
-      <span class="modal-brand">▣ GAME PREVIEW</span>
-      <button class="modal-close" (click)="closeModal()" aria-label="Fechar">✕</button>
+      <span class="modal-brand">{{ "▣ GAME PREVIEW" | t }}</span>
+      <button class="modal-close" (click)="closeModal()" [attr.aria-label]="&quot;Fechar&quot; | t">✕</button>
     </div>
 
     <div class="modal-body">
@@ -183,18 +183,18 @@
 
       <div class="modal-right">
         <ul class="meta">
-          <li><span>console</span><b>{{ selectedGame.console | uppercase }}</b></li>
-          <li><span>região</span><b>{{ getRegion(selectedGame.console) }}</b></li>
-          <li><span>formato</span><b>{{ getFormat(selectedGame.console) }}</b></li>
-          <li><span>acesso</span><b>nível {{ selectedGame.accessLevel }}</b></li>
+          <li><span>{{ "console" | t }}</span><b>{{ selectedGame.console | uppercase }}</b></li>
+          <li><span>{{ "região" | t }}</span><b>{{ getRegion(selectedGame.console) }}</b></li>
+          <li><span>{{ "formato" | t }}</span><b>{{ getFormat(selectedGame.console) }}</b></li>
+          <li><span>{{ "acesso" | t }}</span><b>{{ "nível" | t }} {{ selectedGame.accessLevel }}</b></li>
         </ul>
 
         <div class="access">
           <span class="access-ico">🔒</span>
-          <p class="access-title">Login necessário</p>
-          <p class="access-sub">Entre para jogar este título.</p>
-          <a class="px-btn px-btn--main" routerLink="/register" (click)="closeModal()">▶ Criar conta</a>
-          <a class="px-btn" routerLink="/login" (click)="closeModal()">Entrar</a>
+          <p class="access-title">{{ "Login necessário" | t }}</p>
+          <p class="access-sub">{{ "Entre para jogar este título." | t }}</p>
+          <a class="px-btn px-btn--main" routerLink="/register" (click)="closeModal()">{{ "▶ Criar conta" | t }}</a>
+          <a class="px-btn" routerLink="/login" (click)="closeModal()">{{ "Entrar" | t }}</a>
         </div>
       </div>
 

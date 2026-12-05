@@ -104,18 +104,18 @@
 
           <div class="rh-copy">
             <h1 class="rh-title">
-              <span class="ln"><span>Sopra o cartucho,</span></span>
-              <span class="ln rh-hl-wrap"><span class="rh-hl">dá o play.</span></span>
+              <span class="ln"><span>{{ "Sopra o cartucho," | t }}</span></span>
+              <span class="ln rh-hl-wrap"><span class="rh-hl">{{ "dá o play." | t }}</span></span>
             </h1>
 
-            <p class="rh-sub">Clássicos de 8 e 16 bits direto no navegador.</p>
+            <p class="rh-sub">{{ "Clássicos de 8 e 16 bits direto no navegador." | t }}</p>
 
             <div class="rh-actions">
               <button class="px-btn px-btn--main" (click)="onInitializeLink()">
-                {{ isLoggedIn ? 'Abrir biblioteca' : 'Começar grátis' }}
+                {{ isLoggedIn ? ("Abrir biblioteca" | t) : ("Começar grátis" | t) }}
               </button>
               <button class="px-btn" (click)="navigate(isLoggedIn ? '/pricing' : '/library')">
-                {{ isLoggedIn ? 'Ver planos' : 'Ver catálogo' }}
+                {{ isLoggedIn ? ("Ver planos" | t) : ("Ver catálogo" | t) }}
               </button>
             </div>
           </div>
@@ -125,7 +125,7 @@
 
             <ul class="menu-list" *ngIf="heroPlats.length > 0">
               <li *ngFor="let p of heroPlats; let i = index; trackBy: trackPlat" [style.--i]="i">
-                <button class="menu-item" (click)="openPlatform(p)" [attr.aria-label]="'Abrir ' + p.name + ' na biblioteca, ' + p.count + ' títulos'">
+                <button class="menu-item" (click)="openPlatform(p)" [attr.aria-label]="'Abrir {platform} na biblioteca, {count} títulos' | t: { platform: p.name, count: p.count }">
                   <span class="menu-arrow" aria-hidden="true"></span>
                   <span class="menu-name">{{ p.name }}</span>
                   <span class="menu-dots" aria-hidden="true"></span>
@@ -134,8 +134,8 @@
               </li>
             </ul>
 
-            <p class="menu-load" *ngIf="heroPlats.length === 0 && !platformsFailed">CARREGANDO_</p>
-            <p class="menu-hint" *ngIf="platformsFailed">catálogo indisponível no momento.</p>
+            <p class="menu-load" *ngIf="heroPlats.length === 0 && !platformsFailed">{{ "CARREGANDO_" | t }}</p>
+            <p class="menu-hint" *ngIf="platformsFailed">{{ "catálogo indisponível no momento." | t }}</p>
 
           </div>
 
@@ -145,8 +145,8 @@
       <!-- ESTANTE -->
       <section class="section cf-section" *ngIf="isLoggedIn">
         <div class="section-header" appReveal>
-          <h2 class="section-title">Sua estante</h2>
-          <button class="section-link" (click)="navigate('/library')">Ver tudo</button>
+          <h2 class="section-title">{{ "Sua estante" | t }}</h2>
+          <button class="section-link" (click)="navigate('/library')">{{ "Ver tudo" | t }}</button>
         </div>
 
         <div class="cf-skel" *ngIf="loadingGames"><i></i><i></i><i></i></div>
@@ -179,36 +179,36 @@
             </ng-container>
 
             <div class="cf-actions">
-              <button class="px-btn px-btn--main px-btn--xl" (click)="coverCurrent && onGameClick(coverCurrent)">Jogar</button>
+              <button class="px-btn px-btn--main px-btn--xl" (click)="coverCurrent && onGameClick(coverCurrent)">{{ "Jogar" | t }}</button>
             </div>
           </div>
 
         </div>
 
-        <p class="section-hint" *ngIf="!loadingGames && gamesError">falha ao carregar acervo.</p>
+        <p class="section-hint" *ngIf="!loadingGames && gamesError">{{ "falha ao carregar acervo." | t }}</p>
       </section>
 
       <!-- COMO FUNCIONA -->
       <section class="section">
         <div class="section-header" appReveal>
-          <h2 class="section-title">Do clique ao jogo</h2>
+          <h2 class="section-title">{{ "Do clique ao jogo" | t }}</h2>
         </div>
 
         <div class="steps">
           <div class="step" data-c="0" appReveal>
             <span class="step-n">1</span>
-            <h3>Escolha</h3>
-            <p>Um cartucho do catálogo.</p>
+            <h3>{{ "Escolha" | t }}</h3>
+            <p>{{ "Um cartucho do catálogo." | t }}</p>
           </div>
           <div class="step" data-c="1" appReveal [style.--i]="1">
             <span class="step-n">2</span>
-            <h3>Chame</h3>
-            <p>Mande o link da sala.</p>
+            <h3>{{ "Chame" | t }}</h3>
+            <p>{{ "Mande o link da sala." | t }}</p>
           </div>
           <div class="step" data-c="2" appReveal [style.--i]="2">
             <span class="step-n">3</span>
-            <h3>Dispute</h3>
-            <p>Salve e bata o recorde.</p>
+            <h3>{{ "Dispute" | t }}</h3>
+            <p>{{ "Salve e bata o recorde." | t }}</p>
           </div>
         </div>
       </section>
@@ -225,12 +225,12 @@
           </div>
 
           <div class="apk-copy">
-            <h2 class="apk-title">Leve no bolso</h2>
-            <p class="apk-sub">App para Android.</p>
+            <h2 class="apk-title">{{ "Leve no bolso" | t }}</h2>
+            <p class="apk-sub">{{ "App para Android." | t }}</p>
           </div>
 
           <a class="px-btn px-btn--light apk-btn" href="https://expo.dev/accounts/andreemartinns/projects/archv-rooms-mobile/builds/3eb5f39e-4f20-4d7f-a40e-75ae336e7a3c" download="archv-rooms.apk">
-            Baixar APK
+            {{ "Baixar APK" | t }}
           </a>
         </div>
       </section>
@@ -238,9 +238,9 @@
       <!-- CTA -->
       <section class="cta-section">
         <div class="cta-inner" appReveal>
-          <h2 class="cta-title">Tem sala aberta.</h2>
+          <h2 class="cta-title">{{ "Tem sala aberta." | t }}</h2>
           <button class="px-btn px-btn--light" (click)="onInitializeLink()">
-            {{ isLoggedIn ? 'Abrir biblioteca' : 'Começar grátis' }}
+            {{ isLoggedIn ? ("Abrir biblioteca" | t) : ("Começar grátis" | t) }}
           </button>
         </div>
       </section>
@@ -250,16 +250,16 @@
         <div class="footer-inner">
           <div class="footer-brand-block">
             <span class="footer-brand">ARCHV.ROOMS</span>
-            <span class="footer-tagline">preservando a história dos games</span>
+            <span class="footer-tagline">{{ "preservando a história dos games" | t }}</span>
           </div>
           <div class="footer-links">
-            <span class="footer-link" (click)="navigate('/library')">biblioteca</span>
-            <span class="footer-link" (click)="navigate('/pricing')">planos</span>
-            <span class="footer-link" (click)="navigate('/about')">sobre</span>
-            <span class="footer-link" (click)="navigate('/terms')">termos</span>
-            <span class="footer-link" (click)="navigate('/privacy')">privacidade</span>
+            <span class="footer-link" (click)="navigate('/library')">{{ "biblioteca" | t }}</span>
+            <span class="footer-link" (click)="navigate('/pricing')">{{ "planos" | t }}</span>
+            <span class="footer-link" (click)="navigate('/about')">{{ "sobre" | t }}</span>
+            <span class="footer-link" (click)="navigate('/terms')">{{ "termos" | t }}</span>
+            <span class="footer-link" (click)="navigate('/privacy')">{{ "privacidade" | t }}</span>
             <span class="footer-link" (click)="navigate('/faq')">faq</span>
-            <a class="footer-link" href="https://expo.dev/accounts/andreemartinns/projects/archv-rooms-mobile/builds/3eb5f39e-4f20-4d7f-a40e-75ae336e7a3c" download="archv-rooms.apk">baixar apk</a>
+            <a class="footer-link" href="https://expo.dev/accounts/andreemartinns/projects/archv-rooms-mobile/builds/3eb5f39e-4f20-4d7f-a40e-75ae336e7a3c" download="archv-rooms.apk">{{ "baixar apk" | t }}</a>
           </div>
           <span class="footer-copy">© 2026 archv.rooms</span>
         </div>

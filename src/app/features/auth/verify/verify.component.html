@@ -7,7 +7,7 @@
     <div class="terminal-header">
       <button class="back-btn" routerLink="/login">
         <span class="back-arrow">←</span>
-        <span class="back-text">LOGIN</span>
+        <span class="back-text">{{ "LOGIN" | t }}</span>
       </button>
       <span class="terminal-status">● SECURE</span>
     </div>
@@ -17,15 +17,15 @@
       <div class="auth-header">
         <div class="auth-icon">✉</div>
         <div>
-          <h1 class="auth-title">VERIFICAR</h1>
-          <p class="auth-subtitle">confirmando seu e-mail</p>
+          <h1 class="auth-title">{{ "VERIFICAR" | t }}</h1>
+          <p class="auth-subtitle">{{ "confirmando seu e-mail" | t }}</p>
         </div>
       </div>
 
       <div class="server-success" *ngIf="successMessage">
         <span class="success-tag">[OK]</span>
         {{ successMessage }}
-        <p class="redirect-msg">Redirecionando para o login...</p>
+        <p class="redirect-msg">{{ "Redirecionando para o login..." | t }}</p>
       </div>
 
       <div class="server-error" *ngIf="errorMessage">
@@ -34,13 +34,13 @@
       </div>
 
       <div class="loading" *ngIf="isLoading">
-        <span class="loading-text">VERIFICANDO <span class="dots">...</span></span>
+        <span class="loading-text">{{ "VERIFICANDO" | t }} <span class="dots">...</span></span>
       </div>
 
       <div class="auth-footer">
         <a routerLink="/login" class="footer-link">
           <span class="link-arrow">→</span>
-          <span class="link-text">VOLTAR AO LOGIN</span>
+          <span class="link-text">{{ "VOLTAR AO LOGIN" | t }}</span>
         </a>
       </div>
 

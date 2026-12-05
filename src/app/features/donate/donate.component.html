@@ -93,20 +93,20 @@
 
       <!-- CABEÇALHO -->
       <section class="dn-wrap dn-head">
-        <p class="dn-kicker"><span class="dn-led"></span>SUPPORT</p>
-        <h1 class="dn-title">Apoie o <span class="dn-hl">projeto</span></h1>
+        <p class="dn-kicker"><span class="dn-led"></span>{{ "SUPPORT" | t }}</p>
+        <h1 class="dn-title">{{ "Apoie o" | t }} <span class="dn-hl">{{ "projeto" | t }}</span></h1>
         <p class="dn-sub">
-          O archv.rooms é independente e feito com cuidado. Se você curte o que estamos construindo, qualquer valor ajuda a manter o acervo no ar.
+          {{ "O archv.rooms é independente e feito com cuidado. Se você curte o que estamos construindo, qualquer valor ajuda a manter o acervo no ar." | t }}
         </p>
       </section>
 
       <!-- FORMULÁRIO -->
       <section class="dn-wrap dn-body">
         <div class="card">
-          <h3 class="card-title">Dados da doação</h3>
+          <h3 class="card-title">{{ "Dados da doação" | t }}</h3>
 
           <div class="field">
-            <span class="lbl" id="lbl-amount">Valor rápido</span>
+            <span class="lbl" id="lbl-amount">{{ "Valor rápido" | t }}</span>
             <div class="amounts" role="group" aria-labelledby="lbl-amount">
               <button class="amt" *ngFor="let v of quickAmounts" [class.amt--on]="donationAmount === v"
                       [attr.aria-pressed]="donationAmount === v" (click)="setAmount(v)" [disabled]="isProcessing">
@@ -116,20 +116,20 @@
           </div>
 
           <label class="field">
-            <span class="lbl">Outro valor (R$)</span>
-            <input class="inp" type="number" min="1" step="1" inputmode="numeric" placeholder="Digite o valor"
+            <span class="lbl">{{ "Outro valor (R$)" | t }}</span>
+            <input class="inp" type="number" min="1" step="1" inputmode="numeric" [placeholder]="&quot;Digite o valor&quot; | t"
                    [(ngModel)]="donationAmount" [disabled]="isProcessing" (keyup.enter)="startDonation()" />
           </label>
 
           <label class="field">
-            <span class="lbl">Nome</span>
-            <input class="inp" type="text" autocomplete="name" placeholder="Seu nome (opcional)"
+            <span class="lbl">{{ "Nome" | t }}</span>
+            <input class="inp" type="text" autocomplete="name" [placeholder]="&quot;Seu nome (opcional)&quot; | t"
                    [(ngModel)]="donorName" [disabled]="isProcessing" (keyup.enter)="startDonation()" />
           </label>
 
           <label class="field">
-            <span class="lbl">E-mail</span>
-            <input class="inp" type="email" autocomplete="email" placeholder="Para receber a confirmação"
+            <span class="lbl">{{ "E-mail" | t }}</span>
+            <input class="inp" type="email" autocomplete="email" [placeholder]="&quot;Para receber a confirmação&quot; | t"
                    [(ngModel)]="donorEmail" [disabled]="isProcessing" (keyup.enter)="startDonation()" />
           </label>
 
@@ -140,14 +140,14 @@
 
           <div class="note">
             <span class="note-ico">i</span>
-            <p>Você será levado ao <b>Mercado Pago</b> para concluir a doação via Pix. Um e-mail de confirmação chega após o pagamento.</p>
+            <p>{{ "Você será levado ao" | t }} <b>Mercado Pago</b> {{ "para concluir a doação via Pix. Um e-mail de confirmação chega após o pagamento." | t }}</p>
           </div>
 
           <div class="actions">
-            <button class="px-btn" (click)="navigate('/home')" [disabled]="isProcessing">◀ Voltar</button>
+            <button class="px-btn" (click)="navigate('/home')" [disabled]="isProcessing">{{ "◀ Voltar" | t }}</button>
             <button class="px-btn px-btn--main" (click)="startDonation()" [disabled]="isProcessing">
-              <ng-container *ngIf="!isProcessing">♥ Doar{{ donationAmount && donationAmount > 0 ? ' R$ ' + donationAmount : '' }} via Pix</ng-container>
-              <ng-container *ngIf="isProcessing">Aguarde<span class="wait"><i></i><i></i><i></i></span></ng-container>
+              <ng-container *ngIf="!isProcessing">{{ "♥ Doar" | t }}{{ donationAmount && donationAmount > 0 ? ' R$ ' + donationAmount : '' }} {{ "via Pix" | t }}</ng-container>
+              <ng-container *ngIf="isProcessing">{{ "Aguarde" | t }}<span class="wait"><i></i><i></i><i></i></span></ng-container>
             </button>
           </div>
         </div>

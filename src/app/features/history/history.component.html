@@ -92,12 +92,12 @@
 
       <!-- CABEÇALHO -->
       <section class="hs-wrap hs-head">
-        <p class="hs-kicker"><span class="hs-led"></span>MATCH LOG</p>
-        <h1 class="hs-title">Histórico <span class="hs-hl">de partidas</span></h1>
+        <p class="hs-kicker"><span class="hs-led"></span>{{ "MATCH LOG" | t }}</p>
+        <h1 class="hs-title">{{ "Histórico" | t }} <span class="hs-hl">{{ "de partidas" | t }}</span></h1>
 
         <ul class="hs-stats" *ngIf="!loading && !error">
-          <li><b>{{ sessions.length }}</b> partidas</li>
-          <li><b>{{ totalTime }}</b> jogadas no total</li>
+          <li><b>{{ sessions.length }}</b> {{ "partidas" | t }}</li>
+          <li><b>{{ totalTime }}</b> {{ "jogadas no total" | t }}</li>
         </ul>
       </section>
 
@@ -109,17 +109,17 @@
         <!-- ERRO -->
         <div class="state" *ngIf="!loading && error" role="alert">
           <span class="state-ico">!</span>
-          <b>Falha ao carregar o histórico</b>
-          <small>Verifique sua conexão e tente de novo.</small>
-          <button class="px-btn px-btn--main px-btn--sm" (click)="load()">▶ Tentar de novo</button>
+          <b>{{ "Falha ao carregar o histórico" | t }}</b>
+          <small>{{ "Verifique sua conexão e tente de novo." | t }}</small>
+          <button class="px-btn px-btn--main px-btn--sm" (click)="load()">{{ "▶ Tentar de novo" | t }}</button>
         </div>
 
         <!-- VAZIO -->
         <div class="state" *ngIf="!loading && !error && sessions.length === 0">
           <span class="state-ico">?</span>
-          <b>Nenhuma partida registrada</b>
-          <small>Abra um jogo na biblioteca e ele aparece aqui.</small>
-          <button class="px-btn px-btn--main px-btn--sm" (click)="navigate('/library')">▶ Ir para a biblioteca</button>
+          <b>{{ "Nenhuma partida registrada" | t }}</b>
+          <small>{{ "Abra um jogo na biblioteca e ele aparece aqui." | t }}</small>
+          <button class="px-btn px-btn--main px-btn--sm" (click)="navigate('/library')">{{ "▶ Ir para a biblioteca" | t }}</button>
         </div>
 
         <!-- LISTA -->
@@ -139,10 +139,10 @@
               </div>
             </div>
 
-            <span class="time" aria-label="Duração">{{ formatDuration(s.duration) }}</span>
+            <span class="time" [attr.aria-label]="&quot;Duração&quot; | t">{{ formatDuration(s.duration) }}</span>
 
             <button class="px-btn px-btn--sm" (click)="playAgain(s)" [attr.aria-label]="'Jogar ' + s.game?.title + ' novamente'">
-              ▶ Jogar
+              {{ "▶ Jogar" | t }}
             </button>
 
           </article>

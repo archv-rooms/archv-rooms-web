@@ -93,7 +93,7 @@
 
       <div class="toast" *ngIf="feedbackMessage" role="status" aria-live="polite"
            [class.toast--ok]="feedbackType === 'success'" [class.toast--err]="feedbackType === 'error'">
-        {{ feedbackMessage }}
+        {{ feedbackMessage | t }}
       </div>
 
       <!-- CARREGANDO -->
@@ -105,11 +105,11 @@
       <section class="rm-wrap rm-pad" *ngIf="!isLoading && errorMessage">
         <div class="state" role="alert">
           <span class="state-ico">!</span>
-          <b>{{ errorMessage }}</b>
+          <b>{{ errorMessage | t }}</b>
           <div class="state-acts">
-            <button class="px-btn px-btn--sm" (click)="navigate('/library')">◀ Biblioteca</button>
-            <button class="px-btn px-btn--main px-btn--sm" *ngIf="accessDenied" (click)="navigate('/pricing')">▶ Ver planos</button>
-            <button class="px-btn px-btn--main px-btn--sm" *ngIf="canRetry" (click)="retry()">▶ Tentar de novo</button>
+            <button class="px-btn px-btn--sm" (click)="navigate('/library')">{{ "◀ Biblioteca" | t }}</button>
+            <button class="px-btn px-btn--main px-btn--sm" *ngIf="accessDenied" (click)="navigate('/pricing')">{{ "▶ Ver planos" | t }}</button>
+            <button class="px-btn px-btn--main px-btn--sm" *ngIf="canRetry" (click)="retry()">{{ "▶ Tentar de novo" | t }}</button>
           </div>
         </div>
       </section>
@@ -118,13 +118,13 @@
 
         <!-- CABEÇALHO -->
         <section class="rm-wrap rm-head">
-          <p class="rm-kicker"><span class="rm-led"></span>ARTIFACT #{{ formatId(game.id) }}</p>
+          <p class="rm-kicker"><span class="rm-led"></span>{{ "ARTIFACT #" | t }}{{ formatId(game.id) }}</p>
           <h1 class="rm-title">{{ game.title }}</h1>
 
           <ul class="rm-stats">
-            <li><b>{{ game.console }}</b> console</li>
-            <li><b>{{ game.accessLevel }}</b> nível de acesso</li>
-            <li><b>arquivado</b></li>
+            <li><b>{{ game.console }}</b> {{ "console" | t }}</li>
+            <li><b>{{ game.accessLevel }}</b> {{ "nível de acesso" | t }}</li>
+            <li><b>{{ "arquivado" | t }}</b></li>
           </ul>
         </section>
 
@@ -145,10 +145,10 @@
             </div>
 
             <div class="card">
-              <h3 class="card-title">Sobre</h3>
+              <h3 class="card-title">{{ "Sobre" | t }}</h3>
               <p class="desc">
-                Plataforma: {{ game.console }}. Nível de acesso: {{ game.accessLevel }}.
-                Status: <span class="tag">arquivado</span>
+                {{ "Plataforma:" | t }} {{ game.console }}{{ ". Nível de acesso:" | t }} {{ game.accessLevel }}.
+                {{ "Status:" | t }} <span class="tag">{{ "arquivado" | t }}</span>
               </p>
             </div>
           </div>
@@ -157,30 +157,30 @@
           <div class="col">
 
             <div class="card card--acc">
-              <h3 class="card-title">Acesso liberado</h3>
-              <p class="acc-sub" *ngIf="game.fileUrl">Arquivo disponível para jogar e baixar.</p>
-              <p class="acc-sub" *ngIf="!game.fileUrl">Arquivo indisponível no momento.</p>
+              <h3 class="card-title">{{ "Acesso liberado" | t }}</h3>
+              <p class="acc-sub" *ngIf="game.fileUrl">{{ "Arquivo disponível para jogar e baixar." | t }}</p>
+              <p class="acc-sub" *ngIf="!game.fileUrl">{{ "Arquivo indisponível no momento." | t }}</p>
 
               <div class="acc-btns">
-                <button class="px-btn px-btn--white" (click)="playGame()" [disabled]="!game.fileUrl">▶ Jogar</button>
+                <button class="px-btn px-btn--white" (click)="playGame()" [disabled]="!game.fileUrl">{{ "▶ Jogar" | t }}</button>
                 <button class="px-btn" (click)="downloadRom()" [disabled]="!game.fileUrl || isDownloading">
-                  {{ isDownloading ? 'Baixando…' : '⬇ Download' }}
+                  {{ isDownloading ? ("Baixando…" | t) : ("⬇ Download" | t) }}
                 </button>
               </div>
             </div>
 
             <div class="card">
               <h3 class="card-title">
-                Metadata
+                {{ "Metadata" | t }}
                 <span class="count">{{ game.id }}</span>
               </h3>
 
               <dl class="meta">
-                <div class="meta-row"><dt>console</dt><dd>{{ game.console | uppercase }}</dd></div>
-                <div class="meta-row"><dt>região</dt><dd>{{ getRegion(game.console) }}</dd></div>
-                <div class="meta-row"><dt>formato</dt><dd>{{ getFormat(game.console) }}</dd></div>
-                <div class="meta-row"><dt>acesso</dt><dd>nível {{ game.accessLevel }}</dd></div>
-                <div class="meta-row"><dt>integridade</dt><dd class="meta-ok">verificado</dd></div>
+                <div class="meta-row"><dt>{{ "console" | t }}</dt><dd>{{ game.console | uppercase }}</dd></div>
+                <div class="meta-row"><dt>{{ "região" | t }}</dt><dd>{{ getRegion(game.console) }}</dd></div>
+                <div class="meta-row"><dt>{{ "formato" | t }}</dt><dd>{{ getFormat(game.console) }}</dd></div>
+                <div class="meta-row"><dt>{{ "acesso" | t }}</dt><dd>{{ "nível" | t }} {{ game.accessLevel }}</dd></div>
+                <div class="meta-row"><dt>{{ "integridade" | t }}</dt><dd class="meta-ok">{{ "verificado" | t }}</dd></div>
               </dl>
             </div>
 
@@ -199,16 +199,16 @@
 
   <!-- EMULADOR -->
   <div class="overlay" *ngIf="showEmulator">
-    <div class="emu" role="dialog" aria-modal="true" [attr.aria-label]="'Emulador: ' + game?.title">
+    <div class="emu" role="dialog" aria-modal="true" [attr.aria-label]="'Emulador: {game}' | t: { game: game?.title ?? '' }">
 
       <div class="emu-head">
         <span class="emu-title">▣ {{ game?.title }}</span>
         <div class="emu-acts">
-          <button class="emu-btn" *ngIf="isLoggedIn" [class.emu-btn--on]="netplayMode" (click)="toggleNetplay()" aria-label="Modo online">
-            🌐 {{ netplayMode ? 'ONLINE: ON' : 'ONLINE' }}
+          <button class="emu-btn" *ngIf="isLoggedIn" [class.emu-btn--on]="netplayMode" (click)="toggleNetplay()" [attr.aria-label]="&quot;Modo online&quot; | t">
+            🌐 {{ netplayMode ? ("ONLINE: ON" | t) : 'ONLINE' }}
           </button>
-          <button class="emu-btn" (click)="openSavePanel()" [disabled]="!emulatorReady" aria-label="Abrir saves">▣ Saves</button>
-          <button class="ic" (click)="closeEmulator()" aria-label="Fechar emulador">✕</button>
+          <button class="emu-btn" (click)="openSavePanel()" [disabled]="!emulatorReady" [attr.aria-label]="&quot;Abrir saves&quot; | t">{{ "▣ Saves" | t }}</button>
+          <button class="ic" (click)="closeEmulator()" [attr.aria-label]="&quot;Fechar emulador&quot; | t">✕</button>
         </div>
       </div>
 
@@ -219,26 +219,26 @@
       </div>
 
       <!-- SAVES -->
-      <div class="saves" *ngIf="showSavePanel" role="dialog" aria-label="Save states">
+      <div class="saves" *ngIf="showSavePanel" role="dialog" [attr.aria-label]="&quot;Save states&quot; | t">
         <div class="saves-head">
-          <span>SAVE STATES</span>
-          <button class="ic" (click)="closeSavePanel()" aria-label="Fechar saves">✕</button>
+          <span>{{ "SAVE STATES" | t }}</span>
+          <button class="ic" (click)="closeSavePanel()" [attr.aria-label]="&quot;Fechar saves&quot; | t">✕</button>
         </div>
 
         <div class="slots">
           <div class="slot" *ngFor="let n of slots">
             <div class="slot-info">
-              <span class="slot-lbl">SLOT {{ n }}</span>
+              <span class="slot-lbl">{{ "SLOT" | t }} {{ n }}</span>
               <span class="slot-date">{{ slotDate(n) }}</span>
             </div>
             <div class="slot-acts">
-              <button class="px-btn px-btn--main px-btn--sm" (click)="saveToSlot(n)" [disabled]="isSaving">Salvar</button>
-              <button class="px-btn px-btn--sm" (click)="loadFromSlot(n)" [disabled]="isSaving || slotDate(n) === 'vazio'">Carregar</button>
+              <button class="px-btn px-btn--main px-btn--sm" (click)="saveToSlot(n)" [disabled]="isSaving">{{ "Salvar" | t }}</button>
+              <button class="px-btn px-btn--sm" (click)="loadFromSlot(n)" [disabled]="isSaving || slotDate(n) === 'vazio'">{{ "Carregar" | t }}</button>
             </div>
           </div>
         </div>
 
-        <p class="saves-msg" *ngIf="saveMessage" role="status" aria-live="polite">{{ saveMessage }}</p>
+        <p class="saves-msg" *ngIf="saveMessage" role="status" aria-live="polite">{{ saveMessage | t }}</p>
       </div>
 
     </div>

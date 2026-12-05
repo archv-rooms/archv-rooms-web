@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -8,7 +9,7 @@ import { environment } from '../../../../environments/environments';
 @Component({
   selector: 'app-forgot',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [TranslatePipe, CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './forgot.component.html',
   styleUrls: ['../login/login.component.scss']
 })

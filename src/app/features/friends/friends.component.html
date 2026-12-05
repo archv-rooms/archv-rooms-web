@@ -106,13 +106,13 @@
 
         <!-- CABEÇALHO -->
         <section class="fr-wrap fr-head">
-          <p class="fr-kicker"><span class="fr-led"></span>PLAYER LIST</p>
-          <h1 class="fr-title">Seus <span class="fr-hl">amigos</span></h1>
+          <p class="fr-kicker"><span class="fr-led"></span>{{ "PLAYER LIST" | t }}</p>
+          <h1 class="fr-title">{{ "Seus" | t }} <span class="fr-hl">{{ "amigos" | t }}</span></h1>
 
           <ul class="fr-stats">
-            <li><b>{{ friends().length }}</b> amigos</li>
-            <li><b>{{ pendingRequests().length }}</b> convites</li>
-            <li><b>{{ playingCount }}</b> jogando agora</li>
+            <li><b>{{ friends().length }}</b> {{ "amigos" | t }}</li>
+            <li><b>{{ pendingRequests().length }}</b> {{ "convites" | t }}</li>
+            <li><b>{{ playingCount }}</b> {{ "jogando agora" | t }}</li>
           </ul>
         </section>
 
@@ -124,17 +124,17 @@
 
             <!-- BUSCA -->
             <div class="card">
-              <h3 class="card-title">Buscar jogador</h3>
+              <h3 class="card-title">{{ "Buscar jogador" | t }}</h3>
 
               <div class="search">
                 <label class="search-box">
                   <span class="search-icon" aria-hidden="true">⌕</span>
-                  <input type="text" placeholder="nome do usuário…" aria-label="Buscar jogador"
+                  <input type="text" [placeholder]="&quot;nome do usuário…&quot; | t" [attr.aria-label]="&quot;Buscar jogador&quot; | t"
                          [(ngModel)]="searchQuery" (keyup.enter)="onSearch()" />
-                  <button class="search-clear" *ngIf="searchQuery" (click)="clearSearch()" aria-label="Limpar busca">✕</button>
+                  <button class="search-clear" *ngIf="searchQuery" (click)="clearSearch()" [attr.aria-label]="&quot;Limpar busca&quot; | t">✕</button>
                 </label>
                 <button class="px-btn px-btn--main px-btn--sm" (click)="onSearch()" [disabled]="isSearching()">
-                  {{ isSearching() ? '…' : 'Buscar' }}
+                  {{ isSearching() ? '…' : ("Buscar" | t) }}
                 </button>
               </div>
 
@@ -151,23 +151,23 @@
                   <button class="px-btn px-btn--sm" [class.px-btn--main]="!user.requestSent && !user.alreadyFriend"
                           (click)="sendRequest(user.id); $event.stopPropagation()"
                           [disabled]="user.requestSent || user.alreadyFriend">
-                    {{ user.requestSent ? 'Enviado' : user.alreadyFriend ? 'Amigos' : '+ Add' }}
+                    {{ user.requestSent ? ("Enviado" | t) : user.alreadyFriend ? ("Amigos" | t) : ("+ Add" | t) }}
                   </button>
                 </div>
 
                 <p class="hint" *ngIf="!isSearching() && searchQuery && searchResults().length === 0">
-                  Nenhum resultado para "{{ searchQuery }}".
+                  {{ "Nenhum resultado para \"" | t }}{{ searchQuery }}".
                 </p>
               </div>
             </div>
 
             <!-- ATIVIDADE -->
             <div class="card">
-              <h3 class="card-title">Atividade</h3>
+              <h3 class="card-title">{{ "Atividade" | t }}</h3>
 
               <div class="dots" *ngIf="isLoadingActivity() && friendsActivity().length === 0"><i></i><i></i><i></i></div>
 
-              <p class="hint" *ngIf="!isLoadingActivity() && friendsActivity().length === 0">Nenhuma atividade recente.</p>
+              <p class="hint" *ngIf="!isLoadingActivity() && friendsActivity().length === 0">{{ "Nenhuma atividade recente." | t }}</p>
 
               <div class="row row--act" *ngFor="let item of friendsActivity(); let i = index"
                    [style.--i]="i" (click)="openProfile(item.user)">
@@ -181,15 +181,15 @@
                 <div class="info">
                   <div class="info-top">
                     <span class="name">{{ item.user?.username }}</span>
-                    <span class="live" *ngIf="item.status === 'playing'">AO VIVO</span>
+                    <span class="live" *ngIf="item.status === 'playing'">{{ "AO VIVO" | t }}</span>
                   </div>
                   <span class="sub" *ngIf="item.status === 'playing'">
                     {{ item.game?.title }} <span class="tag">{{ item.game?.console }}</span>
                   </span>
                   <span class="sub sub--dim" *ngIf="item.status === 'last_played'">
-                    jogou {{ item.game?.title }} há {{ timeSince(item.since) }}
+                    {{ "jogou" | t }} {{ item.game?.title }} {{ "há" | t }} {{ timeSince(item.since) }}
                   </span>
-                  <span class="sub sub--dim" *ngIf="item.status === 'inactive'">sem atividade recente</span>
+                  <span class="sub sub--dim" *ngIf="item.status === 'inactive'">{{ "sem atividade recente" | t }}</span>
                 </div>
               </div>
             </div>
@@ -202,7 +202,7 @@
             <!-- CONVITES -->
             <div class="card card--inv" *ngIf="pendingRequests().length > 0 || isLoadingPending()">
               <h3 class="card-title">
-                Convites
+                {{ "Convites" | t }}
                 <span class="count" *ngIf="pendingRequests().length > 0">{{ pendingRequests().length }}</span>
               </h3>
 
@@ -215,11 +215,11 @@
                 </div>
                 <div class="info" (click)="openProfile(request.sender)">
                   <span class="name">{{ request.sender?.username }}</span>
-                  <span class="sub sub--dim">quer ser seu amigo</span>
+                  <span class="sub sub--dim">{{ "quer ser seu amigo" | t }}</span>
                 </div>
                 <div class="actions">
-                  <button class="ic ic--ok" (click)="respondRequest(request.id, 'accepted')" aria-label="Aceitar convite" title="Aceitar">✓</button>
-                  <button class="ic" (click)="respondRequest(request.id, 'rejected')" aria-label="Recusar convite" title="Recusar">✕</button>
+                  <button class="ic ic--ok" (click)="respondRequest(request.id, 'accepted')" [attr.aria-label]="&quot;Aceitar convite&quot; | t" [title]="&quot;Aceitar&quot; | t">✓</button>
+                  <button class="ic" (click)="respondRequest(request.id, 'rejected')" [attr.aria-label]="&quot;Recusar convite&quot; | t" [title]="&quot;Recusar&quot; | t">✕</button>
                 </div>
               </div>
             </div>
@@ -227,7 +227,7 @@
             <!-- AMIGOS -->
             <div class="card">
               <h3 class="card-title">
-                Meus amigos
+                {{ "Meus amigos" | t }}
                 <span class="count" *ngIf="friends().length > 0">{{ friends().length }}</span>
               </h3>
 
@@ -235,8 +235,8 @@
 
               <div class="empty" *ngIf="!isLoadingFriends() && friends().length === 0">
                 <span class="empty-ico">☺</span>
-                <b>Nenhum amigo ainda</b>
-                <small>Busque jogadores ao lado e mande um convite.</small>
+                <b>{{ "Nenhum amigo ainda" | t }}</b>
+                <small>{{ "Busque jogadores ao lado e mande um convite." | t }}</small>
               </div>
 
               <div class="list" *ngIf="!isLoadingFriends() && friends().length > 0">
@@ -252,16 +252,16 @@
 
                   <div class="info">
                     <span class="name">{{ friend.username }}</span>
-                    <span class="sub" *ngIf="getFriendStatus(friend.id) === 'playing'">jogando agora</span>
-                    <span class="sub sub--dim" *ngIf="getFriendStatus(friend.id) === 'last_played'">jogou recentemente</span>
-                    <span class="sub sub--dim" *ngIf="getFriendStatus(friend.id) === 'inactive'">sem atividade</span>
+                    <span class="sub" *ngIf="getFriendStatus(friend.id) === 'playing'">{{ "jogando agora" | t }}</span>
+                    <span class="sub sub--dim" *ngIf="getFriendStatus(friend.id) === 'last_played'">{{ "jogou recentemente" | t }}</span>
+                    <span class="sub sub--dim" *ngIf="getFriendStatus(friend.id) === 'inactive'">{{ "sem atividade" | t }}</span>
                   </div>
 
                   <div class="actions" (click)="$event.stopPropagation()">
-                    <button class="ic" (click)="openChat(friend)" aria-label="Enviar mensagem" title="Mensagem">
+                    <button class="ic" (click)="openChat(friend)" [attr.aria-label]="&quot;Enviar mensagem&quot; | t" [title]="&quot;Mensagem&quot; | t">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                     </button>
-                    <button class="ic" (click)="removeFriend(friend.friendshipId)" aria-label="Remover amigo" title="Remover">✕</button>
+                    <button class="ic" (click)="removeFriend(friend.friendshipId)" [attr.aria-label]="&quot;Remover amigo&quot; | t" [title]="&quot;Remover&quot; | t">✕</button>
                   </div>
                 </div>
               </div>
@@ -285,12 +285,12 @@
               <div class="chat-status">{{ activeFriend ? statusLabel(getFriendStatus(activeFriend.id)) : '' }}</div>
             </div>
           </div>
-          <button class="ic" (click)="closeChat()" aria-label="Fechar chat">✕</button>
+          <button class="ic" (click)="closeChat()" [attr.aria-label]="&quot;Fechar chat&quot; | t">✕</button>
         </div>
 
         <div class="chat-msgs" #chatMessages>
           <div class="dots" *ngIf="isLoadingMessages"><i></i><i></i><i></i></div>
-          <p class="hint" *ngIf="!isLoadingMessages && messages.length === 0">Nenhuma mensagem ainda.<br />Diga olá!</p>
+          <p class="hint" *ngIf="!isLoadingMessages && messages.length === 0">{{ "Nenhuma mensagem ainda." | t }}<br />{{ "Diga olá!" | t }}</p>
           <div class="msg" *ngFor="let msg of messages" [class.mine]="msg.senderId === currentUser.id">
             <div class="bubble">{{ msg.content }}</div>
             <div class="time">{{ msg.createdAt | date:'HH:mm' }}</div>
@@ -298,8 +298,8 @@
         </div>
 
         <div class="chat-in">
-          <input type="text" placeholder="mensagem…" aria-label="Mensagem" [(ngModel)]="newMessage" (keyup.enter)="sendMessage()" />
-          <button class="px-btn px-btn--main px-btn--sm" (click)="sendMessage()" [disabled]="!newMessage.trim()" aria-label="Enviar">▶</button>
+          <input type="text" [placeholder]="&quot;mensagem…&quot; | t" [attr.aria-label]="&quot;Mensagem&quot; | t" [(ngModel)]="newMessage" (keyup.enter)="sendMessage()" />
+          <button class="px-btn px-btn--main px-btn--sm" (click)="sendMessage()" [disabled]="!newMessage.trim()" [attr.aria-label]="&quot;Enviar&quot; | t">▶</button>
         </div>
       </aside>
 

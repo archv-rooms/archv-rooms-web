@@ -100,13 +100,13 @@
 
       <!-- CABEÇALHO -->
       <section class="lib-wrap lib-head">
-        <p class="lib-kicker"><span class="lib-led"></span>SELECT GAME</p>
-        <h1 class="lib-title">Escolha seu <span class="lib-hl">cartucho</span></h1>
+        <p class="lib-kicker"><span class="lib-led"></span>{{ "SELECT GAME" | t }}</p>
+        <h1 class="lib-title">{{ "Escolha seu" | t }} <span class="lib-hl">{{ "cartucho" | t }}</span></h1>
 
         <ul class="lib-stats" *ngIf="isLoggedIn && !loadingGames && !gamesError && games.length > 0">
-          <li><b>{{ games.length }}</b> jogos</li>
-          <li><b>{{ filters.length - 1 }}</b> consoles</li>
-          <li><b>{{ favoriteIds.size }}</b> favoritos</li>
+          <li><b>{{ games.length }}</b> {{ "jogos" | t }}</li>
+          <li><b>{{ filters.length - 1 }}</b> {{ "consoles" | t }}</li>
+          <li><b>{{ favoriteIds.size }}</b> {{ "favoritos" | t }}</li>
         </ul>
       </section>
 
@@ -117,38 +117,38 @@
           <div class="toolbar-row">
             <label class="search">
               <span class="search-icon" aria-hidden="true">⌕</span>
-              <input #searchInput class="search-input" type="text" placeholder="Buscar jogo ou console…"
+              <input #searchInput class="search-input" type="text" [placeholder]="&quot;Buscar jogo ou console…&quot; | t"
                      [ngModel]="searchQuery" (ngModelChange)="onSearchChange($event)"
-                     (keydown.escape)="clearSearch()" aria-label="Buscar jogo" />
+                     (keydown.escape)="clearSearch()" [attr.aria-label]="&quot;Buscar jogo&quot; | t" />
               <kbd *ngIf="!searchQuery">/</kbd>
-              <button class="search-clear" *ngIf="searchQuery" (click)="clearSearch()" aria-label="Limpar busca">✕</button>
+              <button class="search-clear" *ngIf="searchQuery" (click)="clearSearch()" [attr.aria-label]="&quot;Limpar busca&quot; | t">✕</button>
             </label>
 
             <label class="sort">
-              <span>ORDEM</span>
-              <select [ngModel]="sortBy" (ngModelChange)="setSort($event)" aria-label="Ordenar por">
-                <option value="default">Padrão</option>
+              <span>{{ "ORDEM" | t }}</span>
+              <select [ngModel]="sortBy" (ngModelChange)="setSort($event)" [attr.aria-label]="&quot;Ordenar por&quot; | t">
+                <option value="default">{{ "Padrão" | t }}</option>
                 <option value="az">A → Z</option>
                 <option value="za">Z → A</option>
               </select>
             </label>
 
             <button class="fav-toggle" [class.on]="showOnlyFavorites" [attr.aria-pressed]="showOnlyFavorites" (click)="toggleShowFavorites()">
-              ★ Favoritos
+              {{ "★ Favoritos" | t }}
             </button>
           </div>
 
           <div class="toolbar-row toolbar-row--chips">
-            <div class="chips" role="group" aria-label="Filtrar por console">
+            <div class="chips" role="group" [attr.aria-label]="&quot;Filtrar por console&quot; | t">
               <button class="chip" *ngFor="let f of filters; trackBy: trackFilter"
                       [class.on]="activeFilter === f.value" (click)="setFilter(f.value)">
-                {{ f.label }}<small>{{ f.count }}</small>
+                {{ f.label | t }}<small>{{ f.count }}</small>
               </button>
             </div>
 
             <div class="toolbar-count">
-              <span>{{ filteredGames.length }} de {{ games.length }}</span>
-              <button class="link-btn" *ngIf="hasActiveFilters" (click)="clearFilters()">limpar filtros</button>
+              <span>{{ filteredGames.length }} {{ "de" | t }} {{ games.length }}</span>
+              <button class="link-btn" *ngIf="hasActiveFilters" (click)="clearFilters()">{{ "limpar filtros" | t }}</button>
             </div>
           </div>
 
@@ -169,17 +169,17 @@
         <!-- erro -->
         <div class="state" *ngIf="gamesError && !loadingGames">
           <span class="state-ico">!</span>
-          <h2 class="state-title">Falha ao carregar</h2>
-          <p class="state-sub">{{ gamesError }}</p>
-          <button class="px-btn px-btn--main" (click)="loadGames()">▶ Tentar de novo</button>
+          <h2 class="state-title">{{ "Falha ao carregar" | t }}</h2>
+          <p class="state-sub">{{ gamesError | t }}</p>
+          <button class="px-btn px-btn--main" (click)="loadGames()">{{ "▶ Tentar de novo" | t }}</button>
         </div>
 
         <!-- deslogado -->
         <div class="state" *ngIf="!isLoggedIn && !loadingGames">
           <span class="state-ico">⌧</span>
-          <h2 class="state-title">Acesso negado</h2>
-          <p class="state-sub">Faça login para abrir sua biblioteca.</p>
-          <button class="px-btn px-btn--main" (click)="navigate('/login')">▶ Entrar</button>
+          <h2 class="state-title">{{ "Acesso negado" | t }}</h2>
+          <p class="state-sub">{{ "Faça login para abrir sua biblioteca." | t }}</p>
+          <button class="px-btn px-btn--main" (click)="navigate('/login')">{{ "▶ Entrar" | t }}</button>
         </div>
 
         <ng-container *ngIf="isLoggedIn && !loadingGames && !gamesError">
@@ -187,13 +187,13 @@
           <!-- vazio -->
           <div class="state" *ngIf="filteredGames.length === 0">
             <span class="state-ico">{{ showOnlyFavorites && favoriteIds.size === 0 ? '★' : '?' }}</span>
-            <h2 class="state-title">{{ showOnlyFavorites && favoriteIds.size === 0 ? 'Nenhum favorito ainda' : 'Nada encontrado' }}</h2>
+            <h2 class="state-title">{{ showOnlyFavorites && favoriteIds.size === 0 ? ("Nenhum favorito ainda" | t) : ("Nada encontrado" | t) }}</h2>
             <p class="state-sub">
               {{ showOnlyFavorites && favoriteIds.size === 0
-                  ? 'Clique na estrela de um jogo para guardar ele aqui.'
-                  : 'Tente outro nome ou limpe os filtros.' }}
+                  ? ("Clique na estrela de um jogo para guardar ele aqui." | t)
+                  : ("Tente outro nome ou limpe os filtros." | t) }}
             </p>
-            <button class="px-btn" *ngIf="hasActiveFilters" (click)="clearFilters()">Limpar filtros</button>
+            <button class="px-btn" *ngIf="hasActiveFilters" (click)="clearFilters()">{{ "Limpar filtros" | t }}</button>
           </div>
 
           <!-- grade -->
@@ -201,7 +201,7 @@
             <div class="card-slot" *ngFor="let game of filteredGames; let i = index; trackBy: trackGame"
                  appReveal [style.--i]="i % 6">
               <article class="card" appTilt tabindex="0"
-                       [attr.aria-label]="'Abrir ' + game.title"
+                       [attr.aria-label]="'Abrir {game}' | t: { game: game.title }"
                        (click)="onGameClick(game)" (keydown.enter)="onGameClick(game)">
 
                 <div class="card-thumb">
@@ -209,10 +209,10 @@
                   <span class="card-badge">{{ game.console }}</span>
 
                   <button class="card-fav" [class.active]="isFavorite(game.id)"
-                          [attr.aria-pressed]="isFavorite(game.id)" aria-label="Favoritar"
+                          [attr.aria-pressed]="isFavorite(game.id)" [attr.aria-label]="&quot;Favoritar&quot; | t"
                           (click)="toggleFavorite(game, $event)">★</button>
 
-                  <div class="card-play"><span>▶ JOGAR</span></div>
+                  <div class="card-play"><span>{{ "▶ JOGAR" | t }}</span></div>
                   <span class="card-glow"></span>
                 </div>
 

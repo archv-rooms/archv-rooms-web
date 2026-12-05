@@ -93,11 +93,11 @@
 
       <!-- HERO -->
       <section class="pr-wrap pr-head">
-        <p class="pr-kicker"><span class="pr-led"></span>SELECT PLAN</p>
-        <h1 class="pr-title">Escolha seu <span class="pr-hl">plano</span></h1>
+        <p class="pr-kicker"><span class="pr-led"></span>{{ "SELECT PLAN" | t }}</p>
+        <h1 class="pr-title">{{ "Escolha seu" | t }} <span class="pr-hl">{{ "plano" | t }}</span></h1>
         <p class="pr-sub">
-          Biblioteca expandida, save na nuvem e prioridade de sinal.
-          Cancele quando quiser.
+          {{ "Biblioteca expandida, save na nuvem e prioridade de sinal." | t }}
+          {{ "Cancele quando quiser." | t }}
         </p>
       </section>
 
@@ -114,9 +114,9 @@
       <section class="pr-wrap pr-body" *ngIf="errorMessage && !isLoading">
         <div class="state">
           <span class="state-ico">!</span>
-          <h2 class="state-title">Falha ao carregar</h2>
-          <p class="state-sub">{{ errorMessage }}</p>
-          <button class="px-btn px-btn--main" (click)="loadPlans()">▶ Tentar de novo</button>
+          <h2 class="state-title">{{ "Falha ao carregar" | t }}</h2>
+          <p class="state-sub">{{ errorMessage | t }}</p>
+          <button class="px-btn px-btn--main" (click)="loadPlans()">{{ "▶ Tentar de novo" | t }}</button>
         </div>
       </section>
 
@@ -125,8 +125,8 @@
 
         <div class="section-header" appReveal>
           <span class="section-tag">01</span>
-          <h2 class="section-title">Planos</h2>
-          <span class="section-meta">{{ plans.length }} disponíveis</span>
+          <h2 class="section-title">{{ "Planos" | t }}</h2>
+          <span class="section-meta">{{ plans.length }} {{ "disponíveis" | t }}</span>
         </div>
 
         <div class="plans-grid">
@@ -135,8 +135,8 @@
 
             <article class="plan" appTilt [class.plan--feat]="isFeatured(i)" [attr.data-tier]="i">
 
-              <span class="plan-flag" *ngIf="isFeatured(i)">★ MAIS POPULAR</span>
-              <span class="plan-no">TIER {{ i + 1 }}</span>
+              <span class="plan-flag" *ngIf="isFeatured(i)">{{ "★ MAIS POPULAR" | t }}</span>
+              <span class="plan-no">{{ "TIER" | t }} {{ i + 1 }}</span>
 
               <div class="plan-icon" aria-hidden="true">{{ plan.icon }}</div>
               <h3 class="plan-name">{{ plan.name }}</h3>
@@ -145,16 +145,16 @@
               <div class="plan-price">
                 <span class="cur">R$</span>
                 <span class="amt">{{ plan.price }}</span>
-                <span class="per">/mês</span>
+                <span class="per">{{ "/mês" | t }}</span>
               </div>
 
               <ul class="plan-list">
-                <li *ngFor="let b of plan.benefits">{{ b }}</li>
+                <li *ngFor="let b of plan.benefits">{{ b | t }}</li>
               </ul>
 
               <button class="px-btn plan-btn" [class.px-btn--main]="isFeatured(i)" [class.px-btn--light]="!isFeatured(i)"
                       (click)="onSelectPlan(plan)">
-                ▶ {{ plan.buttonText }}
+                ▶ {{ plan.buttonText | t }}
               </button>
 
               <span class="plan-glow"></span>
@@ -167,12 +167,12 @@
       <!-- TODOS INCLUEM -->
       <section class="pr-wrap pr-all" *ngIf="!isLoading && !errorMessage">
         <div class="all-band" appReveal>
-          <span class="all-title">Todos os planos incluem</span>
+          <span class="all-title">{{ "Todos os planos incluem" | t }}</span>
           <ul>
-            <li>Jogos direto no navegador</li>
-            <li>Salas com amigos</li>
-            <li>Placar global</li>
-            <li>Cancelamento a qualquer hora</li>
+            <li>{{ "Jogos direto no navegador" | t }}</li>
+            <li>{{ "Salas com amigos" | t }}</li>
+            <li>{{ "Placar global" | t }}</li>
+            <li>{{ "Cancelamento a qualquer hora" | t }}</li>
           </ul>
         </div>
       </section>
@@ -181,16 +181,16 @@
       <section class="pr-wrap pr-faq">
         <div class="section-header" appReveal>
           <span class="section-tag">02</span>
-          <h2 class="section-title">Dúvidas rápidas</h2>
+          <h2 class="section-title">{{ "Dúvidas rápidas" | t }}</h2>
         </div>
 
         <div class="faq-list">
           <div class="faq" *ngFor="let q of faqs; let i = index" appReveal [style.--i]="i" [class.open]="openFaq === i">
             <button class="faq-q" (click)="toggleFaq(i)" [attr.aria-expanded]="openFaq === i">
-              <span>{{ q.q }}</span>
+              <span>{{ q.q | t }}</span>
               <i aria-hidden="true">+</i>
             </button>
-            <div class="faq-a"><p>{{ q.a }}</p></div>
+            <div class="faq-a"><p>{{ q.a | t }}</p></div>
           </div>
         </div>
       </section>
@@ -200,15 +200,15 @@
         <div class="footer-inner">
           <div class="footer-brand-block">
             <span class="footer-brand">▣ ARCHV.ROOMS</span>
-            <span class="footer-tagline">preservando a história dos games</span>
+            <span class="footer-tagline">{{ "preservando a história dos games" | t }}</span>
           </div>
           <div class="footer-links">
-            <span class="footer-link" (click)="navigate('/home')">home</span>
-            <span class="footer-link" (click)="navigate('/library')">biblioteca</span>
-            <span class="footer-link" (click)="navigate('/pricing')">planos</span>
-            <span class="footer-link" (click)="navigate('/about')">sobre</span>
-            <span class="footer-link" (click)="navigate('/terms')">termos</span>
-            <span class="footer-link" (click)="navigate('/privacy')">privacidade</span>
+            <span class="footer-link" (click)="navigate('/home')">{{ "home" | t }}</span>
+            <span class="footer-link" (click)="navigate('/library')">{{ "biblioteca" | t }}</span>
+            <span class="footer-link" (click)="navigate('/pricing')">{{ "planos" | t }}</span>
+            <span class="footer-link" (click)="navigate('/about')">{{ "sobre" | t }}</span>
+            <span class="footer-link" (click)="navigate('/terms')">{{ "termos" | t }}</span>
+            <span class="footer-link" (click)="navigate('/privacy')">{{ "privacidade" | t }}</span>
             <span class="footer-link" (click)="navigate('/faq')">faq</span>
           </div>
           <span class="footer-copy">© 2026 archv.rooms</span>

@@ -22,13 +22,13 @@
     </div>
 
     <h1 class="wl-title"><span>ARCHV</span><span class="hl">ROOMS</span></h1>
-    <p class="wl-sub">Jogos clássicos com seus amigos<span class="cursor">_</span></p>
+    <p class="wl-sub">{{ "Jogos clássicos com seus amigos" | t }}<span class="cursor">_</span></p>
 
     <div class="wl-actions">
-      <a class="wl-btn wl-btn--main" routerLink="/register">▶ Criar conta grátis</a>
+      <a class="wl-btn wl-btn--main" routerLink="/register">{{ "▶ Criar conta grátis" | t }}</a>
 
       <div class="wl-row">
-        <a class="wl-btn" routerLink="/login">Entrar</a>
+        <a class="wl-btn" routerLink="/login">{{ "Entrar" | t }}</a>
         <button type="button" class="wl-btn wl-btn--light" (click)="loginWithGoogle()">
           <svg viewBox="0 0 24 24" width="16" height="16" xmlns="http://www.w3.org/2000/svg">
             <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -41,6 +41,6 @@
       </div>
     </div>
 
-    <a class="wl-link" routerLink="/games">ver catálogo completo →</a>
+    <a class="wl-link" routerLink="/games">{{ "ver catálogo completo →" | t }}</a>
   </div>
 </div>

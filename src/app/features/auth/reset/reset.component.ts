@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -8,7 +9,7 @@ import { environment } from '../../../../environments/environments';
 @Component({
   selector: 'app-reset',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [TranslatePipe, CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './reset.component.html',
   styleUrls: ['./reset.component.scss']
 })

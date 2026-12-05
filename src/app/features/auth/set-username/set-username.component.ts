@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +10,7 @@ import { environment } from '../../../../environments/environments';
 @Component({
   selector: 'app-set-username',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule],
   template: `
     <div class="page">
       <div class="grid"></div>
@@ -30,7 +31,7 @@ import { environment } from '../../../../environments/environments';
 
         <div class="card-body">
           <div class="step-row">
-            <span class="step-done">✓ CONTA CRIADA</span>
+            <span class="step-done">{{ "✓ CONTA CRIADA" | t }}</span>
             <div class="step-line"></div>
             <span class="step-active">► SETUP_01</span>
             <div class="step-line step-line--dim"></div>
@@ -38,15 +39,15 @@ import { environment } from '../../../../environments/environments';
           </div>
 
           <div class="title-block">
-            <div class="title-pre">// IDENTIFICAÇÃO DO JOGADOR</div>
-            <h1 class="title">ESCOLHA<br/>SEU <span class="title-accent">_USERNAME</span></h1>
+            <div class="title-pre">{{ "// IDENTIFICAÇÃO DO JOGADOR" | t }}</div>
+            <h1 class="title">{{ "ESCOLHA" | t }}<br/>{{ "SEU" | t }} <span class="title-accent">{{ "_USERNAME" | t }}</span></h1>
           </div>
 
           <div class="hint">
-            Mínimo 3 caracteres · apenas letras, números e _ · este será seu nome público na plataforma
+            {{ "Mínimo 3 caracteres · apenas letras, números e _ · este será seu nome público na plataforma" | t }}
           </div>
 
-          <div class="inp-label">USERNAME_INPUT</div>
+          <div class="inp-label">{{ "USERNAME_INPUT" | t }}</div>
           <div class="inp-wrap" [class.has-error]="errorMsg">
             <span class="inp-prompt">&gt;</span>
             <input
@@ -62,14 +63,14 @@ import { environment } from '../../../../environments/environments';
           <p class="error-msg" *ngIf="errorMsg">⚠ {{ errorMsg }}</p>
 
           <button class="btn" (click)="submit()" [disabled]="loading || !username">
-            <span *ngIf="!loading">CONFIRMAR_USERNAME <span class="btn-arrow">→</span></span>
-            <span *ngIf="loading">// SALVANDO...</span>
+            <span *ngIf="!loading">{{ "CONFIRMAR_USERNAME" | t }} <span class="btn-arrow">→</span></span>
+            <span *ngIf="loading">{{ "// SALVANDO..." | t }}</span>
           </button>
         </div>
 
         <div class="card-bottom">
           <span class="cb-text">ARCHV_OS v2.4</span>
-          <span class="cb-text">SETUP 1 DE 2</span>
+          <span class="cb-text">{{ "SETUP 1 DE 2" | t }}</span>
         </div>
       </div>
     </div>
