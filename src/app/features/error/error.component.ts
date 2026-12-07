@@ -1,3 +1,4 @@
+import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 // error.component.ts
 import { Component, OnInit, inject } from '@angular/core';
@@ -41,7 +42,7 @@ const DEFAULT_ERROR = {
 @Component({
   selector:    'app-error',
   standalone:  true,
-  imports:     [TranslatePipe, CommonModule],
+  imports:     [SupportLinkComponent, TranslatePipe, CommonModule],
   templateUrl: './error.component.html',
   styleUrls:   ['./error.component.scss'],
 })

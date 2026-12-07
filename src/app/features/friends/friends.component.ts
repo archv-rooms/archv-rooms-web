@@ -1,3 +1,4 @@
+import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, inject, OnInit, OnDestroy, signal, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -12,7 +13,7 @@ import { FriendProfileModalComponent } from './friend-profile-modal/friend-profi
 @Component({
   selector: 'app-friends',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, FriendProfileModalComponent],
+  imports: [SupportLinkComponent, TranslatePipe, CommonModule, FormsModule, FriendProfileModalComponent],
   templateUrl: './friends.component.html',
   styleUrls: ['./friends.component.scss']
 })

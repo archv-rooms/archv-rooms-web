@@ -62,6 +62,7 @@
     <header class="topbar">
       <span class="topbar-brand">▣ ARCHV.ROOMS</span>
       <div class="topbar-right">
+        <app-support-link />
         <div class="user-menu">
           <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
             <span class="user-avatar">{{ userInitial }}</span>

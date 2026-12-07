@@ -41,7 +41,7 @@ const shellMessages = {
   selector: 'app-root',
   imports: [RouterOutlet, CookieBannerComponent, ThemeEffectsComponent, PageRunnerComponent, SitePreferencesComponent, TranslatePipe],
   templateUrl: './app.html',
-  styleUrls: ['./app.css', './accessibility.css']
+  styleUrl: './accessibility.css'
 })
 export class App implements OnInit {
   protected readonly title = signal('frontend');

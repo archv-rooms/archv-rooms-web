@@ -1,3 +1,4 @@
+import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -48,7 +49,7 @@ function base64ToBytes(b64: string): Uint8Array {
 @Component({
   selector: 'app-rooms',
   standalone: true,
-  imports: [TranslatePipe, CommonModule],
+  imports: [SupportLinkComponent, TranslatePipe, CommonModule],
   templateUrl: './rooms.component.html',
   styleUrls: ['./rooms.component.scss']
 })
