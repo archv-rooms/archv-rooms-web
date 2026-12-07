@@ -91,24 +91,48 @@
 
     <div class="scroll-body">
 
-      <!-- CABEÇALHO -->
-      <section class="lb-wrap lb-head">
-        <p class="lb-kicker"><span class="lb-led"></span>{{ "HIGH SCORES" | t }}</p>
-        <h1 class="lb-title">{{ "Placar" | t }} <span class="lb-hl">global</span></h1>
-        <p class="lb-sub">{{ "Quem passou mais tempo dentro dos jogos. Sobe no ranking jogando." | t }}</p>
+      <!-- AURORA (fundo animado) -->
+      <div class="aurora" aria-hidden="true"><i></i><i></i></div>
+
+      <!-- HERO -->
+      <section class="lb-wrap hero">
+        <div class="hero-text">
+          <p class="lb-kicker"><span class="lb-led"></span>{{ "HIGH SCORES" | t }}</p>
+          <h1 class="lb-title">
+            <span class="line">{{ "Placar" | t }}</span>
+            <span class="line lb-hl">{{ "global" | t }}</span>
+          </h1>
+          <p class="lb-sub">{{ "Quem passou mais tempo dentro dos jogos. Sobe no ranking jogando." | t }}</p>
+        </div>
+
+        <dl class="hero-stats" *ngIf="ranking().length > 0">
+          <div class="hero-stat">
+            <dd class="js-count" [attr.data-to]="ranking().length" data-mode="int">{{ ranking().length }}</dd>
+            <dt>{{ "jogadores no top" | t }}</dt>
+          </div>
+          <div class="hero-stat">
+            <dd class="js-count" [attr.data-to]="totalSeconds()" data-mode="hours">{{ hoursLabel(totalSeconds()) }}</dd>
+            <dt>{{ "de jogo somadas" | t }}</dt>
+          </div>
+        </dl>
       </section>
 
-      <!-- FILTRO (fixo no topo ao rolar) -->
+      <!-- FILTRO (chips com indicador deslizante, fixo no topo ao rolar) -->
       <div class="toolbar">
         <div class="lb-wrap toolbar-in">
-          <label class="select">
-            <span>{{ "JOGO" | t }}</span>
-            <select (change)="onGameFilterChange($event)" [disabled]="isLoadingGames()" [attr.aria-label]="&quot;Filtrar por jogo&quot; | t">
-              <option value="">{{ "Todos os jogos" | t }}</option>
-              <option *ngFor="let game of games(); trackBy: trackById" [value]="game.id" [selected]="selectedGameId() === game.id">{{ game.title }}</option>
-            </select>
-          </label>
-          <button class="link-btn" *ngIf="selectedGameId() !== undefined" (click)="clearGameFilter()">{{ "limpar filtro" | t }}</button>
+          <span class="toolbar-label">{{ "JOGO" | t }}</span>
+          <div class="chips" #chips role="tablist" [attr.aria-label]="'Filtrar por jogo' | t" [class.is-busy]="isLoadingGames()">
+            <span class="chip-ind" #ind aria-hidden="true"></span>
+            <button class="chip" role="tab" type="button"
+                    [class.active]="selectedGameId() === undefined"
+                    [attr.aria-selected]="selectedGameId() === undefined"
+                    (click)="selectGame(undefined, $event)">{{ "Todos os jogos" | t }}</button>
+            <button class="chip" role="tab" type="button"
+                    *ngFor="let game of games(); trackBy: trackById"
+                    [class.active]="selectedGameId() === game.id"
+                    [attr.aria-selected]="selectedGameId() === game.id"
+                    (click)="selectGame(game.id, $event)">{{ game.title }}</button>
+          </div>
         </div>
       </div>
 
@@ -116,10 +140,13 @@
       <section class="lb-wrap lb-grid">
 
         <!-- RANKING -->
-        <div class="card" appReveal>
-          <h3 class="card-title">{{ "Ranking" | t }} <small>top 50</small></h3>
+        <div class="col-rank" [class.is-refreshing]="isRefreshing()">
+          <div class="sec-head">
+            <h2 class="sec-title">{{ "Ranking" | t }}</h2>
+            <span class="sec-meta">TOP 50</span>
+          </div>
 
-          <div class="skel" *ngIf="isLoadingRanking()" aria-busy="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="skel" *ngIf="isLoadingRanking()" aria-busy="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
           <div class="state" *ngIf="!isLoadingRanking() && rankingError()">
             <span class="state-ico">!</span>
@@ -138,25 +165,33 @@
             <!-- PÓDIO -->
             <div class="podium" *ngIf="podium().length === 3">
               <div class="pod" *ngFor="let p of podium(); trackBy: trackPod" [ngClass]="'pod--' + p.place"
-                   tabindex="0" (click)="openPlayerProfile(p.entry.username)" (keydown.enter)="openPlayerProfile(p.entry.username)"
+                   tabindex="0" role="button"
+                   (click)="openPlayerProfile(p.entry.username)" (keydown.enter)="openPlayerProfile(p.entry.username)"
                    [attr.aria-label]="'Ver perfil de ' + p.entry.username">
-                <div class="pod-block">
-                  <span class="pod-crown" *ngIf="p.place === 1" aria-hidden="true">★</span>
+
+                <div class="pod-card" (pointermove)="onTilt($event)" (pointerleave)="onTiltReset($event)">
+                  <svg class="pod-crown" *ngIf="p.place === 1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M3 18h18l-1.5-10-4.5 4-3-7-3 7-4.5-4z"/>
+                  </svg>
                   <div class="pod-av">{{ p.entry.username?.charAt(0)?.toUpperCase() }}<img *ngIf="avatarOf(p.entry) as src" [src]="src" alt="" loading="lazy" (error)="onAvatarError($event)" /></div>
                   <span class="pod-name">{{ p.entry.username }}</span>
-                  <span class="pod-time">{{ formatTime(p.entry.totalSeconds) }}</span>
+                  <span class="pod-time js-count" [attr.data-to]="p.entry.totalSeconds" data-mode="time">{{ formatTime(p.entry.totalSeconds) }}</span>
                 </div>
-                <span class="pod-place">{{ p.place }}º</span>
+
+                <div class="pod-plinth"><span class="pod-num">{{ p.place }}</span></div>
               </div>
             </div>
 
-            <!-- TABELA -->
+            <!-- LISTA -->
             <div class="rank-list">
               <div class="rank-row" *ngFor="let r of tableRows(); trackBy: trackRow"
+                   [attr.data-flip-id]="flipId(r)"
                    [class.me]="isCurrentUser(r.entry.userId)"
                    [style.--i]="r.pos % 12"
+                   [style.--w]="barRatio(r.entry.totalSeconds)"
                    tabindex="0" (click)="openPlayerProfile(r.entry.username)" (keydown.enter)="openPlayerProfile(r.entry.username)">
-                <span class="rank-pos">{{ getRankLabel(r.pos) }}</span>
+                <span class="rank-bar" aria-hidden="true"></span>
+                <span class="rank-pos">{{ pad(r.pos + 1) }}</span>
                 <div class="av">{{ r.entry.username?.charAt(0)?.toUpperCase() }}<img *ngIf="avatarOf(r.entry) as src" [src]="src" alt="" loading="lazy" (error)="onAvatarError($event)" /></div>
                 <div class="rank-info">
                   <span class="rank-name">
@@ -169,14 +204,28 @@
               </div>
             </div>
 
+            <!-- SUA POSIÇÃO -->
+            <button class="me-dock" type="button" *ngIf="me() as m" (click)="openPlayerProfile(m.entry.username)">
+              <span class="me-pos">#{{ m.pos }}</span>
+              <span class="me-text">
+                <b>{{ "Você está em" | t }} #{{ m.pos }}</b>
+                <small *ngIf="m.pos > 1">{{ "faltam" | t }} <em>{{ formatTime(m.gap) }}</em> {{ "pro" | t }} #{{ m.pos - 1 }}</small>
+                <small *ngIf="m.pos === 1">{{ "Você lidera o ranking" | t }}</small>
+              </span>
+              <span class="me-time">{{ formatTime(m.entry.totalSeconds) }}</span>
+            </button>
+
           </ng-container>
         </div>
 
         <!-- PARTIDAS RECENTES -->
-        <div class="card" appReveal [style.--i]="1">
-          <h3 class="card-title">{{ "Partidas recentes" | t }}</h3>
+        <aside class="col-feed" appReveal [style.--i]="1">
+          <div class="sec-head">
+            <h2 class="sec-title">{{ "Partidas recentes" | t }}</h2>
+            <span class="live"><i></i>{{ "AO VIVO" | t }}</span>
+          </div>
 
-          <div class="skel" *ngIf="isLoadingHistory()" aria-busy="true"><i></i><i></i><i></i></div>
+          <div class="skel" *ngIf="isLoadingHistory()" aria-busy="true"><i></i><i></i><i></i><i></i></div>
 
           <div class="state" *ngIf="!isLoadingHistory() && historyError()">
             <span class="state-ico">!</span>
@@ -184,27 +233,27 @@
             <button class="px-btn px-btn--main px-btn--sm" (click)="loadHistory()">{{ "▶ Tentar de novo" | t }}</button>
           </div>
 
-          <div class="state" *ngIf="!isLoadingHistory() && !historyError() && history().length === 0">
+          <div class="state" *ngIf="!isLoadingHistory() && !historyError() && feed().length === 0">
             <span class="state-ico">?</span>
             <b>{{ "Nenhuma partida registrada" | t }}</b>
           </div>
 
-          <div class="hist-list" *ngIf="!isLoadingHistory() && !historyError() && history().length > 0">
-            <div class="hist" *ngFor="let match of history(); let i = index"
-                 [style.--i]="i % 12" tabindex="0"
+          <div class="feed" *ngIf="!isLoadingHistory() && !historyError() && feed().length > 0">
+            <div class="feed-item" *ngFor="let match of feed(); trackBy: trackMatch; let i = index"
+                 [style.--i]="i % 10" tabindex="0"
                  (click)="navigateToGame(match.gameId)" (keydown.enter)="navigateToGame(match.gameId)">
-              <div class="hist-top">
-                <span class="hist-game">{{ match.gameName || 'jogo desconhecido' }}</span>
-                <span class="hist-time">{{ formatTime(match.durationSeconds) }}</span>
+              <div class="feed-av">{{ match.username?.charAt(0)?.toUpperCase() }}<img *ngIf="avatarOf(match) as src" [src]="src" alt="" loading="lazy" (error)="onAvatarError($event)" /></div>
+              <div class="feed-main">
+                <span class="feed-game">{{ match.gameName || 'jogo desconhecido' }}</span>
+                <button class="feed-user" type="button" (click)="openPlayerProfile(match.username, $event)">{{ match.username }}</button>
               </div>
-              <div class="hist-bot">
-                <button class="hist-user" (click)="openPlayerProfile(match.username, $event)">{{ match.username }}</button>
-                <span class="hist-date">{{ match.playedAt | date:'dd/MM/yyyy HH:mm' }}</span>
-                <span class="hist-go">{{ "▶ JOGAR" | t }}</span>
+              <div class="feed-side">
+                <span class="feed-time">{{ formatTime(match.durationSeconds) }}</span>
+                <span class="feed-ago">{{ relTime(match.playedAt) }}</span>
               </div>
             </div>
           </div>
-        </div>
+        </aside>
 
       </section>
 
