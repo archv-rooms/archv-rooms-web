@@ -1,3 +1,4 @@
+import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -7,7 +8,7 @@ import { SessionService } from '../../core/services/session.service';
 @Component({
   selector: 'app-history',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, UserAvatarComponent],
+  imports: [TranslatePipe, CommonModule, UserAvatarComponent, SupportLinkComponent],
   templateUrl: './history.component.html',
   styleUrl: './history.component.scss'
 })

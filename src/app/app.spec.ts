@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
+import { SupportLinkComponent } from './shared/components/support-link/support-link.component';
 
 describe('Web shell accessibility', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [App],
+      imports: [App, SupportLinkComponent],
       providers: [provideRouter([])],
     }).compileComponents();
   });
@@ -28,8 +29,8 @@ describe('Web shell accessibility', () => {
     expect(main.getAttribute('tabindex')).toBe('-1');
   });
 
-  it('renders support as a real link with an accessible name on mobile', () => {
-    const fixture = TestBed.createComponent(App);
+  it('renders the header support as a real link with an accessible name', () => {
+    const fixture = TestBed.createComponent(SupportLinkComponent);
     fixture.detectChanges();
     const link = fixture.nativeElement.querySelector('a.support-btn') as HTMLAnchorElement;
     expect(new URL(link.href).searchParams.get('to')).toBe('contatoarchvrooms@gmail.com');

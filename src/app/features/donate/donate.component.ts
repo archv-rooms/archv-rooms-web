@@ -1,3 +1,4 @@
+import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, OnInit, OnDestroy, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -9,7 +10,7 @@ import { environment } from '../../../environments/environments';
 @Component({
   selector: 'app-donate',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, RouterModule, FormsModule, UserAvatarComponent],
+  imports: [TranslatePipe, CommonModule, RouterModule, FormsModule, UserAvatarComponent, SupportLinkComponent],
   templateUrl: './donate.component.html',
   styleUrls: ['./donate.component.scss']
 })

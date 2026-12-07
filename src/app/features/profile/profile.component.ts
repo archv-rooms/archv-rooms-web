@@ -1,3 +1,4 @@
+import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { PreferencesBarSettingComponent } from '../../shared/components/site-preferences/preferences-bar-setting.component';
 import { Component, OnInit, AfterViewInit, inject, ChangeDetectorRef, HostListener } from '@angular/core';
@@ -21,7 +22,7 @@ type Tab = 'overview' | 'settings' | 'payments';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, ReactiveFormsModule, RevealDirective, CountUpDirective, DisplayNameFieldDirective, PreferencesBarSettingComponent, UserAvatarComponent],
+  imports: [TranslatePipe, CommonModule, FormsModule, ReactiveFormsModule, RevealDirective, CountUpDirective, DisplayNameFieldDirective, PreferencesBarSettingComponent, UserAvatarComponent, SupportLinkComponent],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
 })

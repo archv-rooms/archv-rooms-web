@@ -61,6 +61,7 @@
     <header class="topbar">
       <span class="topbar-brand">ARCHV.ROOMS</span>
       <div class="topbar-right">
+        <app-support-link />
 
         <ng-container *ngIf="isLoggedIn">
           <button class="notif-btn" (click)="navigate('/notifications')" [attr.title]="'Notificações' | t" [attr.aria-label]="'Notificações' | t">

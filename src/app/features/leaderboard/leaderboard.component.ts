@@ -12,11 +12,12 @@ import { Flip } from 'gsap/Flip';
 import { LeaderboardService } from '../../core/services/leaderboard.service';
 import { FriendService } from '../../core/services/friend.service';
 import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';
+import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
 
 @Component({
   selector: 'app-leaderboard',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, UserAvatarComponent],
+  imports: [TranslatePipe, CommonModule, FormsModule, UserAvatarComponent, SupportLinkComponent],
   templateUrl: './leaderboard.component.html',
   styleUrls: ['./leaderboard.component.scss']
 })
