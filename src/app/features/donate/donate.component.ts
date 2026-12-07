@@ -52,7 +52,7 @@ export class DonateComponent implements OnInit, OnDestroy {
     this.isLoggedIn = !!token;
     try {
       const user = JSON.parse(localStorage.getItem('@archv:user') || '{}');
-      this.userName = user?.username || user?.name || '';
+      this.userName = user?.name?.trim() || '';
       this.userEmail = user?.email ?? '';
       this.donorName = this.userName;
       this.donorEmail = this.userEmail;

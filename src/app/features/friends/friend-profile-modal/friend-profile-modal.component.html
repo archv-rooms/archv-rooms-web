@@ -10,13 +10,14 @@
 
       <!-- TOPO -->
       <div class="top">
+        @let name = friend.name?.trim();
         <div class="avatar">
-          <img *ngIf="friend.avatar" [src]="friend.avatar" [alt]="friend.username" />
-          <span *ngIf="!friend.avatar">{{ friend.username?.charAt(0)?.toUpperCase() }}</span>
+          <img *ngIf="friend.avatar" [src]="friend.avatar" alt="" />
+          <span *ngIf="!friend.avatar" aria-hidden="true">{{ name?.charAt(0)?.toUpperCase() || '?' }}</span>
           <i class="dot" [class.dot--play]="status === 'playing'" [class.dot--recent]="status === 'last_played'"></i>
         </div>
         <div class="who">
-          <h2 class="name">{{ friend.username }}</h2>
+          <h2 class="name">{{ name || ("Nome indisponível" | t) }}</h2>
           <p class="state" [class.state--play]="status === 'playing'">
             <ng-container *ngIf="status === 'playing'">{{ "jogando agora" | t }}</ng-container>
             <ng-container *ngIf="status === 'last_played'">{{ "jogou recentemente" | t }}</ng-container>

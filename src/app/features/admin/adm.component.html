@@ -117,13 +117,12 @@
         <div class="data-table-wrap">
           <table class="data-table">
             <thead>
-              <tr><th>ID</th><th>{{ "NOME" | t }}</th><th>{{ "USERNAME" | t }}</th><th>{{ "EMAIL" | t }}</th><th>{{ "ROLE" | t }}</th><th>{{ "CRIADO EM" | t }}</th><th>{{ "AÇÕES" | t }}</th></tr>
+              <tr><th>ID</th><th>{{ "NOME" | t }}</th><th>{{ "EMAIL" | t }}</th><th>{{ "ROLE" | t }}</th><th>{{ "CRIADO EM" | t }}</th><th>{{ "AÇÕES" | t }}</th></tr>
             </thead>
             <tbody>
               <tr *ngFor="let user of filteredUsers">
                 <td class="col-id">{{ user.id }}</td>
                 <td class="col-name">{{ user.name }}</td>
-                <td class="col-user">{{ user.username || '—' }}</td>
                 <td class="col-email">{{ user.email }}</td>
                 <td>
                   <span class="badge"

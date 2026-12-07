@@ -196,7 +196,14 @@
                 <!-- CONTEÚDO -->
                 <div class="content">
                   <span class="title">{{ n.title }}</span>
-                  <span class="body">{{ n.body }}</span>
+                  <span class="body">
+                    @let actor = n.data?.actorName?.trim() || ("Alguém" | t);
+                    @switch (n.type) {
+                      @case ('friend_request') { {{ "{name} quer ser seu amigo." | t: { name: actor } }} }
+                      @case ('friend_accepted') { {{ "{name} aceitou seu convite de amizade." | t: { name: actor } }} }
+                      @default { {{ n.body }} }
+                    }
+                  </span>
 
                   <div class="acts" *ngIf="n.type === 'friend_request' && !n._responded && n.data?.friendshipId" (click)="$event.stopPropagation()">
                     <button class="act act--ok" (click)="respondFriendRequest(n, 'accepted')" [disabled]="respondingId() === n.id">{{ "✓ Aceitar" | t }}</button>

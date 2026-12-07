@@ -149,7 +149,6 @@ button { font-family: inherit; }
 .pf-badge { padding: 7px 10px; font-family: $px; font-size: 9px; color: var(--appearance-accent, $v-hi); border: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 50%, transparent); &--on { color: $bg; background: #fff; border-color: #fff; } }
 .pf-since { font-size: 12px; color: var(--appearance-muted, $dim); }
 .pf-name { font-size: clamp(48px, 6vw, 88px); line-height: .92; letter-spacing: 1px; color: var(--appearance-text, $paper); text-shadow: 4px 4px 0 $v-deep; word-break: break-word; }
-.pf-handle { margin-top: 10px; font-size: 15px; font-weight: 600; color: var(--appearance-accent, $v-hi); }
 .pf-email { margin-top: 4px; font-size: 13px; color: var(--appearance-muted, $dim); }
 .pf-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 26px; }
 

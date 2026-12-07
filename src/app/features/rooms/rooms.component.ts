@@ -131,7 +131,7 @@ export class RoomsComponent implements OnInit, OnDestroy {
     this.isLoggedIn = !!token;
     try {
       const user = JSON.parse(localStorage.getItem('@archv:user') || '{}');
-      this.userName = user?.username || user?.name || user?.email || 'USER';
+      this.userName = user?.name?.trim() || 'USER';
       this.isAdmin = user?.role === 'admin';
     } catch {
       this.userName = 'USER';

@@ -160,7 +160,6 @@ button { font-family: inherit; }
   tbody tr { transition: background .12s; &:hover { background: color-mix(in srgb, var(--appearance-primary, $v) 12%, transparent); } &:last-child td { border-bottom: 0; } }
   .col-id    { color: var(--appearance-muted, $dim); }
   .col-name  { color: #fff; font-weight: 600; }
-  .col-user  { color: var(--appearance-accent, $v-hi); }
   .col-email { color: var(--appearance-muted, $muted); }
   .col-date  { color: var(--appearance-muted, $dim); }
 }
