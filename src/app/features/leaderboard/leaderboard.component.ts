@@ -11,12 +11,11 @@ import { gsap } from 'gsap';
 import { Flip } from 'gsap/Flip';
 import { LeaderboardService } from '../../core/services/leaderboard.service';
 import { FriendService } from '../../core/services/friend.service';
-import { RevealDirective } from '../../shared/scroll-fx.directive';
 
 @Component({
   selector: 'app-leaderboard',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, RevealDirective],
+  imports: [TranslatePipe, CommonModule, FormsModule],
   templateUrl: './leaderboard.component.html',
   styleUrls: ['./leaderboard.component.scss']
 })
@@ -53,29 +52,8 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   rankingError = signal(false);
   historyError = signal(false);
 
-  // id do usuário logado como signal (para o "sua posição" reagir)
   private meId = signal<number | null>(null);
-
-  // relógio para o "há 3 min" atualizar sozinho
   private now = signal(Date.now());
-
-  // pódio: ordem visual 2º, 1º, 3º (só com 3 ou mais jogadores)
-  podium = computed(() => {
-    const r = this.ranking();
-    if (r.length < 3) return [];
-    return [
-      { place: 2, entry: r[1] },
-      { place: 1, entry: r[0] },
-      { place: 3, entry: r[2] },
-    ];
-  });
-
-  // tabela: pula o top 3 só quando o pódio existe
-  tableRows = computed(() => {
-    const r = this.ranking();
-    const start = r.length >= 3 ? 3 : 0;
-    return r.slice(start).map((entry, i) => ({ pos: start + i, entry }));
-  });
 
   // feed: esconde partidas de 0s (poluem e parecem bug)
   feed = computed(() =>
@@ -114,7 +92,9 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   private tickTimer: any;
   private tickCount = 0;
   private countTweens = new Map<Element, gsap.core.Tween>();
+  private scrambleTimers = new Map<Element, any>();
   private rtf = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
+  private readonly glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*?';
 
   constructor() {
     if (this.isBrowser) {
@@ -157,6 +137,8 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     this.histSub?.unsubscribe();
     this.countTweens.forEach(t => t.kill());
     this.countTweens.clear();
+    this.scrambleTimers.forEach(t => clearInterval(t));
+    this.scrambleTimers.clear();
   }
 
   private checkAuth(): void {
@@ -280,7 +262,7 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** soft = atualização silenciosa (filtro/polling): sem skeleton, mantém o que já está na tela */
+  /** soft = atualização silenciosa (filtro/polling): sem skeleton */
   loadHistory(soft = false): void {
     this.histSub?.unsubscribe();
 
@@ -319,12 +301,11 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   }
 
   trackById = (_: number, item: any) => item?.id;
-  trackPod = (_: number, p: { place: number }) => p.place;
-  trackRow = (_: number, r: { pos: number; entry: any }) => r.entry?.userId ?? r.pos;
+  trackEntry = (i: number, e: any) => e?.userId ?? `pos-${i}`;
   trackMatch = (_: number, m: any) => m?.id ?? `${m?.gameId}|${m?.username}|${m?.playedAt}`;
 
-  flipId(r: { pos: number; entry: any }): string | number {
-    return r.entry?.userId ?? `pos-${r.pos}`;
+  flipIdOf(e: any, i: number): string | number {
+    return e?.userId ?? `pos-${i}`;
   }
 
   // ── Formatação ──
@@ -336,8 +317,13 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
   }
 
-  pad(n: number): string {
-    return String(n).padStart(2, '0');
+  /** 1ST, 2ND, 3RD, 04TH... (estilo tela de recorde de fliperama) */
+  rankLabel(i: number): string {
+    const n = i + 1;
+    if (n === 1) return '1ST';
+    if (n === 2) return '2ND';
+    if (n === 3) return '3RD';
+    return `${String(n).padStart(2, '0')}TH`;
   }
 
   getRankLabel(index: number): string {
@@ -348,19 +334,13 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   relTime(date: string | number | Date): string {
     const t = new Date(date).getTime();
     if (isNaN(t)) return '';
-    const diff = Math.min(0, Math.round((t - this.now()) / 1000)); // segundos, sempre <= 0
+    const diff = Math.min(0, Math.round((t - this.now()) / 1000));
     const abs = Math.abs(diff);
     if (abs < 45) return this.rtf.format(0, 'second');
     if (abs < 3600) return this.rtf.format(Math.round(diff / 60), 'minute');
     if (abs < 86400) return this.rtf.format(Math.round(diff / 3600), 'hour');
     if (abs < 86400 * 7) return this.rtf.format(Math.round(diff / 86400), 'day');
     return new Date(t).toLocaleDateString('pt-BR');
-  }
-
-  /** 0..1 em relação ao 1º colocado (largura da barra de XP) */
-  barRatio(seconds: number): number {
-    const top = this.ranking()[0]?.totalSeconds || 1;
-    return Math.max(0.04, Math.min(1, (seconds || 0) / top));
   }
 
   isCurrentUser(userId: number): boolean {
@@ -374,13 +354,12 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   }
 
   onAvatarError(e: Event): void {
-    (e.target as HTMLImageElement).style.display = 'none'; // foto quebrada: some e fica a inicial
+    (e.target as HTMLImageElement).style.display = 'none';
   }
 
   modalAvatar(pp: any): string {
     const own = this.avatarOf(pp);
     if (own) return own;
-    // o perfil não trouxe foto: usa a do ranking (mesmo jogador)
     const entry = this.ranking().find(r => r.userId === pp?.userId || r.username === pp?.username);
     return this.avatarOf(entry);
   }
@@ -395,14 +374,12 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     return Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>(sel));
   }
 
-  /** guarda a posição atual das linhas antes de a lista mudar */
   private captureFlip(): void {
     if (!this.isBrowser || this.reduceMotion) { this.flipState = null; return; }
-    const rows = this.q('.rank-row');
+    const rows = this.q('.hs-row');
     this.flipState = rows.length ? Flip.getState(rows) : null;
   }
 
-  /** roda depois que o Angular renderizou o novo ranking */
   private afterRanking(): void {
     if (!this.isBrowser) return;
     const state = this.flipState;
@@ -410,110 +387,78 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
 
     setTimeout(() => {
       this.animateNumbers();
-      if (this.reduceMotion) return;
+      this.scrambleAll();
+      if (this.reduceMotion || !state) return;
 
-      const rows = this.q('.rank-row');
-
-      if (state) {
-        // troca de filtro: pódio dá um "pulo" e as linhas deslizam até a nova posição
-        this.bumpPodium();
-        if (rows.length) {
-          Flip.from(state, {
-            targets: rows,
-            duration: 0.7,
-            ease: 'steps(12)',            // troque por 'power3.inOut' se quiser movimento liso
-            onEnter: (els: any) =>
-              gsap.fromTo(els, { opacity: 0, x: -24 },
-                { opacity: 1, x: 0, duration: 0.5, delay: 0.2, ease: 'steps(5)', stagger: 0.02, clearProps: 'opacity,transform' })
-          });
-        }
-      } else {
-        // primeira carga: pedestais crescem e as linhas entram em escada
-        this.animatePodium();
-        if (rows.length) {
-          gsap.from(rows, {
-            opacity: 0, x: -24, duration: 0.5, ease: 'steps(5)',
-            stagger: { amount: 0.7 }, delay: 0.6, clearProps: 'opacity,transform'
-          });
-        }
-      }
+      const rows = this.q('.hs-row');
+      if (!rows.length) return;
+      Flip.from(state, {
+        targets: rows,
+        duration: 0.6,
+        ease: 'power3.inOut',
+        stagger: 0.01,
+        onEnter: (els: any) =>
+          gsap.fromTo(els, { opacity: 0, x: -16 },
+            { opacity: 1, x: 0, duration: 0.4, delay: 0.2, ease: 'steps(5)', stagger: 0.02, clearProps: 'opacity,transform' })
+      });
     }, 30);
-  }
-
-  /** pedestais crescem em passos (8-bit), cards sobem: 3º → 2º → 1º */
-  private animatePodium(): void {
-    const tl = gsap.timeline();
-    ['3', '2', '1'].forEach((place, i) => {
-      const pod = this.q(`.pod--${place}`)[0];
-      if (!pod) return;
-      const plinth = pod.querySelector('.pod-plinth');
-      const card = pod.querySelector('.pod-card');
-      gsap.killTweensOf([plinth, card]);
-      tl.fromTo(plinth, { scaleY: 0 }, { scaleY: 1, duration: 0.6, ease: 'steps(6)', clearProps: 'transform' }, i * 0.2)
-        .fromTo(card, { y: 70, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.55, ease: 'steps(6)', clearProps: 'opacity,transform' }, i * 0.2 + 0.3);
-    });
-  }
-
-  /** troca de filtro: cards do pódio dão um pulinho em passos */
-  private bumpPodium(): void {
-    const cards = this.q('.pod-card');
-    if (!cards.length) return;
-    gsap.fromTo(cards, { y: -10 }, { y: 0, duration: 0.4, ease: 'steps(4)', stagger: 0.06, clearProps: 'transform' });
   }
 
   /** contagem animada de 0 até o valor em todo elemento .js-count */
   private animateNumbers(): void {
     this.q('.js-count').forEach(el => {
       const to = Number(el.getAttribute('data-to')) || 0;
-      const mode = el.getAttribute('data-mode') || 'time';
       const node = el.firstChild ?? el.appendChild(document.createTextNode(''));
 
       this.countTweens.get(el)?.kill();
-
-      if (this.reduceMotion) { node.nodeValue = this.fmt(to, mode); return; }
+      if (this.reduceMotion) { node.nodeValue = this.formatTime(to); return; }
 
       const o = { v: 0 };
-      node.nodeValue = this.fmt(0, mode);
+      node.nodeValue = this.formatTime(0);
       const tween = gsap.to(o, {
         v: to, duration: 1.4, ease: 'power3.out',
-        onUpdate: () => { node.nodeValue = this.fmt(o.v, mode); },
-        onComplete: () => { node.nodeValue = this.fmt(to, mode); }
+        onUpdate: () => { node.nodeValue = this.formatTime(o.v); },
+        onComplete: () => { node.nodeValue = this.formatTime(to); }
       });
       this.countTweens.set(el, tween);
     });
   }
 
-  private fmt(v: number, mode: string): string {
-    if (mode === 'int') return String(Math.round(v));
-    return this.formatTime(v);
+  /** nomes embaralham letras até formar o nome certo (efeito de fliperama) */
+  private scrambleAll(): void {
+    this.q('.js-scramble').forEach((el, i) => this.scramble(el, 10 + Math.min(i, 14)));
   }
 
-  /** card do pódio inclina em 3D e a sombra dura gira para o lado oposto do mouse */
-  onTilt(e: PointerEvent): void {
-    if (!this.isBrowser || this.reduceMotion || e.pointerType === 'touch') return;
-    const el = e.currentTarget as HTMLElement;
-    const r = el.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;
-    const py = (e.clientY - r.top) / r.height;
-    gsap.to(el, {
-      rotationY: (px - 0.5) * 12,
-      rotationX: (0.5 - py) * 12,
-      transformPerspective: 600,
-      duration: 0.3,
-      ease: 'power2.out',
-      overwrite: 'auto'
-    });
-    el.style.setProperty('--sx', `${Math.round(6 + (0.5 - px) * 12)}px`);
-    el.style.setProperty('--sy', `${Math.round(6 + (0.5 - py) * 12)}px`);
+  private scramble(el: HTMLElement, frames = 10): void {
+    const text = el.getAttribute('data-text') || '';
+    const node = el.firstChild;
+    if (!node || !text) return;
+
+    clearInterval(this.scrambleTimers.get(el));
+    if (this.reduceMotion) { node.nodeValue = text; return; }
+
+    let frame = 0;
+    const id = setInterval(() => {
+      frame++;
+      const done = Math.floor((frame / frames) * text.length);
+      node.nodeValue = text
+        .split('')
+        .map((c, i) => (i < done || c === ' ' ? c : this.glyphs[Math.floor(Math.random() * this.glyphs.length)]))
+        .join('');
+      if (frame >= frames) {
+        node.nodeValue = text;
+        clearInterval(id);
+        this.scrambleTimers.delete(el);
+      }
+    }, 40);
+    this.scrambleTimers.set(el, id);
   }
 
-  onTiltReset(e: PointerEvent): void {
-    if (!this.isBrowser || this.reduceMotion) return;
-    const el = e.currentTarget as HTMLElement;
-    gsap.to(el, { rotationX: 0, rotationY: 0, duration: 0.5, ease: 'steps(5)', overwrite: 'auto' });
-    el.style.setProperty('--sx', '6px');
-    el.style.setProperty('--sy', '6px');
+  /** passar o mouse na linha embaralha o nome de novo */
+  onRowEnter(e: PointerEvent): void {
+    if (!this.isBrowser || e.pointerType === 'touch') return;
+    const el = (e.currentTarget as HTMLElement).querySelector<HTMLElement>('.js-scramble');
+    if (el && !this.scrambleTimers.has(el)) this.scramble(el, 8);
   }
 
   // ── Modal do jogador ──
