@@ -273,3 +273,25 @@ button { font-family: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }
+@media (max-width: 1024px) {
+  .chat:not(.open) { visibility: hidden; }
+  .chat.open {
+    position: fixed;
+    top: auto;
+    right: max(0.5rem, env(safe-area-inset-right));
+    bottom: calc(max(0.5rem, env(safe-area-inset-bottom)) + var(--chat-viewport-bottom, 0px));
+    z-index: 480;
+    width: min(26rem, calc(100% - 1rem - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    height: min(30rem, calc(var(--chat-viewport-height, 100dvh) - 1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    background: var(--appearance-panel, #12131d);
+    transform: none;
+  }
+
+  .chat.open[data-keyboard-open] { translate: none !important; }
+  .chat-head, .chat-in, .chat-msgs { min-width: 0; }
+  .chat-in { flex-shrink: 0; }
+  .chat-msgs { min-height: 0; }
+  .chat-in input { min-height: 44px; font-size: 16px; }
+  .chat :where(.ic, .px-btn) { min-width: 44px; min-height: 44px; }
+  .chat-controls { max-height: min(7rem, calc(var(--chat-viewport-height, 100dvh) * 0.28)); overflow-y: auto; }
+}
