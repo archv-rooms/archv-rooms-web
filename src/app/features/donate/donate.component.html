@@ -103,6 +103,21 @@
       <!-- FORMULÁRIO -->
       <section class="dn-wrap dn-body">
         <div class="card">
+          @if (payment(); as checkout) {
+            <section class="payment" aria-labelledby="donation-payment-title">
+              <h3 class="card-title" id="donation-payment-title">{{ "Concluir doação" | t }}</h3>
+              @if (checkout.qrCode) {
+                <img class="payment-qr" [src]="checkout.qrCode" width="288" height="288"
+                     [alt]="'QR Code para abrir o pagamento no Mercado Pago' | t">
+                <p>{{ "Escaneie o QR Code para abrir o checkout do Mercado Pago." | t }}</p>
+              }
+              <p role="status">{{ "A confirmação do pagamento é enviada por e-mail." | t }}</p>
+              <a class="px-btn px-btn--main" [href]="checkout.url" target="_blank" rel="noopener noreferrer">
+                {{ "Abrir pagamento em nova aba" | t }}
+              </a>
+              <button class="px-btn" type="button" (click)="payment.set(null)">{{ "Iniciar outra doação" | t }}</button>
+            </section>
+          } @else {
           <h3 class="card-title">{{ "Dados da doação" | t }}</h3>
 
           <div class="field">
@@ -140,7 +155,7 @@
 
           <div class="note">
             <span class="note-ico">i</span>
-            <p>{{ "Você será levado ao" | t }} <b>Mercado Pago</b> {{ "para concluir a doação via Pix. Um e-mail de confirmação chega após o pagamento." | t }}</p>
+            <p>{{ "Depois de iniciar, abra o checkout do Mercado Pago pelo QR Code ou pelo link." | t }}</p>
           </div>
 
           <div class="actions">
@@ -150,6 +165,7 @@
               <ng-container *ngIf="isProcessing">{{ "Aguarde" | t }}<span class="wait"><i></i><i></i><i></i></span></ng-container>
             </button>
           </div>
+          }
         </div>
       </section>
 

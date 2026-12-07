@@ -795,6 +795,14 @@ export const messages: Record<string, readonly [string, string]> = {
     "Donation details",
     "Detalles de la donación"
   ],
+  "Concluir doação": ["Complete donation", "Completar donación"],
+  "QR Code para abrir o pagamento no Mercado Pago": ["QR code to open Mercado Pago checkout", "Código QR para abrir el pago en Mercado Pago"],
+  "Escaneie o QR Code para abrir o checkout do Mercado Pago.": ["Scan the QR code to open Mercado Pago checkout.", "Escanea el código QR para abrir el pago en Mercado Pago."],
+  "A confirmação do pagamento é enviada por e-mail.": ["Payment confirmation is sent by email.", "La confirmación del pago se envía por correo electrónico."],
+  "Abrir pagamento em nova aba": ["Open checkout in a new tab", "Abrir el pago en una nueva pestaña"],
+  "Iniciar outra doação": ["Start another donation", "Iniciar otra donación"],
+  "Depois de iniciar, abra o checkout do Mercado Pago pelo QR Code ou pelo link.": ["After starting, use the QR code or link to open Mercado Pago checkout.", "Después de empezar, usa el código QR o el enlace para abrir el pago en Mercado Pago."],
+  "Confirmação da doação": ["Donation confirmation", "Confirmación de la donación"],
   "Dados pessoais": [
     "Personal details",
     "Datos personales"
