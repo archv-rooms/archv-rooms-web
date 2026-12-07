@@ -220,10 +220,25 @@
             <div class="card" appReveal>
               <h3 class="card-title">{{ "Dados pessoais" | t }}</h3>
               <div class="form">
-                <label class="field">
-                  <span>{{ "Nome" | t }}</span>
-                  <input type="text" [(ngModel)]="editForm.username" [placeholder]="&quot;seu nome&quot; | t" />
-                </label>
+                <div class="field">
+                  @let showNameError = displayName.hasError('maxlength') || (displayName.invalid && displayName.touched);
+                  <label for="profile-display-name">{{ "Nome de exibição" | t }}</label>
+                  <input id="profile-display-name" type="text" appDisplayName [formControl]="displayName" autocomplete="name" required
+                    [attr.aria-invalid]="showNameError"
+                    [attr.aria-describedby]="showNameError ? 'profile-name-count profile-name-error' : 'profile-name-count'">
+                  <small class="name-count" id="profile-name-count">
+                    {{ "{count} de {max} caracteres" | t: { count: displayNameCount, max: displayNameMaxLength } }}
+                  </small>
+                  @if (showNameError) {
+                    <small class="msg msg--err" id="profile-name-error" role="alert">
+                      @if (displayName.hasError('maxlength')) {
+                        {{ "Máximo de {max} caracteres" | t: { max: displayNameMaxLength } }}
+                      } @else {
+                        {{ "O nome não pode estar vazio." | t }}
+                      }
+                    </small>
+                  }
+                </div>
                 <label class="field">
                   <span>{{ "Email" | t }}</span>
                   <input type="email" [(ngModel)]="editForm.email" placeholder="email@dominio.com" />
