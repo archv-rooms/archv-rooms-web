@@ -1,6 +1,7 @@
 import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
-import { Component, OnInit, OnDestroy, inject, HostListener } from '@angular/core';
+import { toDataURL } from 'qrcode';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy, inject, HostListener, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -17,6 +18,8 @@ import { environment } from '../../../environments/environments';
 export class DonateComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private http = inject(HttpClient);
+  private readonly cdr = inject(ChangeDetectorRef);
+  readonly payment = signal<{ url: string; qrCode: string } | null>(null);
 
   isLoggedIn = false;
   userName = '';
@@ -135,7 +138,7 @@ export class DonateComponent implements OnInit, OnDestroy {
   }
 
   startDonation(): void {
-    if (this.isProcessing) return;
+    if (this.isProcessing || this.payment()) return;
     this.errorMessage = '';
 
     const amount = Number(this.donationAmount);
@@ -152,24 +155,39 @@ export class DonateComponent implements OnInit, OnDestroy {
 
     this.isProcessing = true;
 
-    this.http.post<any>(`${environment.apiUrl}/donation`, {
+    this.http.post<{ success: boolean; data?: { initPoint?: string } }>(`${environment.apiUrl}/donation`, {
       amount,
       name: (this.donorName || '').trim() || 'Apoiador',
       email
     }).subscribe({
       next: (response) => {
-        if (response?.success && response?.data?.initPoint) {
-          window.location.href = response.data.initPoint;
-        } else {
-          this.errorMessage = 'Erro ao iniciar doação. Tente novamente.';
-          this.isProcessing = false;
-        }
+        void this.showPayment(response?.success ? response.data?.initPoint : undefined);
       },
       error: (err) => {
         this.errorMessage = err?.error?.message || 'Erro ao iniciar doação. Tente novamente.';
         this.isProcessing = false;
+        this.cdr.markForCheck();
       }
     });
+  }
+
+  private async showPayment(checkout: string | undefined): Promise<void> {
+    try {
+      const url = new URL(checkout ?? '');
+      if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid checkout URL');
+      let qrCode = '';
+      try {
+        qrCode = await toDataURL(url.href, { width: 288, margin: 4, errorCorrectionLevel: 'M' });
+      } catch {
+        // The checkout link also lets donors complete payment on this device.
+      }
+      this.payment.set({ url: url.href, qrCode });
+    } catch {
+      this.errorMessage = 'Erro ao iniciar doação. Tente novamente.';
+    } finally {
+      this.isProcessing = false;
+      this.cdr.markForCheck();
+    }
   }
 }
 import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';

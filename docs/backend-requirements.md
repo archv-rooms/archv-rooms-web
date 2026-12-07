@@ -47,3 +47,9 @@ As consultas por mensagem e conversa precisam respeitar exclusões e o limite pe
 `totalPlayedSeconds` é um inteiro seguro não negativo. `activePlanId` é um ID válido ou `null` para remover o plano. `status` aceita `active` ou `suspended`, sem alterar role ou revogar banimentos. O motivo é obrigatório e tem até 200 caracteres após `trim()`. Derive o autor da sessão autenticada. Valide permissões no servidor e grave a alteração e seu registro de auditoria como uma operação atômica.
 
 Nas ações atuais de promoção ou revogação de role, banimento, desbanimento e exclusão (`PATCH /admin/users/:id/role`, `POST /admin/users/:id/ban`, `POST /admin/users/:id/unban` e `DELETE /admin/users/:id`), registre autor, alvo, ação, data e motivo quando coletado. Em alterações de plano, status, role ou senha, registre a mudança de forma adequada à ação. Qualquer eventual fluxo de senha deve registrar apenas que a ação ocorreu. Mantenha senhas, hashes e tokens fora de respostas e da auditoria.
+
+## Doação ao grupo Archv
+
+`POST /donation` continua recebendo `amount`, `name` e `email` e devolve `data.initPoint` com o link HTTPS oficial do checkout configurado para o grupo. A interface converte esse link em QR Code localmente. Mantenha chaves e dados de conta fora da resposta.
+
+Confirme o pagamento no servidor com o provedor antes de marcar a doação como paga ou enviar o e-mail de confirmação. Criação do checkout, abertura do link e retorno do navegador são etapas anteriores à confirmação. Garanta que notificações repetidas do provedor produzam uma única confirmação por pagamento.
