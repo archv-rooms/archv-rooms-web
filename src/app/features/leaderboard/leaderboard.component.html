@@ -104,7 +104,7 @@
           <label class="select">
             <span>{{ "JOGO" | t }}</span>
             <select (change)="onGameFilterChange($event)" [disabled]="isLoadingGames()" [attr.aria-label]="&quot;Filtrar por jogo&quot; | t">
-              <option value="">{{ "Todos os jogos" | t }}</option>
+              <option value="" [selected]="selectedGameId() === undefined">{{ "Todos os jogos" | t }}</option>
               <option *ngFor="let game of games(); trackBy: trackById" [value]="game.id" [selected]="selectedGameId() === game.id">{{ game.title }}</option>
             </select>
           </label>
@@ -142,8 +142,10 @@
             <ol class="hs-list">
               <li class="hs-row" *ngFor="let entry of ranking(); trackBy: trackEntry; let i = index"
                   [attr.data-flip-id]="flipIdOf(entry, i)"
+                  [attr.data-uid]="entry.userId ?? entry.username"
                   [ngClass]="i < 3 ? 'hs-row--top hs-row--' + (i + 1) : ''"
                   [class.me]="isCurrentUser(entry.userId)"
+                  [class.bump]="isBumped(entry)"
                   [style.--i]="i % 14"
                   tabindex="0" role="button"
                   [attr.aria-label]="'Ver perfil de ' + entry.username"
@@ -155,6 +157,7 @@
                 <div class="av">{{ entry.username?.charAt(0)?.toUpperCase() }}<img *ngIf="avatarOf(entry) as src" [src]="src" alt="" loading="lazy" (error)="onAvatarError($event)" /></div>
                 <span class="hs-name">
                   <span class="js-scramble" [attr.data-text]="entry.username">{{ entry.username }}</span>
+                  <i class="on-dot" *ngIf="isOnline(entry)" role="img" [attr.aria-label]="'ativo agora' | t" [attr.title]="'ativo agora' | t"></i>
                   <span class="you" *ngIf="isCurrentUser(entry.userId)">{{ "VOCÊ" | t }}</span>
                 </span>
                 <span class="hs-dots" aria-hidden="true"></span>
@@ -195,8 +198,10 @@
 
           <div class="hist-list" *ngIf="!isLoadingHistory() && !historyError() && feed().length > 0">
             <div class="hist" *ngFor="let match of feed(); trackBy: trackMatch; let i = index"
-                 [style.--i]="i % 10" tabindex="0"
-                 (click)="navigateToGame(match.gameId)" (keydown.enter)="navigateToGame(match.gameId)">
+                 [class.is-new]="isNewMatch(match)"
+                 [style.--i]="i % 10" tabindex="0" role="button"
+                 [attr.aria-label]="'Filtrar ranking por ' + (match.gameName || '')"
+                 (click)="filterByGame(match.gameId)" (keydown.enter)="filterByGame(match.gameId)">
               <div class="feed-av">{{ match.username?.charAt(0)?.toUpperCase() }}<img *ngIf="avatarOf(match) as src" [src]="src" alt="" loading="lazy" (error)="onAvatarError($event)" /></div>
               <div class="hist-main">
                 <span class="hist-game">{{ match.gameName || 'jogo desconhecido' }}</span>
@@ -205,7 +210,7 @@
               <div class="hist-side">
                 <span class="hist-time">{{ formatTime(match.durationSeconds) }}</span>
                 <span class="hist-date">{{ relTime(match.playedAt) }}</span>
-                <span class="hist-go">{{ "▶ JOGAR" | t }}</span>
+                <button class="hist-go" type="button" (click)="navigateToGame(match.gameId, $event)">{{ "▶ JOGAR" | t }}</button>
               </div>
             </div>
           </div>

@@ -199,6 +199,12 @@ button { font-family: inherit; }
     border-color: #fff; box-shadow: 4px 4px 0 $v-deep;
     .hs-cursor { opacity: 1; animation: blink 1s steps(2) infinite; }
   }
+
+  // ao vivo: um clarão por cima da linha (não mexe na animação da própria linha)
+  &.bump::after {
+    content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: $v-hi; animation: bumpFlash 1.6s steps(8) both;
+  }
 }
 
 // top 3
@@ -233,6 +239,9 @@ button { font-family: inherit; }
 .js-scramble { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .you { flex-shrink: 0; padding: 3px 6px; font-family: $px; font-size: 7px; color: var(--appearance-primary, $v); background: #fff; }
 
+// quem está ativo agora
+.on-dot { flex-shrink: 0; display: block; width: 8px; height: 8px; background: var(--acc); animation: blink 1.4s steps(2) infinite; }
+
 .hs-dots { // pontilhado pixel entre o nome e o tempo
   flex: 1; min-width: 16px; height: 3px; align-self: center; translate: 0 4px;
   background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--fg) 40%, transparent) 0 3px, transparent 3px 9px);
@@ -266,13 +275,20 @@ button { font-family: inherit; }
 }
 .hist-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding: 0 8px 6px 0; margin-right: -4px; &::-webkit-scrollbar { width: 4px; } &::-webkit-scrollbar-thumb { background: $v-deep; } }
 .hist {
+  position: relative;
   display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; cursor: pointer; outline: none;
   background: var(--appearance-panel, $panel); border: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 18%, transparent);
   animation: slideIn .5s steps(6) backwards; animation-delay: calc(var(--i, 0) * 55ms + 300ms);
   transition: background .1s steps(2), border-color .1s steps(2);
-  &:hover, &:focus-visible { border-color: #fff; background: color-mix(in srgb, var(--appearance-primary, #{$v}) 28%, var(--appearance-panel, #{$panel})); .hist-go { opacity: 1; } .hist-date { opacity: 0; } }
+  &:hover, &:focus-visible { border-color: #fff; background: color-mix(in srgb, var(--appearance-primary, #{$v}) 28%, var(--appearance-panel, #{$panel})); .hist-go { opacity: 1; pointer-events: auto; } .hist-date { opacity: 0; } }
   &:active { background: var(--appearance-primary, $v); }
   &:focus-visible { outline: 2px dashed #fff; outline-offset: 3px; }
+
+  // partida que acabou de chegar: clarão roxo que some
+  &.is-new::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: var(--appearance-primary, $v); animation: newFlash 2.2s steps(10) both;
+  }
 }
 .feed-av { position: relative; overflow: hidden; width: 38px; height: 38px; display: grid; place-items: center; font-family: $big; font-size: 22px; color: #fff; background: var(--appearance-primary, $v); border: 2px solid #fff; box-shadow: 2px 2px 0 $v-deep; }
 .hist-main { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
@@ -281,7 +297,13 @@ button { font-family: inherit; }
 .hist-side { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 70px; }
 .hist-time { font-family: $big; font-size: 24px; line-height: .9; color: var(--appearance-accent, $v-hi); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hist-date { font-size: 11px; color: var(--appearance-muted, $dim); white-space: nowrap; transition: opacity .1s steps(2); }
-.hist-go { position: absolute; right: 0; bottom: 0; font-family: $px; font-size: 7px; color: #fff; opacity: 0; transition: opacity .1s steps(2); white-space: nowrap; }
+.hist-go {
+  position: absolute; right: 0; bottom: -2px; z-index: 3; padding: 5px 7px; cursor: pointer; white-space: nowrap;
+  font-family: $px; font-size: 7px; color: var(--appearance-primary, $v); background: #fff; border: 0;
+  opacity: 0; pointer-events: none; transition: opacity .1s steps(2), background .1s steps(2);
+  &:hover { background: $v-hi; }
+  &:focus-visible { opacity: 1; pointer-events: auto; outline: 2px dashed #fff; outline-offset: 2px; }
+}
 
 // ── Estados ──
 .skel { display: flex; flex-direction: column; gap: 12px; i { display: block; height: 52px; background: linear-gradient(90deg, var(--appearance-panel, $panel) 25%, color-mix(in srgb, var(--appearance-accent, $v-hi) 15%, transparent) 50%, var(--appearance-panel, $panel) 75%); background-size: 400px 100%; animation: shimmer 1.4s ease-in-out infinite; } &--modal { padding: 24px 20px; } }
@@ -354,6 +376,8 @@ button { font-family: inherit; }
 @keyframes fadeIn   { from { opacity: 0; } }
 @keyframes popIn    { from { opacity: 0; transform: translateY(14px) scale(.96); } }
 @keyframes flash    { 0% { opacity: 0; transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes bumpFlash { from { opacity: .55; } to { opacity: 0; } }
+@keyframes newFlash  { from { opacity: .4; }  to { opacity: 0; } }
 
 // ── Responsivo ──
 @media (max-width: 1000px) {
@@ -377,7 +401,6 @@ button { font-family: inherit; }
   .mp-stats { grid-template-columns: 1fr 1fr; }
   .mp-stat:nth-child(3) { border-left: 0; }
   .mp-stat:nth-child(n+3) { border-top: 2px dashed color-mix(in srgb, var(--appearance-accent, $v-hi) 22%, transparent); }
-  .hist-go { display: none; }
 }
 @media (max-width: 480px) {
   .sidebar { display: none; }
@@ -392,6 +415,12 @@ button { font-family: inherit; }
   .mp-top { flex-direction: column; align-items: flex-start; }
   .mp-gdate { display: none; }
   .me-time { display: none; }
+}
+
+// ── Touch: sem hover, então o botão JOGAR fica sempre visível, abaixo da data ──
+@media (hover: none) {
+  .hist-go { position: static; opacity: 1; pointer-events: auto; margin-top: 2px; }
+  .hist:hover .hist-date, .hist:focus-visible .hist-date { opacity: 1; }
 }
 
 // ── Sem movimento ──
