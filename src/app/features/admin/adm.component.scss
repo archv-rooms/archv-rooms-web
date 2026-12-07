@@ -288,8 +288,10 @@ button { font-family: inherit; }
 
 // ── Responsivo ──
 @media (max-width: 900px) {
-  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filter-bar { flex-wrap: wrap; }
+  .data-table-wrap { max-inline-size: 100%; overscroll-behavior-inline: contain; }
+  .filter-bar__input-wrap, .filter-bar__input, .filter-bar__select { min-inline-size: 0; max-inline-size: 100%; }
 }
 @media (max-width: 768px) {
   .sidebar { width: 60px; }
@@ -300,6 +302,9 @@ button { font-family: inherit; }
 @media (max-width: 480px) {
   .sidebar { display: none; }
   .topbar-brand { font-size: 8px; }
+  .filter-bar__input-wrap, .filter-bar__select { flex-basis: 100%; }
+  .filter-bar__input, .filter-bar__select { font-size: 16px; }
+  .stats-row { gap: 0.5rem; }
 }
 
 // ── Sem movimento ──

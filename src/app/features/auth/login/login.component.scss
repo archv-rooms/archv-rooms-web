@@ -166,10 +166,15 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
 
 // ── Responsivo ──
 @media (max-width: 860px) {
-  .auth { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .auth {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  }
   .aside { flex-direction: row; align-items: center; justify-content: space-between; padding: 16px 20px; border-right: 0; border-bottom: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 15%, transparent); }
   .aside-title, .cart { display: none; }
   .panel { padding: 24px 16px 40px; align-items: start; }
+  .input { font-size: 16px; }
   .card { padding: 28px 22px 24px; }
   .title { font-size: 52px; }
 }

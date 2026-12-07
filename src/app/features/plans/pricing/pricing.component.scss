@@ -160,7 +160,7 @@ button { font-family: inherit; }
 .section-meta { font-size: 13px; color: var(--appearance-muted, $dim); }
 
 // ══ PLANOS ══
-.plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 28px; align-items: stretch; }
+.plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 28px; align-items: stretch; }
 .plan-slot { perspective: 1000px; }
 
 .plan {
@@ -269,6 +269,7 @@ button { font-family: inherit; }
   .pr-head { padding-top: 36px; }
   .pr-body { padding-top: 40px; }
   .pr-faq { padding-top: 64px; }
+  .plans-grid { gap: clamp(12px, 3vw, 24px); }
 }
 @media (max-width: 480px) {
   .sidebar { display: none; }
