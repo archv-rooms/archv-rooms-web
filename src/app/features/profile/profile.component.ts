@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { UserService, UserProfile, Subscription } from '../../core/services/user.service';
-import { environment } from '../../../environments/environments';
+import { AccountAvatarService } from '../../core/services/account-avatar.service';
 import { RevealDirective, CountUpDirective } from '../../shared/scroll-fx.directive';
 
 type Tab = 'overview' | 'settings' | 'payments';
@@ -13,7 +13,7 @@ type Tab = 'overview' | 'settings' | 'payments';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, RevealDirective, CountUpDirective],
+  imports: [TranslatePipe, CommonModule, FormsModule, RevealDirective, CountUpDirective, UserAvatarComponent],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
 })
@@ -22,6 +22,7 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   private router = inject(Router);
   private authService = inject(AuthService);
   private userService = inject(UserService);
+  private accountAvatar = inject(AccountAvatarService);
   private cdr = inject(ChangeDetectorRef);
 
   user: UserProfile | null = null;
@@ -173,21 +174,17 @@ export class ProfileComponent implements OnInit, AfterViewInit {
     });
   }
 
-  getAvatarUrl(): string {
-    if (!this.user?.avatar) return '';
-    if (this.user.avatar.startsWith('http')) return this.user.avatar;
-    return `${environment.apiUrl}${this.user.avatar}`;
-  }
-
   onAvatarFileChange(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
-    if (!file) return;
+    if (!file || this.uploadingAvatar) return;
+    const token = this.authService.getToken();
     this.uploadingAvatar = true;
     this.avatarError     = '';
     this.avatarSuccess   = '';
     this.userService.updateAvatarFile(file).subscribe({
       next: (res) => {
         if (this.user) this.user.avatar = res.data.avatar;
+        this.accountAvatar.update(res.data.avatar, token);
         this.uploadingAvatar = false;
         this.avatarSuccess   = '✓ Avatar atualizado';
         setTimeout(() => { this.avatarSuccess = ''; this.cdr.detectChanges(); }, 3000);
@@ -202,13 +199,15 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   }
 
   saveAvatarUrl(): void {
-    if (!this.editForm.avatarUrl) return;
+    if (!this.editForm.avatarUrl || this.uploadingAvatar) return;
+    const token = this.authService.getToken();
     this.uploadingAvatar = true;
     this.avatarError     = '';
     this.avatarSuccess   = '';
     this.userService.updateAvatarUrl(this.editForm.avatarUrl).subscribe({
       next: (res) => {
         if (this.user) this.user.avatar = res.data.avatar;
+        this.accountAvatar.update(res.data.avatar, token);
         this.uploadingAvatar    = false;
         this.avatarSuccess      = '✓ Avatar atualizado';
         this.editForm.avatarUrl = '';
@@ -342,7 +341,5 @@ export class ProfileComponent implements OnInit, AfterViewInit {
     }
   }
 
-  onImgError(event: Event): void {
-    (event.target as HTMLImageElement).src = 'assets/img/no-thumb.png';
-  }
 }
+import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';

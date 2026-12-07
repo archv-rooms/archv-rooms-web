@@ -64,7 +64,7 @@
       <div class="topbar-right">
         <div class="user-menu">
           <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
-            <span class="user-avatar">{{ userInitial }}</span>
+            <span class="user-avatar" appUserAvatar account [fallback]="userInitial"></span>
             <span class="user-name">{{ user?.name || 'Anônimo' }}</span>
             <span class="user-caret" [class.open]="menuOpen">▾</span>
           </button>
@@ -107,8 +107,7 @@
 
           <div class="pf-id">
             <div class="avatar">
-              <img *ngIf="getAvatarUrl()" [src]="getAvatarUrl()" [alt]="&quot;Avatar&quot; | t" (error)="onImgError($event)" />
-              <span *ngIf="!getAvatarUrl()">{{ getInitials() }}</span>
+              <span appUserAvatar [source]="user.avatar" [fallback]="getInitials()"></span>
               <i class="avatar-dot" aria-hidden="true"></i>
             </div>
 

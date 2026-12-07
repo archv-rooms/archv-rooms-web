@@ -138,9 +138,7 @@ button { font-family: inherit; }
 .avatar {
   position: relative; flex-shrink: 0; width: 168px; height: 168px; aspect-ratio: 1; display: grid; place-items: center; overflow: visible;
   background: var(--appearance-primary, $v); border: 3px solid #fff; box-shadow: 8px 8px 0 $v-deep; transform: rotate(-2deg);
-  // a foto sai do fluxo do grid: sem isso, uma foto vertical estica a linha e o avatar passa de 168px
-  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-  > span { font-family: $big; font-size: 80px; line-height: 1; color: #fff; text-shadow: 4px 4px 0 $v-deep; }
+  > span { display: grid; place-items: center; position: absolute; inset: 0; font-family: $big; font-size: 80px; line-height: 1; color: #fff; text-shadow: 4px 4px 0 $v-deep; }
 }
 .avatar-dot { position: absolute; right: -10px; bottom: -10px; z-index: 1; width: 22px; height: 22px; background: #fff; border: 3px solid $bg; animation: blink 1.6s steps(2) infinite; }
 

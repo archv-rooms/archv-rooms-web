@@ -34,7 +34,7 @@ interface PlatformsResponse {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, RevealDirective],
+  imports: [TranslatePipe, CommonModule, RevealDirective, UserAvatarComponent],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss']
 })
@@ -527,3 +527,4 @@ export class HomeComponent implements OnInit, OnDestroy {
     clearTimeout(this.jumpscareTimer);
   }
 }
+import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';

@@ -8,7 +8,7 @@ import { FriendService } from '../../core/services/friend.service';
 @Component({
   selector: 'app-notifications',
   standalone: true,
-  imports: [TranslatePipe, CommonModule],
+  imports: [TranslatePipe, CommonModule, UserAvatarComponent],
   templateUrl: './notifications.component.html',
   styleUrls: ['./notifications.component.scss']
 })
@@ -256,3 +256,4 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   trackById = (_: number, item: any) => item?.id;
   trackGroup = (_: number, g: { label: string }) => g.label;
 }
+import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';

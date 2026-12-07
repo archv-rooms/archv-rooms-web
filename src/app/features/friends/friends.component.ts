@@ -12,7 +12,7 @@ import { FriendProfileModalComponent } from './friend-profile-modal/friend-profi
 @Component({
   selector: 'app-friends',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, FriendProfileModalComponent],
+  imports: [TranslatePipe, CommonModule, FormsModule, FriendProfileModalComponent, UserAvatarComponent],
   templateUrl: './friends.component.html',
   styleUrls: ['./friends.component.scss']
 })
@@ -383,3 +383,4 @@ export class FriendsComponent implements OnInit, OnDestroy {
     }, 50);
   }
 }
+import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';

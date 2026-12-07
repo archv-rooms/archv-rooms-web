@@ -9,7 +9,7 @@ import { environment } from '../../../environments/environments';
 @Component({
   selector: 'app-donate',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, RouterModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, RouterModule, FormsModule, UserAvatarComponent],
   templateUrl: './donate.component.html',
   styleUrls: ['./donate.component.scss']
 })
@@ -171,3 +171,4 @@ export class DonateComponent implements OnInit, OnDestroy {
     });
   }
 }
+import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';

@@ -51,7 +51,7 @@ function platformOf(consoleName: string): { key: string; label: string } {
 @Component({
   selector: 'app-library',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, RevealDirective, TiltDirective],
+  imports: [TranslatePipe, CommonModule, FormsModule, RevealDirective, TiltDirective, UserAvatarComponent],
   templateUrl: './library.component.html',
   styleUrls: ['./library.component.scss']
 })
@@ -312,3 +312,4 @@ export class LibraryComponent implements OnInit {
 
   onGameClick(game: Game): void { this.router.navigate(['/rooms', game.id]); }
 }
+import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';

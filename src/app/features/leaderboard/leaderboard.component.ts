@@ -10,7 +10,7 @@ import { RevealDirective } from '../../shared/scroll-fx.directive';
 @Component({
   selector: 'app-leaderboard',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, RevealDirective],
+  imports: [TranslatePipe, CommonModule, FormsModule, RevealDirective, UserAvatarComponent],
   templateUrl: './leaderboard.component.html',
   styleUrls: ['./leaderboard.component.scss']
 })
@@ -309,3 +309,4 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     if (this.showProfileModal()) this.closeProfileModal();
   }
 }
+import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';
