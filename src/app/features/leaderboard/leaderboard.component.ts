@@ -127,6 +127,11 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     return Array.from(map.values()).sort((a, b) => b.total - a.total);
   });
 
+  /** "últimas partidas" só vale a pena quando mostra algo além do que "jogos" já mostra */
+  moreMatches = computed(() =>
+    (this.playerProfile()?.recentMatches?.length ?? 0) > this.playerGames().length
+  );
+
   // ── Animação / infra ──
   private reduceMotion = false;
   private flipState: any = null;
