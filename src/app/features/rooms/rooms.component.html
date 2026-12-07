@@ -163,6 +163,7 @@
 
               <div class="acc-btns">
                 <button class="px-btn px-btn--white" (click)="playGame()" [disabled]="!game.fileUrl">{{ "▶ Jogar" | t }}</button>
+                <button class="px-btn" (click)="showControlsGuide()" [disabled]="!game.fileUrl">{{ "Ver controles" | t }}</button>
                 <button class="px-btn" (click)="downloadRom()" [disabled]="!game.fileUrl || isDownloading">
                   {{ isDownloading ? ("Baixando…" | t) : ("⬇ Download" | t) }}
                 </button>
@@ -198,6 +199,27 @@
   </div>
 
   <!-- EMULADOR -->
+  <dialog #controlsGuide class="controls-guide" aria-labelledby="controls-heading" aria-describedby="controls-summary">
+    <h2 id="controls-heading">{{ "Controles do jogo" | t }}</h2>
+    <p id="controls-summary">{{ "Mapeamento padrão do jogador 1. Os botões disponíveis variam conforme o console." | t }}</p>
+    <dl>
+      <dt>{{ "Direção" | t }}</dt><dd><kbd>↑ ↓ ← →</kbd></dd>
+      <dt>Start / Select</dt><dd><kbd>Enter</kbd> / <kbd>V</kbd></dd>
+      <dt>A / B</dt><dd><kbd>Z</kbd> / <kbd>X</kbd></dd>
+      <dt>X / Y</dt><dd><kbd>A</kbd> / <kbd>S</kbd></dd>
+      <dt>L / R</dt><dd><kbd>Q</kbd> / <kbd>E</kbd></dd>
+    </dl>
+    <p>{{ "No celular ou tablet, use o direcional e os botões virtuais. Para remapear, abra Controles no menu do emulador." | t }}</p>
+    <label class="controls-skip">
+      <input #skipGuide type="checkbox" [checked]="skipControlsGuide" (change)="skipControlsGuide = skipGuide.checked">
+      {{ "Não exibir novamente antes de jogar" | t }}
+    </label>
+    <div class="controls-actions">
+      <button type="button" class="px-btn" (click)="controlsGuide.close()">{{ "Fechar" | t }}</button>
+      <button type="button" class="px-btn px-btn--white" (click)="confirmControls()">{{ "▶ Jogar" | t }}</button>
+    </div>
+  </dialog>
+
   <div class="overlay" *ngIf="showEmulator">
     <div class="emu" role="dialog" aria-modal="true" [attr.aria-label]="'Emulador: {game}' | t: { game: game?.title ?? '' }">
 

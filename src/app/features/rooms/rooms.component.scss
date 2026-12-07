@@ -249,3 +249,16 @@ button { font-family: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }
+.controls-guide {
+  position: fixed; inset: 0; margin: auto; width: min(30rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem); overflow: auto; padding: clamp(1rem, 4vw, 1.75rem);
+  color: var(--appearance-text, #f3efff); background: var(--appearance-panel, #12131d);
+  border: 2px solid var(--appearance-accent, #c4b5fd);
+  &::backdrop { background: rgb(0 0 0 / 68%); }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem 0.75rem; margin: 1rem 0; }
+  dd { margin: 0; }
+  kbd { white-space: nowrap; font: inherit; padding: 0.1rem 0.2rem; background: var(--appearance-card, #232031); }
+}
+.controls-skip { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; margin-top: 0.75rem; }
+.controls-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.controls-actions button { min-height: 44px; }

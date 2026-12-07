@@ -931,6 +931,12 @@ export const messages: Record<string, readonly [string, string]> = {
     "The emulator isn't ready.",
     "El emulador no está listo."
   ],
+  "Ver controles": ["View controls", "Ver controles"],
+  "Controles do jogo": ["Game controls", "Controles del juego"],
+  "Mapeamento padrão do jogador 1. Os botões disponíveis variam conforme o console.": ["Default Player 1 mapping. Available buttons depend on the console.", "Configuración predeterminada del jugador 1. Los botones disponibles dependen de la consola."],
+  "Direção": ["Direction", "Dirección"],
+  "No celular ou tablet, use o direcional e os botões virtuais. Para remapear, abra Controles no menu do emulador.": ["On a phone or tablet, use the virtual directional pad and buttons. To customize them, open Controls in the emulator menu.", "En el teléfono o la tablet, usa la cruceta y los botones virtuales. Para configurar las teclas, abre Controles en el menú del emulador."],
+  "Não exibir novamente antes de jogar": ["Do not show again before playing", "No volver a mostrar antes de jugar"],
   "Emulador: {game}": [
     "Emulator: {game}",
     "Emulador: {game}"
