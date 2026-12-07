@@ -98,7 +98,7 @@
         <p class="lb-sub">{{ "Quem passou mais tempo dentro dos jogos. Sobe no ranking jogando." | t }}</p>
       </section>
 
-      <!-- FILTRO (fixo no topo ao rolar) -->
+      <!-- FILTRO -->
       <div class="toolbar">
         <div class="lb-wrap toolbar-in">
           <label class="select">
@@ -115,8 +115,8 @@
       <!-- CONTEÚDO -->
       <section class="lb-wrap lb-grid">
 
-        <!-- RANKING -->
-        <div class="card" appReveal>
+        <!-- RANKING (tela de recordes) -->
+        <div class="card card--rank" [class.is-refreshing]="isRefreshing()">
           <h3 class="card-title">{{ "Ranking" | t }} <small>top 50</small></h3>
 
           <div class="skel" *ngIf="isLoadingRanking()" aria-busy="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -135,46 +135,50 @@
 
           <ng-container *ngIf="!isLoadingRanking() && !rankingError() && ranking().length > 0">
 
-            <!-- PÓDIO -->
-            <div class="podium" *ngIf="podium().length === 3">
-              <div class="pod" *ngFor="let p of podium(); trackBy: trackPod" [ngClass]="'pod--' + p.place"
-                   tabindex="0" (click)="openPlayerProfile(p.entry.username)" (keydown.enter)="openPlayerProfile(p.entry.username)"
-                   [attr.aria-label]="'Ver perfil de ' + p.entry.username">
-                <div class="pod-block">
-                  <span class="pod-crown" *ngIf="p.place === 1" aria-hidden="true">★</span>
-                  <div class="pod-av">{{ p.entry.username?.charAt(0)?.toUpperCase() }}<img *ngIf="avatarOf(p.entry) as src" [src]="src" alt="" loading="lazy" (error)="onAvatarError($event)" /></div>
-                  <span class="pod-name">{{ p.entry.username }}</span>
-                  <span class="pod-time">{{ formatTime(p.entry.totalSeconds) }}</span>
-                </div>
-                <span class="pod-place">{{ p.place }}º</span>
-              </div>
+            <div class="hs-head" aria-hidden="true">
+              <span>RANK</span><span>{{ "JOGADOR" | t }}</span><span>{{ "TEMPO" | t }}</span>
             </div>
 
-            <!-- TABELA -->
-            <div class="rank-list">
-              <div class="rank-row" *ngFor="let r of tableRows(); trackBy: trackRow"
-                   [class.me]="isCurrentUser(r.entry.userId)"
-                   [style.--i]="r.pos % 12"
-                   tabindex="0" (click)="openPlayerProfile(r.entry.username)" (keydown.enter)="openPlayerProfile(r.entry.username)">
-                <span class="rank-pos">{{ getRankLabel(r.pos) }}</span>
-                <div class="av">{{ r.entry.username?.charAt(0)?.toUpperCase() }}<img *ngIf="avatarOf(r.entry) as src" [src]="src" alt="" loading="lazy" (error)="onAvatarError($event)" /></div>
-                <div class="rank-info">
-                  <span class="rank-name">
-                    {{ r.entry.username }}
-                    <span class="you" *ngIf="isCurrentUser(r.entry.userId)">{{ "VOCÊ" | t }}</span>
-                  </span>
-                  <span class="rank-game" *ngIf="r.entry.gameName">{{ r.entry.gameName }}</span>
-                </div>
-                <span class="rank-time">{{ formatTime(r.entry.totalSeconds) }}</span>
-              </div>
-            </div>
+            <ol class="hs-list">
+              <li class="hs-row" *ngFor="let entry of ranking(); trackBy: trackEntry; let i = index"
+                  [attr.data-flip-id]="flipIdOf(entry, i)"
+                  [ngClass]="i < 3 ? 'hs-row--top hs-row--' + (i + 1) : ''"
+                  [class.me]="isCurrentUser(entry.userId)"
+                  [style.--i]="i % 14"
+                  tabindex="0" role="button"
+                  [attr.aria-label]="'Ver perfil de ' + entry.username"
+                  (pointerenter)="onRowEnter($event)"
+                  (click)="openPlayerProfile(entry.username)"
+                  (keydown.enter)="openPlayerProfile(entry.username)">
+                <span class="hs-cursor" aria-hidden="true">▶</span>
+                <span class="hs-rank">{{ rankLabel(i) }}</span>
+                <div class="av">{{ entry.username?.charAt(0)?.toUpperCase() }}<img *ngIf="avatarOf(entry) as src" [src]="src" alt="" loading="lazy" (error)="onAvatarError($event)" /></div>
+                <span class="hs-name">
+                  <span class="js-scramble" [attr.data-text]="entry.username">{{ entry.username }}</span>
+                  <span class="you" *ngIf="isCurrentUser(entry.userId)">{{ "VOCÊ" | t }}</span>
+                </span>
+                <span class="hs-dots" aria-hidden="true"></span>
+                <span class="hs-time" [class.js-count]="i < 3" [attr.data-to]="entry.totalSeconds">{{ formatTime(entry.totalSeconds) }}</span>
+              </li>
+            </ol>
+
+            <!-- SUA POSIÇÃO -->
+            <button class="me-dock" type="button" *ngIf="me() as m" (click)="openPlayerProfile(m.entry.username)">
+              <span class="me-pos">#{{ m.pos }}</span>
+              <span class="me-text">
+                <b>{{ "Você está em" | t }} #{{ m.pos }}</b>
+                <small *ngIf="m.pos > 1">{{ "faltam" | t }} <em class="js-count" [attr.data-to]="m.gap">{{ formatTime(m.gap) }}</em> {{ "pro" | t }} #{{ m.pos - 1 }}</small>
+                <small *ngIf="m.pos === 1">{{ "Você lidera o ranking" | t }}</small>
+              </span>
+              <span class="me-time">{{ formatTime(m.entry.totalSeconds) }}</span>
+            </button>
 
           </ng-container>
         </div>
 
         <!-- PARTIDAS RECENTES -->
-        <div class="card" appReveal [style.--i]="1">
-          <h3 class="card-title">{{ "Partidas recentes" | t }}</h3>
+        <aside class="card card--feed">
+          <h3 class="card-title">{{ "Partidas recentes" | t }} <span class="live"><i></i>{{ "AO VIVO" | t }}</span></h3>
 
           <div class="skel" *ngIf="isLoadingHistory()" aria-busy="true"><i></i><i></i><i></i></div>
 
@@ -184,27 +188,28 @@
             <button class="px-btn px-btn--main px-btn--sm" (click)="loadHistory()">{{ "▶ Tentar de novo" | t }}</button>
           </div>
 
-          <div class="state" *ngIf="!isLoadingHistory() && !historyError() && history().length === 0">
+          <div class="state" *ngIf="!isLoadingHistory() && !historyError() && feed().length === 0">
             <span class="state-ico">?</span>
             <b>{{ "Nenhuma partida registrada" | t }}</b>
           </div>
 
-          <div class="hist-list" *ngIf="!isLoadingHistory() && !historyError() && history().length > 0">
-            <div class="hist" *ngFor="let match of history(); let i = index"
-                 [style.--i]="i % 12" tabindex="0"
+          <div class="hist-list" *ngIf="!isLoadingHistory() && !historyError() && feed().length > 0">
+            <div class="hist" *ngFor="let match of feed(); trackBy: trackMatch; let i = index"
+                 [style.--i]="i % 10" tabindex="0"
                  (click)="navigateToGame(match.gameId)" (keydown.enter)="navigateToGame(match.gameId)">
-              <div class="hist-top">
+              <div class="feed-av">{{ match.username?.charAt(0)?.toUpperCase() }}<img *ngIf="avatarOf(match) as src" [src]="src" alt="" loading="lazy" (error)="onAvatarError($event)" /></div>
+              <div class="hist-main">
                 <span class="hist-game">{{ match.gameName || 'jogo desconhecido' }}</span>
-                <span class="hist-time">{{ formatTime(match.durationSeconds) }}</span>
+                <button class="hist-user" type="button" (click)="openPlayerProfile(match.username, $event)">{{ match.username }}</button>
               </div>
-              <div class="hist-bot">
-                <button class="hist-user" (click)="openPlayerProfile(match.username, $event)">{{ match.username }}</button>
-                <span class="hist-date">{{ match.playedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+              <div class="hist-side">
+                <span class="hist-time">{{ formatTime(match.durationSeconds) }}</span>
+                <span class="hist-date">{{ relTime(match.playedAt) }}</span>
                 <span class="hist-go">{{ "▶ JOGAR" | t }}</span>
               </div>
             </div>
           </div>
-        </div>
+        </aside>
 
       </section>
 
@@ -253,7 +258,6 @@
 
       <ng-container *ngIf="!isLoadingProfile() && playerProfile() as pp">
 
-        <!-- topo -->
         <div class="mp-top">
           <div class="mp-av">
             {{ pp.username?.charAt(0)?.toUpperCase() }}
@@ -269,7 +273,6 @@
           </div>
         </div>
 
-        <!-- números -->
         <div class="mp-stats">
           <div class="mp-stat"><b>{{ formatTime(pp.bestTime) }}</b><small>{{ "melhor tempo" | t }}</small></div>
           <div class="mp-stat"><b>{{ pp.totalMatches }}</b><small>{{ "partidas" | t }}</small></div>
@@ -277,7 +280,6 @@
           <div class="mp-stat"><b>#{{ pp.rank }}</b><small>{{ "ranking" | t }}</small></div>
         </div>
 
-        <!-- histórico -->
         <div class="mp-sec" *ngIf="pp.featuredGames?.length">
           <h3 class="mp-title">{{ "Jogos em destaque" | t }}</h3>
           @for (game of pp.featuredGames; track game.gameId) {
@@ -286,6 +288,7 @@
             }
           }
         </div>
+
         <div class="mp-sec">
           <h3 class="mp-title">{{ "Histórico de jogos" | t }}</h3>
           <div class="mp-game" *ngFor="let g of pp.recentMatches; let i = index"
@@ -299,7 +302,6 @@
           <p class="mp-empty" *ngIf="!pp.recentMatches?.length">{{ "Nenhuma partida registrada." | t }}</p>
         </div>
 
-        <!-- comparar -->
         <div class="mp-sec" *ngIf="isLoggedIn && !isCurrentUser(pp.userId)">
           <h3 class="mp-title">{{ "Comparar com você" | t }}</h3>
           <p class="mp-empty" *ngIf="!pp.commonGames?.length">{{ "Nenhum jogo em comum ainda." | t }}</p>
@@ -317,7 +319,6 @@
           </div>
         </div>
 
-        <!-- ação -->
         <div class="mp-actions" *ngIf="isLoggedIn && !isCurrentUser(pp.userId)">
           <button class="px-btn px-btn--main" (click)="sendFriendRequest()"
                   [disabled]="friendRequestStatus() === 'loading' || friendRequestStatus() === 'sent'">
