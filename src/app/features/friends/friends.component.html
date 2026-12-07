@@ -276,7 +276,8 @@
       </div>
 
       <!-- CHAT -->
-      <aside class="chat" [class.open]="chatOpen" [attr.aria-hidden]="!chatOpen">
+      <aside *ngIf="chatOpen" #chatPanel class="chat open" [attr.aria-label]="'Conversa' | t"
+        [style.translate]="chatOffset.x + 'px ' + chatOffset.y + 'px'">
         <div class="chat-head">
           <div class="chat-who">
             @let name = activeFriendName;
@@ -292,12 +293,31 @@
           <button class="ic" (click)="closeChat()" [attr.aria-label]="&quot;Fechar chat&quot; | t">✕</button>
         </div>
 
+        <div class="chat-controls">
+          <button class="px-btn px-btn--sm chat-move" type="button" [disabled]="chatPinned"
+            (pointerdown)="beginChatDrag($event)" (pointermove)="moveChatDrag($event)"
+            (pointerup)="endChatDrag($event)" (pointercancel)="endChatDrag($event)"
+            (lostpointercapture)="endChatDrag($event)" (keydown)="moveChatWithKeyboard($event)">
+            {{ "Mover" | t }}
+          </button>
+          <button class="px-btn px-btn--sm" type="button" [attr.aria-pressed]="chatPinned" (click)="chatPinned = !chatPinned">
+            {{ (chatPinned ? "Desafixar" : "Fixar posição") | t }}
+          </button>
+          <button class="px-btn px-btn--sm" type="button" (click)="resetChatPosition()">{{ "Posição padrão" | t }}</button>
+          <button class="px-btn px-btn--sm" type="button" [disabled]="isLoadingMessages || clearingChat || deletingMessages.size > 0 || !messages.length"
+            (click)="clearChat()">{{ "Limpar para mim" | t }}</button>
+        </div>
+        <p *ngIf="chatError" class="chat-error" role="alert">{{ chatError | t }}</p>
         <div class="chat-msgs" #chatMessages>
           <div class="dots" *ngIf="isLoadingMessages"><i></i><i></i><i></i></div>
-          <p class="hint" *ngIf="!isLoadingMessages && messages.length === 0">{{ "Nenhuma mensagem ainda." | t }}<br />{{ "Diga olá!" | t }}</p>
-          <div class="msg" *ngFor="let msg of messages" [class.mine]="msg.senderId === currentUser.id">
+          <p class="hint" *ngIf="!isLoadingMessages && !chatError && messages.length === 0">{{ "Nenhuma mensagem ainda." | t }}<br />{{ "Diga olá!" | t }}</p>
+          <div class="msg" *ngFor="let msg of messages" [class.mine]="msg.senderId === currentUserId">
             <div class="bubble">{{ msg.content }}</div>
             <div class="time">{{ msg.createdAt | date:'HH:mm' }}</div>
+            <button *ngIf="msg.senderId === currentUserId" class="px-btn px-btn--sm" type="button"
+              [disabled]="clearingChat || deletingMessages.has(msg.id)" (click)="deleteChatMessage(msg)">
+              {{ "Apagar mensagem" | t }}
+            </button>
           </div>
         </div>
 

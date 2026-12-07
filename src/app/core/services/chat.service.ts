@@ -107,4 +107,18 @@ export class ChatService {
       { headers: this.authHeaders }
     );
   }
+
+  deleteMessage(conversationId: number, messageId: number) {
+    return this.http.delete<{ success: boolean }>(
+      `${this.apiUrl}/chat/conversations/${conversationId}/messages/${messageId}`,
+      { headers: this.authHeaders },
+    );
+  }
+
+  clearConversation(conversationId: number) {
+    return this.http.delete<{ success: boolean; data: { clearedThroughMessageId: number } }>(
+      `${this.apiUrl}/chat/conversations/${conversationId}/messages`,
+      { headers: this.authHeaders },
+    );
+  }
 }

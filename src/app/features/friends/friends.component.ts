@@ -1,13 +1,14 @@
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
-import { Component, inject, OnInit, OnDestroy, signal, ViewChild, ElementRef, HostListener } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit, OnDestroy, signal, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { finalize, Subscription } from 'rxjs';
 import { FriendService } from '../../core/services/friend.service';
 import { ChatService, ChatMessage } from '../../core/services/chat.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { FriendProfileModalComponent } from './friend-profile-modal/friend-profile-modal.component';
+import { I18nService } from '../../core/i18n/i18n.service';
 
 @Component({
   selector: 'app-friends',
@@ -21,8 +22,11 @@ export class FriendsComponent implements OnInit, OnDestroy {
   private chatService = inject(ChatService);
   private notificationService = inject(NotificationService);
   private router = inject(Router);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly i18n = inject(I18nService);
 
   @ViewChild('chatMessages') chatMessagesEl!: ElementRef;
+  @ViewChild('chatPanel') private chatPanel?: ElementRef<HTMLElement>;
 
   isLoggedIn = false;
   userName = '';
@@ -50,8 +54,6 @@ export class FriendsComponent implements OnInit, OnDestroy {
   feedbackType = signal<'success' | 'error'>('success');
   private feedbackTimer: any;
 
-  currentUser = JSON.parse(localStorage.getItem('@archv:user') || '{}');
-
   // ── MODAL ──
   selectedFriend: any = null;
 
@@ -61,6 +63,15 @@ export class FriendsComponent implements OnInit, OnDestroy {
   messages: ChatMessage[] = [];
   newMessage = '';
   isLoadingMessages = false;
+  currentUserId: number | null = null;
+  chatPinned = false;
+  chatOffset = { x: 0, y: 0 };
+  chatError = '';
+  clearingChat = false;
+  readonly deletingMessages = new Set<number>();
+  private drag?: { pointer: number; x: number; y: number };
+  private chatVersion = 0;
+  private clearedThroughId = 0;
   private activeConversationId: number | null = null;
   private msgSubscription?: Subscription;
 
@@ -81,6 +92,7 @@ export class FriendsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.chatVersion++;
     clearTimeout(this.jumpscareTimer);
     clearTimeout(this.eggClickTimer);
     clearTimeout(this.feedbackTimer);
@@ -93,6 +105,7 @@ export class FriendsComponent implements OnInit, OnDestroy {
     const token = localStorage.getItem('@archv:token');
     const user = JSON.parse(localStorage.getItem('@archv:user') || '{}');
     this.isLoggedIn = !!token;
+    this.currentUserId = Number(user?.id ?? this.userIdFromToken(token)) || null;
     this.userName = user?.name?.trim() || 'Player 1';
     this.isAdmin = user?.role === 'admin';
   }
@@ -328,7 +341,65 @@ export class FriendsComponent implements OnInit, OnDestroy {
     )?.sender.name.trim();
   }
 
+  private userIdFromToken(token: string | null): unknown {
+    try {
+      const segment = token?.split('.')[1];
+      return segment ? JSON.parse(atob(segment.replace(/-/g, '+').replace(/_/g, '/'))).id : null;
+    } catch {
+      return null;
+    }
+  }
+
+  beginChatDrag(event: PointerEvent): void {
+    if (this.chatPinned || event.button !== 0 || this.drag) return;
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    this.drag = { pointer: event.pointerId, x: event.clientX, y: event.clientY };
+  }
+
+  moveChatDrag(event: PointerEvent): void {
+    const drag = this.drag;
+    if (!drag || drag.pointer !== event.pointerId) return;
+    this.moveChatBy(event.clientX - drag.x, event.clientY - drag.y);
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+  }
+
+  endChatDrag(event: PointerEvent): void {
+    if (this.drag?.pointer === event.pointerId) this.drag = undefined;
+  }
+
+  moveChatWithKeyboard(event: KeyboardEvent): void {
+    const steps: Record<string, readonly [number, number]> = {
+      ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24],
+    };
+    const direction = steps[event.key];
+    if (!direction || this.chatPinned) return;
+    event.preventDefault();
+    this.moveChatBy(direction[0], direction[1]);
+  }
+
+  resetChatPosition(): void {
+    this.drag = undefined;
+    this.chatPinned = false;
+    this.chatOffset = { x: 0, y: 0 };
+  }
+
+  @HostListener('window:resize')
+  keepChatInViewport(): void {
+    if (this.chatOpen) this.moveChatBy(0, 0);
+  }
+
+  private moveChatBy(dx: number, dy: number): void {
+    const rect = this.chatPanel?.nativeElement.getBoundingClientRect();
+    if (!rect) return;
+    const x = Math.min(Math.max(dx, 8 - rect.left), window.innerWidth - rect.right - 8);
+    const y = Math.min(Math.max(dy, 8 - rect.top), window.innerHeight - rect.bottom - 8);
+    this.chatOffset = { x: this.chatOffset.x + x, y: this.chatOffset.y + y };
+  }
+
   openChat(friend: any): void {
+    this.closeChat();
+    const version = this.chatVersion;
     this.activeFriend = friend;
     this.chatOpen = true;
     this.messages = [];
@@ -336,35 +407,53 @@ export class FriendsComponent implements OnInit, OnDestroy {
 
     this.chatService.getOrCreateDirectConversation(friend.id).subscribe({
       next: (res) => {
-        if (!res.success) return;
+        if (version !== this.chatVersion) return;
+        if (!res.success) {
+          this.failChatLoad();
+          return;
+        }
         const convId = res.data.conversation.id;
         this.activeConversationId = convId;
         this.chatService.joinConversation(convId);
 
         this.msgSubscription?.unsubscribe();
         this.msgSubscription = this.chatService.onNewMessage().subscribe(msg => {
-          if (msg && msg.conversationId === this.activeConversationId) {
-            this.messages.push(msg);
+          if (msg && msg.conversationId === this.activeConversationId && msg.id > this.clearedThroughId &&
+            !this.messages.some(message => message.id === msg.id)) {
+            this.messages = [...this.messages, msg];
             this.scrollToBottom();
+            this.cdr.markForCheck();
           }
         });
 
         this.chatService.getMessages(convId).subscribe({
           next: (r) => {
-            if (r.success) {
-              this.messages = r.data.messages;
-              this.isLoadingMessages = false;
-              this.scrollToBottom();
+            if (version !== this.chatVersion) return;
+            if (!r.success) {
+              this.failChatLoad();
+              return;
             }
+            const messages = new Map(r.data.messages.map(message => [message.id, message]));
+            for (const message of this.messages) messages.set(message.id, message);
+            this.messages = Array.from(messages.values()).sort((first, second) => first.id - second.id);
+            this.isLoadingMessages = false;
+            this.scrollToBottom();
+            this.cdr.markForCheck();
           },
-          error: () => { this.isLoadingMessages = false; }
+          error: () => { if (version === this.chatVersion) this.failChatLoad(); }
         });
       },
-      error: () => { this.isLoadingMessages = false; }
+      error: () => { if (version === this.chatVersion) this.failChatLoad(); }
     });
   }
 
   closeChat(): void {
+    this.chatVersion++;
+    this.drag = undefined;
+    this.deletingMessages.clear();
+    this.clearingChat = false;
+    this.clearedThroughId = 0;
+    this.chatError = '';
     if (this.activeConversationId !== null) {
       this.chatService.leaveConversation(this.activeConversationId);
     }
@@ -372,7 +461,61 @@ export class FriendsComponent implements OnInit, OnDestroy {
     this.chatOpen = false;
     this.activeFriend = null;
     this.messages = [];
+    this.newMessage = '';
     this.activeConversationId = null;
+  }
+
+  private failChatLoad(): void {
+    this.isLoadingMessages = false;
+    this.chatError = 'Não foi possível carregar a conversa.';
+    this.cdr.markForCheck();
+  }
+
+  deleteChatMessage(message: ChatMessage): void {
+    const conversationId = this.activeConversationId;
+    if (!conversationId || message.conversationId !== conversationId || message.senderId !== this.currentUserId ||
+      this.clearingChat || this.deletingMessages.has(message.id)) return;
+    const version = this.chatVersion;
+    this.chatError = '';
+    this.deletingMessages.add(message.id);
+    this.chatService.deleteMessage(conversationId, message.id).pipe(finalize(() => {
+      if (version !== this.chatVersion) return;
+      this.deletingMessages.delete(message.id);
+      this.cdr.markForCheck();
+    })).subscribe({
+      next: (response) => {
+        if (version !== this.chatVersion) return;
+        if (response.success) this.messages = this.messages.filter(item => item.id !== message.id);
+        else this.chatError = 'Não foi possível apagar a mensagem.';
+      },
+      error: () => { if (version === this.chatVersion) this.chatError = 'Não foi possível apagar a mensagem.'; },
+    });
+  }
+
+  clearChat(): void {
+    const conversationId = this.activeConversationId;
+    if (!conversationId || this.clearingChat || this.deletingMessages.size ||
+      !window.confirm(this.i18n.translate('Limpar esta conversa apenas para você?'))) return;
+    const version = this.chatVersion;
+    this.chatError = '';
+    this.clearingChat = true;
+    this.chatService.clearConversation(conversationId).pipe(finalize(() => {
+      if (version !== this.chatVersion) return;
+      this.clearingChat = false;
+      this.cdr.markForCheck();
+    })).subscribe({
+      next: (response) => {
+        if (version !== this.chatVersion) return;
+        const watermark = response.data?.clearedThroughMessageId;
+        if (response.success && Number.isInteger(watermark) && watermark >= 0) {
+          this.clearedThroughId = Math.max(watermark, this.clearedThroughId);
+          this.messages = this.messages.filter(message => message.id > this.clearedThroughId);
+        } else {
+          this.chatError = 'Não foi possível limpar a conversa.';
+        }
+      },
+      error: () => { if (version === this.chatVersion) this.chatError = 'Não foi possível limpar a conversa.'; },
+    });
   }
 
   sendMessage(): void {

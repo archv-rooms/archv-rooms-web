@@ -222,9 +222,15 @@ button { font-family: inherit; }
 
 // ══ CHAT ══
 .chat {
-  width: 0; flex-shrink: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--appearance-panel, $panel); border-left: 2px solid transparent; transition: width .3s $ease, border-color .3s;
-  &.open { width: 340px; border-left-color: color-mix(in srgb, var(--appearance-accent, $v-hi) 30%, transparent); }
+  position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 480; width: min(390px, calc(100% - 2rem)); height: min(32rem, calc(100dvh - 2rem));
+  display: flex; flex-direction: column; overflow: hidden; background: var(--appearance-panel, $panel);
+  border: 2px solid var(--appearance-accent, $v-hi); box-shadow: 6px 6px 0 rgba($v-deep, .6);
 }
+.chat-controls { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.5rem; }
+.chat-move { cursor: grab; touch-action: none; }
+.chat-move:active { cursor: grabbing; }
+.chat-error { color: var(--appearance-error, #fb7185); margin: 0; padding-inline: 1rem; }
 .chat-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 340px; padding: 14px 16px; border-bottom: 2px dashed color-mix(in srgb, var(--appearance-accent, $v-hi) 25%, transparent); }
 .chat-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .chat-name { font-size: 14px; font-weight: 600; color: var(--appearance-text, $paper); overflow-wrap: anywhere; }
@@ -255,8 +261,6 @@ button { font-family: inherit; }
   .nav-btn { width: 42px; height: 42px; svg { width: 18px; height: 18px; } &::before { left: -9px; } &::after { display: none; } }
   .fr-wrap { padding: 0 18px; }
   .fr-head { padding-top: 32px; }
-  // chat vira painel por cima da página
-  .chat { position: absolute; top: 0; right: 0; bottom: 0; z-index: 40; transform: translateX(100%); width: min(360px, 100%); transition: transform .3s $ease; &.open { width: min(360px, 100%); transform: none; box-shadow: -8px 0 0 rgba($v-deep, .6); } }
   .chat-head, .chat-msgs, .chat-in { min-width: 0; }
 }
 @media (max-width: 480px) {
