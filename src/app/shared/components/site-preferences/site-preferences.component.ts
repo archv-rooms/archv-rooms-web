@@ -25,12 +25,18 @@ const messages = {
           <option value="en" lang="en">English</option>
           <option value="es" lang="es">Español</option>
         </select>
-        <label for="website-appearance">{{ 'Aparência' | t }}</label>
-        <select id="website-appearance" [value]="appearance.preference()" (change)="setAppearance($event)">
-          <option value="system">{{ 'Sistema' | t }}</option>
-          <option value="light">{{ 'Claro' | t }}</option>
-          <option value="dark">{{ 'Escuro' | t }}</option>
-        </select>
+        <fieldset class="appearance">
+          <legend>{{ 'Aparência' | t }}</legend>
+          <div class="appearance-options">
+            @for (option of appearanceOptions; track option.value) {
+              <label class="appearance-option">
+                <input type="radio" name="website-appearance" [value]="option.value"
+                  [checked]="appearance.preference() === option.value" (change)="setAppearance(option.value)">
+                <span><span aria-hidden="true">{{ option.icon }}</span>{{ option.label | t }}</span>
+              </label>
+            }
+          </div>
+        </fieldset>
       </div>
     </details>
   `,
@@ -39,6 +45,11 @@ const messages = {
 export class SitePreferencesComponent {
   protected readonly i18n = inject(I18nService);
   protected readonly appearance = inject(AppearanceService);
+  protected readonly appearanceOptions = [
+    { value: 'system', label: 'Sistema', icon: '▣' },
+    { value: 'light', label: 'Claro', icon: '☀' },
+    { value: 'dark', label: 'Escuro', icon: '☾' },
+  ] as const;
 
   constructor() {
     this.i18n.registerMessages(messages);
@@ -48,8 +59,8 @@ export class SitePreferencesComponent {
     this.i18n.setLanguage((event.target as HTMLSelectElement).value as Language);
   }
 
-  protected setAppearance(event: Event): void {
-    this.appearance.setPreference((event.target as HTMLSelectElement).value as AppearancePreference);
+  protected setAppearance(preference: AppearancePreference): void {
+    this.appearance.setPreference(preference);
   }
 
   protected close(panel: HTMLDetailsElement, summary: HTMLElement, event: Event): void {
