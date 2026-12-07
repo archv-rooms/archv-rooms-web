@@ -65,7 +65,7 @@
         <ng-container *ngIf="isLoggedIn">
           <div class="user-menu">
             <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
-              <span class="user-avatar">{{ userInitial }}</span>
+              <span class="user-avatar" appUserAvatar account [fallback]="userInitial"></span>
               <span class="user-name">{{ userName }}</span>
               <span class="user-caret" [class.open]="menuOpen">▾</span>
             </button>

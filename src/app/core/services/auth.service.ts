@@ -72,6 +72,16 @@ export class AuthService {
     return 'user';
   }
 
+  getCachedAvatar(): string | null | undefined {
+    if (!this.isBrowser) return undefined;
+    try {
+      const avatar = JSON.parse(localStorage.getItem(this.userKey) ?? 'null')?.avatar;
+      return typeof avatar === 'string' || avatar === null ? avatar : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
   isAdmin(): boolean {
     return this.getUserRole() === 'admin';
   }

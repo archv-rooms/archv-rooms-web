@@ -7,7 +7,7 @@ import { SessionService } from '../../core/services/session.service';
 @Component({
   selector: 'app-history',
   standalone: true,
-  imports: [TranslatePipe, CommonModule],
+  imports: [TranslatePipe, CommonModule, UserAvatarComponent],
   templateUrl: './history.component.html',
   styleUrl: './history.component.scss'
 })
@@ -158,3 +158,4 @@ export class HistoryComponent implements OnInit, OnDestroy {
     else this.navigate('/library');
   }
 }
+import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';

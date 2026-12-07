@@ -72,7 +72,7 @@
 
           <div class="user-menu">
             <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
-              <span class="user-avatar-chip">{{ userInitial }}</span>
+              <span class="user-avatar-chip" appUserAvatar account [fallback]="userInitial"></span>
               <span class="user-name-chip">{{ userName }}</span>
               <span class="user-caret" [class.open]="menuOpen">▾</span>
             </button>

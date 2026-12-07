@@ -49,7 +49,7 @@ function base64ToBytes(b64: string): Uint8Array {
 @Component({
   selector: 'app-rooms',
   standalone: true,
-  imports: [TranslatePipe, CommonModule],
+  imports: [TranslatePipe, CommonModule, UserAvatarComponent],
   templateUrl: './rooms.component.html',
   styleUrls: ['./rooms.component.scss']
 })
@@ -648,3 +648,4 @@ export class RoomsComponent implements OnInit, OnDestroy {
     return id.toString().padStart(6, '0');
   }
 }
+import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';

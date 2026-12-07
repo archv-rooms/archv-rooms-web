@@ -15,7 +15,7 @@ interface PlanVisuals {
 @Component({
   selector: 'app-pricing',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, RevealDirective, TiltDirective],
+  imports: [TranslatePipe, CommonModule, RevealDirective, TiltDirective, UserAvatarComponent],
   templateUrl: './pricing.component.html',
   styleUrls: ['./pricing.component.scss']
 })
@@ -188,3 +188,4 @@ export class PricingComponent implements OnInit {
     this.router.navigate([path]);
   }
 }
+import { UserAvatarComponent } from '../../../shared/components/user-avatar/user-avatar.component';
