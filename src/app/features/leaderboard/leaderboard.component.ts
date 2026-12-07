@@ -1,17 +1,22 @@
-import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
-import { Component, inject, OnInit, OnDestroy, signal, computed, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component, inject, OnInit, OnDestroy, signal, computed,
+  HostListener, ElementRef, PLATFORM_ID
+} from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { gsap } from 'gsap';
+import { Flip } from 'gsap/Flip';
 import { LeaderboardService } from '../../core/services/leaderboard.service';
 import { FriendService } from '../../core/services/friend.service';
-import { RevealDirective } from '../../shared/scroll-fx.directive';
+import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
 
 @Component({
   selector: 'app-leaderboard',
   standalone: true,
-  imports: [SupportLinkComponent, TranslatePipe, CommonModule, FormsModule, RevealDirective],
+  imports: [TranslatePipe, CommonModule, FormsModule, SupportLinkComponent],
   templateUrl: './leaderboard.component.html',
   styleUrls: ['./leaderboard.component.scss']
 })
@@ -19,6 +24,8 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   private leaderboardService = inject(LeaderboardService);
   private friendService = inject(FriendService);
   private router = inject(Router);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   // ── Sidebar / Topbar ──
   isLoggedIn = false;
@@ -39,28 +46,35 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
 
   selectedGameId = signal<number | undefined>(undefined);
 
-  isLoadingRanking = signal(false);
+  isLoadingRanking = signal(false);   // carga "dura" (mostra skeleton)
+  isRefreshing = signal(false);       // troca de filtro (mantém a lista e anima)
   isLoadingHistory = signal(false);
   isLoadingGames = signal(false);
   rankingError = signal(false);
   historyError = signal(false);
 
-  // pódio: ordem visual 2º, 1º, 3º (só com 3 ou mais jogadores)
-  podium = computed(() => {
-    const r = this.ranking();
-    if (r.length < 3) return [];
-    return [
-      { place: 2, entry: r[1] },
-      { place: 1, entry: r[0] },
-      { place: 3, entry: r[2] },
-    ];
-  });
+  private meId = signal<number | null>(null);
+  private now = signal(Date.now());
 
-  // tabela: pula o top 3 só quando o pódio existe
-  tableRows = computed(() => {
+  // feed: esconde partidas de 0s (poluem e parecem bug)
+  feed = computed(() =>
+    this.history().filter(m => (m?.durationSeconds ?? 0) >= 1).slice(0, 15)
+  );
+
+  // sua posição no ranking atual
+  me = computed(() => {
+    const id = this.meId();
+    if (id == null) return null;
     const r = this.ranking();
-    const start = r.length >= 3 ? 3 : 0;
-    return r.slice(start).map((entry, i) => ({ pos: start + i, entry }));
+    const idx = r.findIndex(e => e?.userId === id);
+    if (idx < 0) return null;
+    const mine = r[idx];
+    const above = idx > 0 ? r[idx - 1] : null;
+    return {
+      pos: idx + 1,
+      entry: mine,
+      gap: above ? Math.max(0, (above.totalSeconds || 0) - (mine.totalSeconds || 0)) : 0,
+    };
   });
 
   currentUser: any = this.parseCurrentUser();
@@ -70,6 +84,25 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   isLoadingProfile = signal(false);
   showProfileModal = signal(false);
   friendRequestStatus = signal<'idle' | 'loading' | 'sent' | 'error'>('idle');
+
+  // ── Animação / infra ──
+  private reduceMotion = false;
+  private flipState: any = null;
+  private rankSub?: Subscription;
+  private histSub?: Subscription;
+  private tickTimer: any;
+  private tickCount = 0;
+  private countTweens = new Map<Element, gsap.core.Tween>();
+  private scrambleTimers = new Map<Element, any>();
+  private rtf = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
+  private readonly glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*?';
+
+  constructor() {
+    if (this.isBrowser) {
+      gsap.registerPlugin(Flip);
+      this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+  }
 
   private parseCurrentUser(): any {
     try {
@@ -84,11 +117,29 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     this.loadGames();
     this.loadRanking();
     this.loadHistory();
+
+    if (this.isBrowser) {
+      // a cada 30s atualiza o "há X min"; a cada 60s busca partidas novas (só com a aba visível)
+      this.tickTimer = setInterval(() => {
+        this.now.set(Date.now());
+        this.tickCount++;
+        if (this.tickCount % 2 === 0 && document.visibilityState === 'visible') {
+          this.loadHistory(true);
+        }
+      }, 30000);
+    }
   }
 
   ngOnDestroy(): void {
     clearTimeout(this.jumpscareTimer);
     clearTimeout(this.eggClickTimer);
+    clearInterval(this.tickTimer);
+    this.rankSub?.unsubscribe();
+    this.histSub?.unsubscribe();
+    this.countTweens.forEach(t => t.kill());
+    this.countTweens.clear();
+    this.scrambleTimers.forEach(t => clearInterval(t));
+    this.scrambleTimers.clear();
   }
 
   private checkAuth(): void {
@@ -99,6 +150,7 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
       this.userName = user?.username || user?.name || '';
       this.isAdmin = user?.role === 'admin';
       this.currentUser = user;
+      this.meId.set(this.isLoggedIn && user?.id != null ? user.id : null);
     } catch {
       this.isLoggedIn = false;
     }
@@ -110,6 +162,7 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     this.isLoggedIn = false;
     this.userName = '';
     this.menuOpen = false;
+    this.meId.set(null);
     this.router.navigate(['/home']);
   }
 
@@ -179,35 +232,57 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  loadRanking(): void {
-    this.isLoadingRanking.set(true);
+  /** soft = troca de filtro: mantém a lista na tela e anima a reorganização (FLIP) */
+  loadRanking(soft = false): void {
+    this.rankSub?.unsubscribe();
     this.rankingError.set(false);
-    this.ranking.set([]);
-    this.leaderboardService.getRanking(this.selectedGameId()).subscribe({
+
+    if (soft && this.ranking().length > 0) {
+      this.isRefreshing.set(true);
+      this.captureFlip();
+    } else {
+      this.flipState = null;
+      this.isLoadingRanking.set(true);
+      this.ranking.set([]);
+    }
+
+    this.rankSub = this.leaderboardService.getRanking(this.selectedGameId()).subscribe({
       next: (res) => {
         this.ranking.set(res.success && res.data.length > 0 ? res.data : []);
         this.isLoadingRanking.set(false);
+        this.isRefreshing.set(false);
+        this.afterRanking();
       },
       error: () => {
+        this.flipState = null;
         this.ranking.set([]);
         this.rankingError.set(true);
         this.isLoadingRanking.set(false);
+        this.isRefreshing.set(false);
       }
     });
   }
 
-  loadHistory(): void {
-    this.isLoadingHistory.set(true);
+  /** soft = atualização silenciosa (filtro/polling): sem skeleton */
+  loadHistory(soft = false): void {
+    this.histSub?.unsubscribe();
+
+    if (!soft || this.history().length === 0) {
+      this.isLoadingHistory.set(true);
+      this.history.set([]);
+    }
     this.historyError.set(false);
-    this.history.set([]);
-    this.leaderboardService.getHistory(this.selectedGameId()).subscribe({
+
+    this.histSub = this.leaderboardService.getHistory(this.selectedGameId()).subscribe({
       next: (res) => {
         this.history.set(res.success && res.data.length > 0 ? res.data : []);
         this.isLoadingHistory.set(false);
       },
       error: () => {
-        this.history.set([]);
-        this.historyError.set(true);
+        if (!soft) {
+          this.history.set([]);
+          this.historyError.set(true);
+        }
         this.isLoadingHistory.set(false);
       }
     });
@@ -216,20 +291,25 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   onGameFilterChange(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
     this.selectedGameId.set(value ? Number(value) : undefined);
-    this.loadRanking();
-    this.loadHistory();
+    this.loadRanking(true);
+    this.loadHistory(true);
   }
 
   clearGameFilter(): void {
     this.selectedGameId.set(undefined);
-    this.loadRanking();
-    this.loadHistory();
+    this.loadRanking(true);
+    this.loadHistory(true);
   }
 
   trackById = (_: number, item: any) => item?.id;
-  trackPod = (_: number, p: { place: number }) => p.place;
-  trackRow = (_: number, r: { pos: number; entry: any }) => r.entry?.userId ?? r.pos;
+  trackEntry = (i: number, e: any) => e?.userId ?? `pos-${i}`;
+  trackMatch = (_: number, m: any) => m?.id ?? `${m?.gameId}|${m?.username}|${m?.playedAt}`;
 
+  flipIdOf(e: any, i: number): string | number {
+    return e?.userId ?? `pos-${i}`;
+  }
+
+  // ── Formatação ──
   formatTime(seconds: number): string {
     if (!seconds || seconds <= 0) return '00:00:00';
     const h = Math.floor(seconds / 3600);
@@ -238,8 +318,30 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
   }
 
+  /** 1ST, 2ND, 3RD, 04TH... (estilo tela de recorde de fliperama) */
+  rankLabel(i: number): string {
+    const n = i + 1;
+    if (n === 1) return '1ST';
+    if (n === 2) return '2ND';
+    if (n === 3) return '3RD';
+    return `${String(n).padStart(2, '0')}TH`;
+  }
+
   getRankLabel(index: number): string {
     return `#${index + 1}`;
+  }
+
+  /** "agora", "há 3 minutos", "há 2 horas", "ontem"... */
+  relTime(date: string | number | Date): string {
+    const t = new Date(date).getTime();
+    if (isNaN(t)) return '';
+    const diff = Math.min(0, Math.round((t - this.now()) / 1000));
+    const abs = Math.abs(diff);
+    if (abs < 45) return this.rtf.format(0, 'second');
+    if (abs < 3600) return this.rtf.format(Math.round(diff / 60), 'minute');
+    if (abs < 86400) return this.rtf.format(Math.round(diff / 3600), 'hour');
+    if (abs < 86400 * 7) return this.rtf.format(Math.round(diff / 86400), 'day');
+    return new Date(t).toLocaleDateString('pt-BR');
   }
 
   isCurrentUser(userId: number): boolean {
@@ -253,19 +355,111 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   }
 
   onAvatarError(e: Event): void {
-    (e.target as HTMLImageElement).style.display = 'none'; // foto quebrada: some e fica a inicial
+    (e.target as HTMLImageElement).style.display = 'none';
   }
 
   modalAvatar(pp: any): string {
-  const own = this.avatarOf(pp);
-  if (own) return own;
-  // o perfil não trouxe foto: usa a do ranking (mesmo jogador)
-  const entry = this.ranking().find(r => r.userId === pp?.userId || r.username === pp?.username);
-  return this.avatarOf(entry);
+    const own = this.avatarOf(pp);
+    if (own) return own;
+    const entry = this.ranking().find(r => r.userId === pp?.userId || r.username === pp?.username);
+    return this.avatarOf(entry);
   }
 
   navigateToGame(gameId: number): void {
     if (gameId) this.router.navigate(['/rooms', gameId]);
+  }
+
+  // ══════════════ ANIMAÇÕES ══════════════
+
+  private q(sel: string): HTMLElement[] {
+    return Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>(sel));
+  }
+
+  private captureFlip(): void {
+    if (!this.isBrowser || this.reduceMotion) { this.flipState = null; return; }
+    const rows = this.q('.hs-row');
+    this.flipState = rows.length ? Flip.getState(rows) : null;
+  }
+
+  private afterRanking(): void {
+    if (!this.isBrowser) return;
+    const state = this.flipState;
+    this.flipState = null;
+
+    setTimeout(() => {
+      this.animateNumbers();
+      this.scrambleAll();
+      if (this.reduceMotion || !state) return;
+
+      const rows = this.q('.hs-row');
+      if (!rows.length) return;
+      Flip.from(state, {
+        targets: rows,
+        duration: 0.6,
+        ease: 'power3.inOut',
+        stagger: 0.01,
+        onEnter: (els: any) =>
+          gsap.fromTo(els, { opacity: 0, x: -16 },
+            { opacity: 1, x: 0, duration: 0.4, delay: 0.2, ease: 'steps(5)', stagger: 0.02, clearProps: 'opacity,transform' })
+      });
+    }, 30);
+  }
+
+  /** contagem animada de 0 até o valor em todo elemento .js-count */
+  private animateNumbers(): void {
+    this.q('.js-count').forEach(el => {
+      const to = Number(el.getAttribute('data-to')) || 0;
+      const node = el.firstChild ?? el.appendChild(document.createTextNode(''));
+
+      this.countTweens.get(el)?.kill();
+      if (this.reduceMotion) { node.nodeValue = this.formatTime(to); return; }
+
+      const o = { v: 0 };
+      node.nodeValue = this.formatTime(0);
+      const tween = gsap.to(o, {
+        v: to, duration: 1.4, ease: 'power3.out',
+        onUpdate: () => { node.nodeValue = this.formatTime(o.v); },
+        onComplete: () => { node.nodeValue = this.formatTime(to); }
+      });
+      this.countTweens.set(el, tween);
+    });
+  }
+
+  /** nomes embaralham letras até formar o nome certo (efeito de fliperama) */
+  private scrambleAll(): void {
+    this.q('.js-scramble').forEach((el, i) => this.scramble(el, 10 + Math.min(i, 14)));
+  }
+
+  private scramble(el: HTMLElement, frames = 10): void {
+    const text = el.getAttribute('data-text') || '';
+    const node = el.firstChild;
+    if (!node || !text) return;
+
+    clearInterval(this.scrambleTimers.get(el));
+    if (this.reduceMotion) { node.nodeValue = text; return; }
+
+    let frame = 0;
+    const id = setInterval(() => {
+      frame++;
+      const done = Math.floor((frame / frames) * text.length);
+      node.nodeValue = text
+        .split('')
+        .map((c, i) => (i < done || c === ' ' ? c : this.glyphs[Math.floor(Math.random() * this.glyphs.length)]))
+        .join('');
+      if (frame >= frames) {
+        node.nodeValue = text;
+        clearInterval(id);
+        this.scrambleTimers.delete(el);
+      }
+    }, 40);
+    this.scrambleTimers.set(el, id);
+  }
+
+  /** passar o mouse na linha embaralha o nome de novo */
+  onRowEnter(e: PointerEvent): void {
+    if (!this.isBrowser || e.pointerType === 'touch') return;
+    const el = (e.currentTarget as HTMLElement).querySelector<HTMLElement>('.js-scramble');
+    if (el && !this.scrambleTimers.has(el)) this.scramble(el, 8);
   }
 
   // ── Modal do jogador ──
