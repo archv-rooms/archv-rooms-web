@@ -39,11 +39,26 @@
       <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="form form--grid" novalidate>
 
         <div class="field field--half">
-          <label class="label" for="name">{{ "Nome" | t }}</label>
-          <div class="input-wrap" [class.invalid]="registerForm.get('name')?.invalid && registerForm.get('name')?.touched">
-            <input id="name" type="text" formControlName="name" class="input" [placeholder]="&quot;Seu nome completo&quot; | t" autocomplete="name" required [attr.aria-invalid]="registerForm.get('name')?.invalid && registerForm.get('name')?.touched" [attr.aria-describedby]="registerForm.get('name')?.invalid && registerForm.get('name')?.touched ? 'register-name-error' : null">
+          @let name = registerForm.controls.name;
+          @let showNameError = name.hasError('maxlength') || (name.invalid && name.touched);
+          <label class="label" for="name">{{ "Nome de exibição" | t }}</label>
+          <div class="input-wrap" [class.invalid]="showNameError">
+            <input id="name" type="text" appDisplayName formControlName="name" class="input" autocomplete="name" required
+              [attr.aria-invalid]="showNameError"
+              [attr.aria-describedby]="showNameError ? 'register-name-count register-name-error' : 'register-name-count'">
           </div>
-          <span class="err" *ngIf="registerForm.get('name')?.invalid && registerForm.get('name')?.touched" id="register-name-error">{{ "Mínimo de 3 caracteres" | t }}</span>
+          <small class="name-count" id="register-name-count">
+            {{ "{count} de {max} caracteres" | t: { count: displayNameCount, max: displayNameMaxLength } }}
+          </small>
+          @if (showNameError) {
+            <span class="err" id="register-name-error">
+              @if (name.hasError('maxlength')) {
+                {{ "Máximo de {max} caracteres" | t: { max: displayNameMaxLength } }}
+              } @else {
+                {{ "Mínimo de 3 caracteres" | t }}
+              }
+            </span>
+          }
         </div>
 
         <div class="field field--half">

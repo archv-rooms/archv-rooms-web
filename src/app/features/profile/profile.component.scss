@@ -209,13 +209,15 @@ button { font-family: inherit; }
 .form { display: flex; flex-direction: column; gap: 18px; }
 .field {
   display: flex; flex-direction: column; gap: 8px;
-  > span { font-family: $px; font-size: 8px; line-height: 1.5; color: var(--appearance-muted, $dim); text-transform: uppercase; }
+  > span, > label { font-family: $px; font-size: 8px; line-height: 1.5; color: var(--appearance-muted, $dim); text-transform: uppercase; }
   input, textarea {
     width: 100%; padding: 12px 14px; font-family: 'Sora', sans-serif; font-size: 14px; color: var(--appearance-text, $paper); background: var(--appearance-panel, $panel); border: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 30%, transparent); outline: none; transition: border-color .2s, box-shadow .2s;
     &::placeholder { color: var(--appearance-muted, $dim); }
     &:focus { border-color: #fff; box-shadow: 4px 4px 0 $v-deep; }
     &:disabled { opacity: .5; }
   }
+  input[aria-invalid='true'] { border-color: var(--appearance-error, #fb7185); }
+  .name-count { font-size: 12px; color: var(--appearance-muted, $muted); }
   textarea { resize: vertical; min-height: 84px; }
   .file { padding: 8px; font-size: 12px; color: var(--appearance-muted, $muted); cursor: pointer; &::file-selector-button { margin-right: 12px; padding: 8px 12px; font-family: $px; font-size: 8px; color: #fff; background: var(--appearance-primary, $v); border: 2px solid #fff; cursor: pointer; } }
 }

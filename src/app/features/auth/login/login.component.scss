@@ -111,6 +111,7 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
   &:hover { color: var(--appearance-text, #fff); }
 }
 .err { font-size: 12px; color: var(--appearance-error, $red); }
+.name-count { font-size: 12px; color: var(--appearance-muted, $muted); }
 
 .alert { padding: 12px 14px; font-size: 13px; line-height: 1.5; border: 2px solid; animation: rise .3s $ease both; small { display: block; margin-top: 6px; font-size: 12px; color: var(--appearance-muted, $muted); } }
 .alert--error { color: var(--appearance-error, $red);   border-color: var(--appearance-error, $red);   background: color-mix(in srgb, var(--appearance-error, $red) 8%, transparent); }

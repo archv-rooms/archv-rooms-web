@@ -1,4 +1,8 @@
 export const messages: Record<string, readonly [string, string]> = {
+  "{count} de {max} caracteres": [
+    "{count} of {max} characters",
+    "{count} de {max} caracteres"
+  ],
   "_USERNAME": [
     "_USERNAME",
     "_NOMBRE_DE_USUARIO"
@@ -1411,6 +1415,10 @@ export const messages: Record<string, readonly [string, string]> = {
     "At least 3 characters · letters, numbers and _ only · this is your public name on the platform",
     "Al menos 3 caracteres · solo letras, números y _ · será tu nombre público en la plataforma"
   ],
+  "Máximo de {max} caracteres": [
+    "Maximum of {max} characters",
+    "Máximo de {max} caracteres"
+  ],
   "Mínimo de 3 caracteres": [
     "At least 3 characters",
     "Al menos 3 caracteres"
@@ -1546,6 +1554,10 @@ export const messages: Record<string, readonly [string, string]> = {
   "no total": [
     "in total",
     "en total"
+  ],
+  "Nome de exibição": [
+    "Display name",
+    "Nombre visible"
   ],
   "Nome": [
     "Name",
