@@ -13,11 +13,12 @@ import { LeaderboardService } from '../../core/services/leaderboard.service';
 import { FriendService } from '../../core/services/friend.service';
 import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';
 import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 
 @Component({
   selector: 'app-leaderboard',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, UserAvatarComponent, SupportLinkComponent],
+  imports: [TranslatePipe, CommonModule, FormsModule, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
   templateUrl: './leaderboard.component.html',
   styleUrls: ['./leaderboard.component.scss']
 })

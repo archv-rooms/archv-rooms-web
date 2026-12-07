@@ -1,4 +1,5 @@
 import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, HostListener, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -50,7 +51,7 @@ function base64ToBytes(b64: string): Uint8Array {
 @Component({
   selector: 'app-rooms',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, UserAvatarComponent, SupportLinkComponent],
+  imports: [TranslatePipe, CommonModule, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
   templateUrl: './rooms.component.html',
   styleUrls: ['./rooms.component.scss']
 })

@@ -1,4 +1,5 @@
 import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, inject, OnInit, OnDestroy, signal, computed, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -9,7 +10,7 @@ import { FriendService } from '../../core/services/friend.service';
 @Component({
   selector: 'app-notifications',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, UserAvatarComponent, SupportLinkComponent],
+  imports: [TranslatePipe, CommonModule, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
   templateUrl: './notifications.component.html',
   styleUrls: ['./notifications.component.scss']
 })

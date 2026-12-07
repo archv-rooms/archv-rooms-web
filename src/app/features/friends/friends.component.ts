@@ -1,4 +1,5 @@
 import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { ChangeDetectorRef, Component, inject, OnInit, OnDestroy, signal, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -14,7 +15,7 @@ import { I18nService } from '../../core/i18n/i18n.service';
 @Component({
   selector: 'app-friends',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, FriendProfileModalComponent, UserAvatarComponent, SupportLinkComponent],
+  imports: [TranslatePipe, CommonModule, FormsModule, FriendProfileModalComponent, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
   templateUrl: './friends.component.html',
   styleUrls: ['./friends.component.scss']
 })

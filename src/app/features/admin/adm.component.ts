@@ -1,5 +1,6 @@
 import { AdminLabelPipe } from './admin-label.pipe';
 import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -15,7 +16,7 @@ import { AdminUserEditorComponent } from './admin-user-editor.component';
 @Component({
   selector: 'app-adm',
   standalone: true,
-  imports: [AdminLabelPipe, TranslatePipe, CommonModule, FormsModule, AdminUserEditorComponent, SupportLinkComponent],
+  imports: [AdminLabelPipe, TranslatePipe, CommonModule, FormsModule, AdminUserEditorComponent, SupportLinkComponent, MobileNavigationComponent],
   templateUrl: './adm.component.html',
   styleUrls: ['./adm.component.scss']
 })

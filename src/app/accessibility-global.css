@@ -23,3 +23,11 @@
     display: none !important;
   }
 }
+@media (max-width: 1024px) {
+  aside.sidebar:has(.sidebar-nav) { display: none !important; }
+  .topbar:has(app-mobile-navigation) {
+    padding-inline-start: max(0.375rem, env(safe-area-inset-left));
+    padding-inline-end: max(0.375rem, env(safe-area-inset-right));
+    padding-block-start: env(safe-area-inset-top);
+  }
+}

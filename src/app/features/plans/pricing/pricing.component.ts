@@ -1,4 +1,5 @@
 import { SupportLinkComponent } from '../../../shared/components/support-link/support-link.component';
+import { MobileNavigationComponent } from '../../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { Component, OnInit, inject, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -16,7 +17,7 @@ interface PlanVisuals {
 @Component({
   selector: 'app-pricing',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, RevealDirective, TiltDirective, UserAvatarComponent, SupportLinkComponent],
+  imports: [TranslatePipe, CommonModule, RevealDirective, TiltDirective, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
   templateUrl: './pricing.component.html',
   styleUrls: ['./pricing.component.scss']
 })
