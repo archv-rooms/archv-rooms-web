@@ -1,3 +1,4 @@
+import { AdminLabelPipe } from './admin-label.pipe';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -12,7 +13,7 @@ import { ThemeService, THEMES, Theme } from '../../core/services/theme.service';
 @Component({
   selector: 'app-adm',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule],
+  imports: [AdminLabelPipe, TranslatePipe, CommonModule, FormsModule],
   templateUrl: './adm.component.html',
   styleUrls: ['./adm.component.scss']
 })
