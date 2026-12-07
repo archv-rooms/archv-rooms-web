@@ -1596,6 +1596,22 @@ export const messages: Record<string, readonly [string, string]> = {
     "Name unavailable",
     "Nombre no disponible"
   ],
+  "Editar dados do usuário": ["Edit account data", "Editar datos de la cuenta"],
+  "Horas jogadas": ["Hours played", "Horas jugadas"],
+  "Plano ativo": ["Active plan", "Plan activo"],
+  "Sem plano": ["No plan", "Sin plan"],
+  "Status da conta": ["Account status", "Estado de la cuenta"],
+  "Ativa": ["Active", "Activa"],
+  "Suspensa": ["Suspended", "Suspendida"],
+  "Motivo para auditoria": ["Audit reason", "Motivo para la auditoría"],
+  "Edite as outras opções enquanto a lista de planos estiver indisponível.": ["Other settings can still be edited while the plan list is unavailable.", "Puedes editar los otros datos mientras la lista de planes no esté disponible."],
+  "Não foi possível carregar os dados da conta.": ["Could not load the account data.", "No se pudieron cargar los datos de la cuenta."],
+  "Informe uma quantidade válida de horas.": ["Enter a valid number of hours.", "Introduce una cantidad válida de horas."],
+  "Nenhuma alteração foi informada.": ["No changes were made.", "No se indicaron cambios."],
+  "Confirmar alteração de plano ou status desta conta?": ["Confirm the plan or status change for this account?", "¿Confirmas el cambio de plan o estado de esta cuenta?"],
+  "Não foi possível confirmar a alteração e a auditoria.": ["Could not confirm the change and its audit record.", "No se pudo confirmar el cambio y su auditoría."],
+  "Os dados mudaram. Reabra a edição para atualizar.": ["The data changed. Open the editor again to reload it.", "Los datos cambiaron. Vuelve a abrir el editor para actualizarlos."],
+  "Alteração registrada para auditoria.": ["Change recorded for audit.", "Cambio registrado para auditoría."],
   "NOME": [
     "NAME",
     "NOMBRE"

@@ -9,11 +9,12 @@ import { GameService } from '../../core/services/game.service';
 import { AuthService } from '../../core/services/auth.service';
 import { environment } from '../../../environments/environments';
 import { ThemeService, THEMES, Theme } from '../../core/services/theme.service';
+import { AdminUserEditorComponent } from './admin-user-editor.component';
 
 @Component({
   selector: 'app-adm',
   standalone: true,
-  imports: [AdminLabelPipe, TranslatePipe, CommonModule, FormsModule],
+  imports: [AdminLabelPipe, TranslatePipe, CommonModule, FormsModule, AdminUserEditorComponent],
   templateUrl: './adm.component.html',
   styleUrls: ['./adm.component.scss']
 })
@@ -45,6 +46,8 @@ export class AdmComponent implements OnInit {
   users: any[] = [];
   filteredUsers: any[] = [];
   userSearch = '';
+  managedUser: { id: number; name: string } | null = null;
+  managedUserAudit = '';
   userStats = { total: 0, online: 0, banned: 0, newLast24h: 0 };
 
   // CATEGORIES
@@ -250,7 +253,7 @@ export class AdmComponent implements OnInit {
     this.http.get<any>(`${this.api}/admin/users`, { headers: this.authHeaders }).subscribe({
       next: (res) => {
         this.users = res.data;
-        this.filteredUsers = res.data;
+        this.filterUsers();
         const h24atras = new Date(Date.now() - 24 * 60 * 60 * 1000);
         this.userStats.total      = res.data.length;
         this.userStats.online     = 0;
@@ -267,6 +270,17 @@ export class AdmComponent implements OnInit {
     this.filteredUsers = this.users.filter(u =>
       u.name?.toLowerCase().includes(search) || u.email?.toLowerCase().includes(search)
     );
+  }
+
+  manageUser(user: { id: number; name: string }): void {
+    if (!this.authService.isAdmin() || !Number.isSafeInteger(user.id) || user.id <= 0) return;
+    this.managedUserAudit = '';
+    this.managedUser = { id: user.id, name: user.name };
+  }
+
+  managedUserSaved(auditId: string): void {
+    this.managedUserAudit = auditId;
+    this.loadUsers();
   }
 
   promoteToAdmin(user: any): void {
@@ -305,7 +319,7 @@ export class AdmComponent implements OnInit {
   }
 
   confirmBan(): void {
-    if (!this.banForm.reason.trim()) return;
+    if (!this.banForm.reason.trim() || !confirm('Confirmar o banimento desta conta?')) return;
 
     const payload: any = {
       type:   this.banForm.type,
