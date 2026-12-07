@@ -263,11 +263,11 @@
 
       <ng-container *ngIf="!isLoadingProfile() && playerProfile() as pp">
 
+        <!-- identidade -->
         <div class="mp-top">
           <div class="mp-av">
             {{ pp.username?.charAt(0)?.toUpperCase() }}
             <img *ngIf="modalAvatar(pp) as src" [src]="src" alt="" (error)="onAvatarError($event)" />
-            <i class="mp-rank">{{ pp.rank }}</i>
           </div>
           <div class="mp-who">
             <span class="mp-badge" [class.mp-badge--top]="pp.rank <= 3">#{{ pp.rank < 10 ? '0' + pp.rank : pp.rank }} GLOBAL</span>
@@ -278,26 +278,52 @@
           </div>
         </div>
 
+        <!-- números -->
         <div class="mp-stats">
           <div class="mp-stat"><b>{{ formatTime(pp.bestTime) }}</b><small>{{ "melhor tempo" | t }}</small></div>
           <div class="mp-stat"><b>{{ pp.totalMatches }}</b><small>{{ "partidas" | t }}</small></div>
           <div class="mp-stat"><b>{{ pp.totalGames }}</b><small>{{ "jogos" | t }}</small></div>
-          <div class="mp-stat"><b>#{{ pp.rank }}</b><small>{{ "ranking" | t }}</small></div>
         </div>
 
+        <!-- jogos (agrupados) -->
         <div class="mp-sec">
-          <h3 class="mp-title">{{ "Histórico de jogos" | t }}</h3>
-          <div class="mp-game" *ngFor="let g of pp.recentMatches; let i = index"
-               tabindex="0" (click)="navigateToGame(g.gameId); closeProfileModal()" (keydown.enter)="navigateToGame(g.gameId); closeProfileModal()">
-            <span class="mp-pos">{{ (i + 1) < 10 ? '0' + (i + 1) : (i + 1) }}</span>
-            <span class="mp-gname">{{ g.gameName }}</span>
-            <span class="mp-fav" *ngIf="g.gameName === pp.favoriteGame">{{ "FAVORITO" | t }}</span>
-            <span class="mp-gtime">{{ formatTime(g.durationSeconds) }}</span>
-            <span class="mp-gdate">{{ g.playedAt | date:'dd/MM/yy' }}</span>
+          <h3 class="mp-title">{{ "Jogos" | t }}</h3>
+
+          <div class="mp-game" *ngFor="let g of playerGames(); let i = index"
+               [class.is-fav]="g.gameName === pp.favoriteGame"
+               [style.--i]="i"
+               tabindex="0" role="button"
+               (click)="navigateToGame(g.gameId); closeProfileModal()"
+               (keydown.enter)="navigateToGame(g.gameId); closeProfileModal()">
+            <span class="mp-ginfo">
+              <span class="mp-gname">{{ g.gameName }}</span>
+              <span class="mp-gsub">{{ g.matches }} {{ (g.matches === 1 ? "partida" : "partidas") | t }} · {{ "maior" | t }} {{ formatTime(g.best) }}</span>
+            </span>
+            <span class="mp-gtime">{{ formatTime(g.total) }}</span>
           </div>
-          <p class="mp-empty" *ngIf="!pp.recentMatches?.length">{{ "Nenhuma partida registrada." | t }}</p>
+
+          <p class="mp-empty" *ngIf="playerGames().length === 0">{{ "Nenhuma partida registrada." | t }}</p>
         </div>
 
+        <!-- últimas partidas (recolhido) -->
+        <div class="mp-sec" *ngIf="pp.recentMatches?.length">
+          <button class="mp-toggle" type="button" (click)="toggleMatches()" [attr.aria-expanded]="showMatches()">
+            <span>{{ "Últimas partidas" | t }}</span>
+            <small>{{ pp.recentMatches.length }}</small>
+            <i [class.open]="showMatches()">▾</i>
+          </button>
+          <div class="mp-fold" [class.open]="showMatches()">
+            <div>
+              <div class="mp-match" *ngFor="let g of pp.recentMatches">
+                <span class="mp-mname">{{ g.gameName }}</span>
+                <span class="mp-mdate">{{ g.playedAt | date:'dd/MM/yy' }}</span>
+                <span class="mp-mtime">{{ formatTime(g.durationSeconds) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- comparar -->
         <div class="mp-sec" *ngIf="isLoggedIn && !isCurrentUser(pp.userId)">
           <h3 class="mp-title">{{ "Comparar com você" | t }}</h3>
           <p class="mp-empty" *ngIf="!pp.commonGames?.length">{{ "Nenhum jogo em comum ainda." | t }}</p>

@@ -102,7 +102,30 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   playerProfile = signal<any>(null);
   isLoadingProfile = signal(false);
   showProfileModal = signal(false);
+  showMatches = signal(false);   // "últimas partidas" começa recolhido
   friendRequestStatus = signal<'idle' | 'loading' | 'sent' | 'error'>('idle');
+
+  /** partidas do jogador agrupadas por jogo: quantidade, maior partida e tempo total */
+  playerGames = computed(() => {
+    const list: any[] = this.playerProfile()?.recentMatches ?? [];
+    const map = new Map<string, { gameId: number; gameName: string; matches: number; total: number; best: number }>();
+
+    for (const m of list) {
+      const key = String(m?.gameId ?? m?.gameName);
+      const g = map.get(key) ?? {
+        gameId: m?.gameId,
+        gameName: m?.gameName || 'jogo desconhecido',
+        matches: 0, total: 0, best: 0
+      };
+      const d = m?.durationSeconds || 0;
+      g.matches++;
+      g.total += d;
+      g.best = Math.max(g.best, d);
+      map.set(key, g);
+    }
+
+    return Array.from(map.values()).sort((a, b) => b.total - a.total);
+  });
 
   // ── Animação / infra ──
   private reduceMotion = false;
@@ -600,6 +623,7 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     this.showProfileModal.set(true);
     this.isLoadingProfile.set(true);
     this.playerProfile.set(null);
+    this.showMatches.set(false);
     this.friendRequestStatus.set('idle');
     this.leaderboardService.getPlayerProfile(username).subscribe({
       next: (res) => {
@@ -615,7 +639,12 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   closeProfileModal(): void {
     this.showProfileModal.set(false);
     this.playerProfile.set(null);
+    this.showMatches.set(false);
     this.friendRequestStatus.set('idle');
+  }
+
+  toggleMatches(): void {
+    this.showMatches.update(v => !v);
   }
 
   sendFriendRequest(): void {
