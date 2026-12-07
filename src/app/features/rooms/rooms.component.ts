@@ -1,5 +1,5 @@
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
-import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, HostListener, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -21,6 +21,7 @@ interface Game {
 // ─── Netplay (mesmo servidor e versão do app) ───
 const NETPLAY_URL = 'https://archv-netplay-new.onrender.com';
 const EJS_NETPLAY_VERSION = '4.3.0-pre';
+const CONTROLS_GUIDE_KEY = 'archv.skip-controls-guide';
 
 // ─── Conversão do estado do emulador (Uint8Array <-> base64) ───
 
@@ -297,9 +298,36 @@ export class RoomsComponent implements OnInit, OnDestroy {
 
   // ─── Emulador ────────────────────────────────────────────
 
-  playGame(): void {
+  @ViewChild('controlsGuide') private controlsGuide?: ElementRef<HTMLDialogElement>;
+  skipControlsGuide = false;
+
+  showControlsGuide(): void {
+    this.skipControlsGuide = this.isControlsGuideSkipped();
+    const dialog = this.controlsGuide?.nativeElement;
+    if (dialog && !dialog.open) dialog.showModal();
+  }
+
+  confirmControls(): void {
+    try {
+      if (this.skipControlsGuide) localStorage.setItem(CONTROLS_GUIDE_KEY, 'true');
+      else localStorage.removeItem(CONTROLS_GUIDE_KEY);
+    } catch { /* The preference is optional when storage is unavailable. */ }
+    this.controlsGuide?.nativeElement.close();
+    this.playGame(true);
+  }
+
+  private isControlsGuideSkipped(): boolean {
+    try { return localStorage.getItem(CONTROLS_GUIDE_KEY) === 'true'; }
+    catch { return false; }
+  }
+
+  playGame(controlsConfirmed = false): void {
     if (!this.game?.fileUrl) { this.showFeedback('Arquivo não disponível.', 'error'); return; }
     if (this.showEmulator) return;
+    if (!controlsConfirmed && !this.isControlsGuideSkipped()) {
+      this.showControlsGuide();
+      return;
+    }
 
     // Inicia a sessão antes de abrir o emulador
     this.sessionService.startSession(this.game.id).subscribe({
