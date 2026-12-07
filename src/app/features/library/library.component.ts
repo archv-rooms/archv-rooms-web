@@ -1,3 +1,4 @@
+import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, OnInit, ChangeDetectorRef, HostListener, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -51,7 +52,7 @@ function platformOf(consoleName: string): { key: string; label: string } {
 @Component({
   selector: 'app-library',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, RevealDirective, TiltDirective],
+  imports: [MobileNavigationComponent, TranslatePipe, CommonModule, FormsModule, RevealDirective, TiltDirective],
   templateUrl: './library.component.html',
   styleUrls: ['./library.component.scss']
 })

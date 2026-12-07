@@ -1,3 +1,4 @@
+import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, inject, OnInit, OnDestroy, signal, computed, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -10,7 +11,7 @@ import { RevealDirective } from '../../shared/scroll-fx.directive';
 @Component({
   selector: 'app-leaderboard',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, RevealDirective],
+  imports: [MobileNavigationComponent, TranslatePipe, CommonModule, FormsModule, RevealDirective],
   templateUrl: './leaderboard.component.html',
   styleUrls: ['./leaderboard.component.scss']
 })

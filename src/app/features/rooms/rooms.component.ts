@@ -1,3 +1,4 @@
+import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -48,7 +49,7 @@ function base64ToBytes(b64: string): Uint8Array {
 @Component({
   selector: 'app-rooms',
   standalone: true,
-  imports: [TranslatePipe, CommonModule],
+  imports: [MobileNavigationComponent, TranslatePipe, CommonModule],
   templateUrl: './rooms.component.html',
   styleUrls: ['./rooms.component.scss']
 })
