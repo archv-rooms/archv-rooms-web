@@ -48,6 +48,16 @@ interface UpdateNameResponse {
   message: string;
 }
 
+export interface AdminUserSettings {
+  id: number;
+  totalPlayedSeconds: number;
+  activePlanId: number | null;
+  status: 'active' | 'suspended';
+  revision: string;
+}
+
+export type AdminUserSettingsChanges = Partial<Pick<AdminUserSettings, 'totalPlayedSeconds' | 'activePlanId' | 'status'>>;
+
 @Injectable({ providedIn: 'root' })
 export class UserService {
   private http = inject(HttpClient);
@@ -108,6 +118,18 @@ export class UserService {
     return this.http.get<any>(
       `${this.apiUrl}/admin/users`,
       { headers: this.getAuthHeaders() }
+    );
+  }
+
+  getAdminUserSettings(id: number) {
+    return this.http.get<{ success: boolean; data: AdminUserSettings }>(
+      `${this.apiUrl}/admin/users/${id}/management`, { headers: this.getAuthHeaders() },
+    );
+  }
+
+  updateAdminUserSettings(id: number, data: AdminUserSettingsChanges & { reason: string; revision: string }) {
+    return this.http.patch<{ success: boolean; data: { user: AdminUserSettings; auditId: string } }>(
+      `${this.apiUrl}/admin/users/${id}/management`, data, { headers: this.getJsonHeaders() },
     );
   }
 

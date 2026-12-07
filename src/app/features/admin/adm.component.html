@@ -138,6 +138,9 @@
                 <td>{{ user.createdAt | date:'dd/MM/yyyy' }}</td>
                 <td>
                   <div class="actions-cell">
+                    <button class="btn btn--ghost btn--sm" type="button" (click)="manageUser(user)">
+                      {{ "Editar dados do usuário" | t }}
+                    </button>
 
                     <!-- Promover a admin: só para user comum -->
                     <button
@@ -190,6 +193,7 @@
             </tbody>
           </table>
           <div class="table-empty" *ngIf="filteredUsers.length === 0"><span>{{ "// NO_SIGNAL — SEM REGISTROS" | t }}</span></div>
+          <p *ngIf="managedUserAudit" role="status">{{ "Alteração registrada para auditoria." | t }} #{{ managedUserAudit }}</p>
         </div>
       </section>
 
@@ -323,6 +327,9 @@
 </div>
 
 <!-- ═══════════ MODAL: BAN (GAME OVER) ═══════════ -->
+<app-admin-user-editor *ngIf="managedUser as selected" [target]="selected"
+  (saved)="managedUserSaved($event)" (closed)="managedUser = null" />
+
 <div class="modal-backdrop" *ngIf="showBanModal">
   <div class="modal modal--ban">
 
