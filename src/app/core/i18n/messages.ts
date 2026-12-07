@@ -1175,6 +1175,16 @@ export const messages: Record<string, readonly [string, string]> = {
     "Game history",
     "Historial de juegos"
   ],
+  "Não foi possível atualizar o histórico.": ["Could not update the game history.", "No se pudo actualizar el historial."],
+  "Privado": ["Private", "Privado"],
+  "Público": ["Public", "Público"],
+  "Destaque público": ["Public highlight", "Destacado público"],
+  "Tornar privado": ["Make private", "Hacer privado"],
+  "Mostrar no perfil": ["Show on profile", "Mostrar en el perfil"],
+  "Remover destaque": ["Remove highlight", "Quitar destacado"],
+  "Destacar jogo": ["Highlight game", "Destacar juego"],
+  "Apagar do histórico": ["Delete from history", "Eliminar del historial"],
+  "Jogos em destaque": ["Featured games", "Juegos destacados"],
   "Histórico de pagamentos": [
     "Payment history",
     "Historial de pagos"

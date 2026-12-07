@@ -2,7 +2,8 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { SessionService } from '../../core/services/session.service';
+import { HistoryPublication, SessionService } from '../../core/services/session.service';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-history',
@@ -19,6 +20,8 @@ export class HistoryComponent implements OnInit, OnDestroy {
   sessions: any[] = [];
   loading = true;
   error = false;
+  publicationError = '';
+  readonly pendingSessions = new Set<number>();
 
   userName = '';
   isLoggedIn = false;
@@ -57,6 +60,45 @@ export class HistoryComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  updatePublication(id: number, changes: Partial<HistoryPublication>): void {
+    if (!this.beginSessionUpdate(id)) return;
+    this.sessionService.updateHistorySession(id, changes).pipe(finalize(() => this.endSessionUpdate(id))).subscribe({
+      next: (response) => {
+        const session = response.data?.session;
+        if (response.success && session?.id === id &&
+          (session.visibility === 'public' || session.visibility === 'private') && typeof session.featured === 'boolean') {
+          this.sessions = this.sessions.map(item => item.id === id ? { ...item, ...session } : item);
+        } else {
+          this.publicationError = 'Não foi possível atualizar o histórico.';
+        }
+      },
+      error: () => { this.publicationError = 'Não foi possível atualizar o histórico.'; },
+    });
+  }
+
+  deleteSession(id: number): void {
+    if (!this.beginSessionUpdate(id)) return;
+    this.sessionService.deleteHistorySession(id).pipe(finalize(() => this.endSessionUpdate(id))).subscribe({
+      next: (response) => {
+        if (response.success) this.sessions = this.sessions.filter(session => session.id !== id);
+        else this.publicationError = 'Não foi possível atualizar o histórico.';
+      },
+      error: () => { this.publicationError = 'Não foi possível atualizar o histórico.'; },
+    });
+  }
+
+  private beginSessionUpdate(id: number): boolean {
+    if (!Number.isInteger(id) || id <= 0 || this.pendingSessions.has(id)) return false;
+    this.publicationError = '';
+    this.pendingSessions.add(id);
+    return true;
+  }
+
+  private endSessionUpdate(id: number): void {
+    this.pendingSessions.delete(id);
+    this.cdr.markForCheck();
   }
 
   private checkAuth(): void {
