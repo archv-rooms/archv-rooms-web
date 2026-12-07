@@ -1,4 +1,5 @@
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { PreferencesBarSettingComponent } from '../../shared/components/site-preferences/preferences-bar-setting.component';
 import { Component, OnInit, AfterViewInit, inject, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +14,7 @@ type Tab = 'overview' | 'settings' | 'payments';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, RevealDirective, CountUpDirective],
+  imports: [TranslatePipe, CommonModule, FormsModule, RevealDirective, CountUpDirective, PreferencesBarSettingComponent],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
 })
