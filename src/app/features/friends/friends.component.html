@@ -323,7 +323,7 @@
           </div>
         </div>
 
-        <div class="chat-in">
+        <div class="chat-in" appChatViewport>
           <input type="text" [placeholder]="&quot;mensagem…&quot; | t" [attr.aria-label]="&quot;Mensagem&quot; | t" [(ngModel)]="newMessage" (keyup.enter)="sendMessage()" />
           <button class="px-btn px-btn--main px-btn--sm" (click)="sendMessage()" [disabled]="!newMessage.trim()" [attr.aria-label]="&quot;Enviar&quot; | t">▶</button>
         </div>
