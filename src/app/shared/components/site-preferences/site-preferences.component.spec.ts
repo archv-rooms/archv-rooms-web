@@ -16,14 +16,13 @@ describe('Site preferences', () => {
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     const language = root.querySelector<HTMLSelectElement>('#website-language')!;
-    const appearance = root.querySelector<HTMLSelectElement>('#website-appearance')!;
+    const appearance = root.querySelector<HTMLInputElement>('input[name="website-appearance"][value="light"]')!;
     expect(language.labels?.length).toBe(1);
     expect(appearance.labels?.length).toBe(1);
 
     language.value = 'es';
     language.dispatchEvent(new Event('change'));
-    appearance.value = 'light';
-    appearance.dispatchEvent(new Event('change'));
+    appearance.click();
     fixture.detectChanges();
 
     expect(document.documentElement.lang).toBe('es');
