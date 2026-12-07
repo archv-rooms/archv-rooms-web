@@ -3,6 +3,18 @@ export const messages: Record<string, readonly [string, string]> = {
     "{count} of {max} characters",
     "{count} de {max} caracteres"
   ],
+  "{name} aceitou seu convite de amizade.": [
+    "{name} accepted your friend request.",
+    "{name} aceptó tu solicitud de amistad."
+  ],
+  "{name} quer ser seu amigo.": [
+    "{name} wants to be your friend.",
+    "{name} quiere agregarte como amigo."
+  ],
+  "Alguém": [
+    "Someone",
+    "Alguien"
+  ],
   "_USERNAME": [
     "_USERNAME",
     "_NOMBRE_DE_USUARIO"
@@ -1411,9 +1423,9 @@ export const messages: Record<string, readonly [string, string]> = {
     "My friends",
     "Mis amigos"
   ],
-  "Mínimo 3 caracteres · apenas letras, números e _ · este será seu nome público na plataforma": [
-    "At least 3 characters · letters, numbers and _ only · this is your public name on the platform",
-    "Al menos 3 caracteres · solo letras, números y _ · será tu nombre público en la plataforma"
+  "Mínimo 3 caracteres · apenas letras, números e _ · aparece no ranking": [
+    "At least 3 characters · letters, numbers and _ only · shown on the leaderboard",
+    "Al menos 3 caracteres · solo letras, números y _ · aparece en la clasificación"
   ],
   "Máximo de {max} caracteres": [
     "Maximum of {max} characters",
@@ -1562,6 +1574,10 @@ export const messages: Record<string, readonly [string, string]> = {
   "Nome": [
     "Name",
     "Nombre"
+  ],
+  "Nome indisponível": [
+    "Name unavailable",
+    "Nombre no disponible"
   ],
   "NOME": [
     "NAME",

@@ -145,8 +145,8 @@
                   [ngClass]="i < 3 ? 'hs-row--top hs-row--' + (i + 1) : ''"
                   [class.me]="isCurrentUser(entry.userId)"
                   [style.--i]="i % 14"
-                  tabindex="0" role="button"
-                  [attr.aria-label]="'Ver perfil de ' + entry.username"
+                  [attr.tabindex]="entry.username ? 0 : null" [attr.role]="entry.username ? 'button' : null"
+                  [attr.aria-label]="entry.username ? 'Ver perfil de ' + entry.username : null"
                   (pointerenter)="onRowEnter($event)"
                   (click)="openPlayerProfile(entry.username)"
                   (keydown.enter)="openPlayerProfile(entry.username)">
@@ -154,7 +154,7 @@
                 <span class="hs-rank">{{ rankLabel(i) }}</span>
                 <div class="av">{{ entry.username?.charAt(0)?.toUpperCase() }}<img *ngIf="avatarOf(entry) as src" [src]="src" alt="" loading="lazy" (error)="onAvatarError($event)" /></div>
                 <span class="hs-name">
-                  <span class="js-scramble" [attr.data-text]="entry.username">{{ entry.username }}</span>
+                  <span class="js-scramble" [attr.data-text]="entry.username">{{ entry.username || '—' }}</span>
                   <span class="you" *ngIf="isCurrentUser(entry.userId)">{{ "VOCÊ" | t }}</span>
                 </span>
                 <span class="hs-dots" aria-hidden="true"></span>
@@ -200,7 +200,7 @@
               <div class="feed-av">{{ match.username?.charAt(0)?.toUpperCase() }}<img *ngIf="avatarOf(match) as src" [src]="src" alt="" loading="lazy" (error)="onAvatarError($event)" /></div>
               <div class="hist-main">
                 <span class="hist-game">{{ match.gameName || 'jogo desconhecido' }}</span>
-                <button class="hist-user" type="button" (click)="openPlayerProfile(match.username, $event)">{{ match.username }}</button>
+                <button class="hist-user" type="button" (click)="openPlayerProfile(match.username, $event)" [disabled]="!match.username">{{ match.username || '—' }}</button>
               </div>
               <div class="hist-side">
                 <span class="hist-time">{{ formatTime(match.durationSeconds) }}</span>

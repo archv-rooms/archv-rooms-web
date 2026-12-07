@@ -86,7 +86,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
     this.isLoggedIn = !!token;
     try {
       const user = JSON.parse(localStorage.getItem('@archv:user') || '{}');
-      this.userName = user?.username || user?.name || '';
+      this.userName = user?.name?.trim() || 'Player 1';
       this.isAdmin = user?.role === 'admin';
     } catch {
       this.userName = '';

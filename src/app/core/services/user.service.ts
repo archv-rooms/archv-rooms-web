@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environments';
+import { AuthService } from './auth.service';
 
 export interface Plan {
   id: number;
@@ -51,6 +52,7 @@ interface UpdateNameResponse {
 @Injectable({ providedIn: 'root' })
 export class UserService {
   private http = inject(HttpClient);
+  private auth = inject(AuthService);
   private apiUrl = environment.apiUrl;
 
   private getAuthHeaders(): HttpHeaders {
@@ -76,11 +78,14 @@ export class UserService {
 
   // PATCH /user/name
   updateName(name: string): Observable<UpdateNameResponse> {
+    const sessionToken = this.auth.getToken();
     return this.http.patch<UpdateNameResponse>(
       `${this.apiUrl}/user/name`,
       { name },
       { headers: this.getJsonHeaders() }
-    );
+    ).pipe(tap(response => {
+      if (response.success) this.auth.updateCachedDisplayName(response.data.name, sessionToken);
+    }));
   }
 
   // PATCH /user/avatar-url

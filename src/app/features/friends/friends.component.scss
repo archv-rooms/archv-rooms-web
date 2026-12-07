@@ -227,7 +227,7 @@ button { font-family: inherit; }
 }
 .chat-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 340px; padding: 14px 16px; border-bottom: 2px dashed color-mix(in srgb, var(--appearance-accent, $v-hi) 25%, transparent); }
 .chat-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.chat-name { font-size: 14px; font-weight: 600; color: var(--appearance-text, $paper); }
+.chat-name { font-size: 14px; font-weight: 600; color: var(--appearance-text, $paper); overflow-wrap: anywhere; }
 .chat-status { margin-top: 2px; font-size: 11px; color: var(--appearance-accent, $v-hi); }
 .chat-msgs { flex: 1; min-width: 340px; display: flex; flex-direction: column; gap: 10px; padding: 16px; overflow-y: auto; &::-webkit-scrollbar { width: 4px; } &::-webkit-scrollbar-thumb { background: $v-deep; } }
 .msg { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; &.mine { align-items: flex-end; .bubble { color: #fff; background: var(--appearance-primary, $v); border-color: #fff; } } }

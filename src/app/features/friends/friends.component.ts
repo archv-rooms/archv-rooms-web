@@ -93,7 +93,7 @@ export class FriendsComponent implements OnInit, OnDestroy {
     const token = localStorage.getItem('@archv:token');
     const user = JSON.parse(localStorage.getItem('@archv:user') || '{}');
     this.isLoggedIn = !!token;
-    this.userName = user?.username || user?.name || '';
+    this.userName = user?.name?.trim() || 'Player 1';
     this.isAdmin = user?.role === 'admin';
   }
 
@@ -320,6 +320,14 @@ export class FriendsComponent implements OnInit, OnDestroy {
   }
 
   // ── CHAT ──
+  get activeFriendName(): string | undefined {
+    const friend = this.activeFriend;
+    if (!friend) return undefined;
+    return friend.name?.trim() || this.messages.find(message =>
+      message.senderId === friend.id && message.sender?.name?.trim()
+    )?.sender.name.trim();
+  }
+
   openChat(friend: any): void {
     this.activeFriend = friend;
     this.chatOpen = true;
