@@ -213,3 +213,6 @@ button { font-family: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }
+.session { flex-wrap: wrap; }
+.session-actions { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+.publication-error { color: var(--appearance-error, #fb7185); }

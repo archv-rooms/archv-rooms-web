@@ -123,6 +123,7 @@
         </div>
 
         <!-- LISTA -->
+        <p *ngIf="publicationError" class="publication-error" role="alert">{{ publicationError | t }}</p>
         <div class="list" *ngIf="!loading && !error && sessions.length > 0">
           <article class="session" *ngFor="let s of sessions; let i = index" [style.--i]="i % 12">
 
@@ -136,6 +137,10 @@
               <div class="meta">
                 <span class="tag" *ngIf="s.game?.console">{{ s.game.console }}</span>
                 <span class="date">{{ s.startedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                @if (s.visibility === 'private') { <span class="tag">{{ "Privado" | t }}</span> }
+                @if (s.visibility === 'public') {
+                  <span class="tag">{{ (s.featured === true ? "Destaque público" : "Público") | t }}</span>
+                }
               </div>
             </div>
 
@@ -145,6 +150,24 @@
               {{ "▶ Jogar" | t }}
             </button>
 
+            <div class="session-actions" *ngIf="s.id" [attr.aria-busy]="pendingSessions.has(s.id)">
+              @if (s.visibility !== 'private') {
+                <button class="px-btn px-btn--sm" [disabled]="pendingSessions.has(s.id)"
+                  (click)="updatePublication(s.id, { visibility: 'private' })">{{ "Tornar privado" | t }}</button>
+              }
+              @if (s.visibility !== 'public') {
+                <button class="px-btn px-btn--sm" [disabled]="pendingSessions.has(s.id)"
+                  (click)="updatePublication(s.id, { visibility: 'public' })">{{ "Mostrar no perfil" | t }}</button>
+              }
+              @if (s.visibility === 'public') {
+                <button class="px-btn px-btn--sm" [disabled]="pendingSessions.has(s.id)"
+                  (click)="updatePublication(s.id, { featured: !s.featured })">
+                  {{ (s.featured === true ? "Remover destaque" : "Destacar jogo") | t }}
+                </button>
+              }
+              <button class="px-btn px-btn--sm" [disabled]="pendingSessions.has(s.id)"
+                (click)="deleteSession(s.id)">{{ "Apagar do histórico" | t }}</button>
+            </div>
           </article>
         </div>
 

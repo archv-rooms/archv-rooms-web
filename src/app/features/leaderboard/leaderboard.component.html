@@ -280,6 +280,15 @@
           <div class="mp-stat"><b>#{{ pp.rank }}</b><small>{{ "ranking" | t }}</small></div>
         </div>
 
+        <div class="mp-sec" *ngIf="pp.featuredGames?.length">
+          <h3 class="mp-title">{{ "Jogos em destaque" | t }}</h3>
+          @for (game of pp.featuredGames; track game.gameId) {
+            @if (game.visibility === 'public') {
+              <div class="mp-game"><span class="mp-gname">{{ game.gameName }}</span></div>
+            }
+          }
+        </div>
+
         <div class="mp-sec">
           <h3 class="mp-title">{{ "Histórico de jogos" | t }}</h3>
           <div class="mp-game" *ngFor="let g of pp.recentMatches; let i = index"

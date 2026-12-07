@@ -53,3 +53,14 @@ Nas ações atuais de promoção ou revogação de role, banimento, desbanimento
 `POST /donation` continua recebendo `amount`, `name` e `email` e devolve `data.initPoint` com o link HTTPS oficial do checkout configurado para o grupo. A interface converte esse link em QR Code localmente. Mantenha chaves e dados de conta fora da resposta.
 
 Confirme o pagamento no servidor com o provedor antes de marcar a doação como paga ou enviar o e-mail de confirmação. Criação do checkout, abertura do link e retorno do navegador são etapas anteriores à confirmação. Garanta que notificações repetidas do provedor produzam uma única confirmação por pagamento.
+
+## Histórico de jogos
+
+| Rota | Contrato |
+| --- | --- |
+| `GET /sessions/history` | Retornar `visibility: 'public' \| 'private'` e `featured: boolean` em cada sessão do usuário autenticado. |
+| `PATCH /sessions/history/:id` | Aceitar `visibility` ou `featured`. Retornar `{ success: true, data: { session: { id, visibility, featured } } }` após gravar. |
+| `DELETE /sessions/history/:id` | Remover a sessão do histórico e deixar de expô-la em leituras públicas. Retornar `{ success: true }` após gravar. |
+| `GET /leaderboard/profile/:username` | retornar `data.featuredGames` como uma lista de `{ gameId, gameName, visibility: 'public' }`, deduplicada por jogo. |
+
+Autorize alterações apenas ao dono da sessão. Tornar a sessão privada remove o destaque na mesma operação. Rejeite tentativas de destacar sessões privadas. O servidor deve excluir sessões privadas ou removidas de respostas destinadas a outras pessoas, incluindo `GET /leaderboard/history`, o perfil público e `GET /friends/activity`. Os dados privados ficam restritos ao titular nas consultas autenticadas. A interface só atualiza os rótulos e a lista após confirmação da API.
