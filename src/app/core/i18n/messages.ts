@@ -847,6 +847,17 @@ export const messages: Record<string, readonly [string, string]> = {
     "Say hello!",
     "¡Di hola!"
   ],
+  "Conversa": ["Conversation", "Conversación"],
+  "Mover": ["Move", "Mover"],
+  "Desafixar": ["Unpin", "Desfijar"],
+  "Fixar posição": ["Pin position", "Fijar posición"],
+  "Posição padrão": ["Default position", "Posición predeterminada"],
+  "Limpar para mim": ["Clear for me", "Limpiar para mí"],
+  "Limpar esta conversa apenas para você?": ["Clear this conversation only for you?", "¿Limpiar esta conversación solo para ti?"],
+  "Apagar mensagem": ["Delete message", "Eliminar mensaje"],
+  "Não foi possível carregar a conversa.": ["Could not load the conversation.", "No se pudo cargar la conversación."],
+  "Não foi possível apagar a mensagem.": ["Could not delete the message.", "No se pudo eliminar el mensaje."],
+  "Não foi possível limpar a conversa.": ["Could not clear the conversation.", "No se pudo limpiar la conversación."],
   "Digite o valor": [
     "Enter an amount",
     "Ingresa el importe"
