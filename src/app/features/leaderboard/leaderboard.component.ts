@@ -58,10 +58,30 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   private meId = signal<number | null>(null);
   private now = signal(Date.now());
 
+  // ── Ao vivo: partidas novas e destaque no ranking ──
+  newKeys = signal<Set<string>>(new Set());     // partidas que acabaram de chegar
+  bumpIds = signal<Set<string>>(new Set());     // jogadores que acabaram de ganhar tempo
+  private knownKeys = new Set<string>();
+  private pendingBump = new Set<string>();
+  private prevSeconds = new Map<string, number>();
+  private liveRefresh = false;
+  private flashTimers: any[] = [];
+
   // feed: esconde partidas de 0s (poluem e parecem bug)
   feed = computed(() =>
     this.history().filter(m => (m?.durationSeconds ?? 0) >= 1).slice(0, 15)
   );
+
+  // quem jogou nos últimos 10 min (no jogo filtrado, se houver filtro)
+  private activeNames = computed(() => {
+    const limit = this.now() - 10 * 60 * 1000;
+    const names = new Set<string>();
+    for (const m of this.history()) {
+      const t = new Date(m?.playedAt).getTime();
+      if (!isNaN(t) && t >= limit && m?.username) names.add(m.username);
+    }
+    return names;
+  });
 
   // sua posição no ranking atual
   me = computed(() => {
@@ -85,7 +105,40 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   playerProfile = signal<any>(null);
   isLoadingProfile = signal(false);
   showProfileModal = signal(false);
+  showMatches = signal(false);   // "últimas partidas" começa recolhido
   friendRequestStatus = signal<'idle' | 'loading' | 'sent' | 'error'>('idle');
+
+  readonly publicFeaturedGames = computed(() => {
+    const games = this.playerProfile()?.featuredGames;
+    return Array.isArray(games) ? games.filter(game => game?.visibility === 'public') : [];
+  });
+
+  /** partidas do jogador agrupadas por jogo: quantidade, maior partida e tempo total */
+  playerGames = computed(() => {
+    const list: any[] = this.playerProfile()?.recentMatches ?? [];
+    const map = new Map<string, { gameId: number; gameName: string; matches: number; total: number; best: number }>();
+
+    for (const m of list) {
+      const key = String(m?.gameId ?? m?.gameName);
+      const g = map.get(key) ?? {
+        gameId: m?.gameId,
+        gameName: m?.gameName || 'jogo desconhecido',
+        matches: 0, total: 0, best: 0
+      };
+      const d = m?.durationSeconds || 0;
+      g.matches++;
+      g.total += d;
+      g.best = Math.max(g.best, d);
+      map.set(key, g);
+    }
+
+    return Array.from(map.values()).sort((a, b) => b.total - a.total);
+  });
+
+  /** "últimas partidas" só vale a pena quando mostra algo além do que "jogos" já mostra */
+  moreMatches = computed(() =>
+    (this.playerProfile()?.recentMatches?.length ?? 0) > this.playerGames().length
+  );
 
   // ── Animação / infra ──
   private reduceMotion = false;
@@ -126,7 +179,7 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
         this.now.set(Date.now());
         this.tickCount++;
         if (this.tickCount % 2 === 0 && document.visibilityState === 'visible') {
-          this.loadHistory(true);
+          this.loadHistory(true, true);
         }
       }, 30000);
     }
@@ -136,6 +189,8 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     clearTimeout(this.jumpscareTimer);
     clearTimeout(this.eggClickTimer);
     clearInterval(this.tickTimer);
+    this.flashTimers.forEach(t => clearTimeout(t));
+    this.flashTimers = [];
     this.rankSub?.unsubscribe();
     this.histSub?.unsubscribe();
     this.countTweens.forEach(t => t.kill());
@@ -234,16 +289,20 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** soft = troca de filtro: mantém a lista na tela e anima a reorganização (FLIP) */
-  loadRanking(soft = false): void {
+  /**
+   * soft   = mantém a lista na tela e anima a reorganização (FLIP)
+   * silent = atualização ao vivo: não escurece a lista enquanto carrega
+   */
+  loadRanking(soft = false, silent = false): void {
     this.rankSub?.unsubscribe();
     this.rankingError.set(false);
 
     if (soft && this.ranking().length > 0) {
-      this.isRefreshing.set(true);
+      if (!silent) this.isRefreshing.set(true);
       this.captureFlip();
     } else {
       this.flipState = null;
+      this.liveRefresh = false;
       this.isLoadingRanking.set(true);
       this.ranking.set([]);
     }
@@ -257,6 +316,7 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.flipState = null;
+        this.liveRefresh = false;
         this.ranking.set([]);
         this.rankingError.set(true);
         this.isLoadingRanking.set(false);
@@ -265,8 +325,11 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** soft = atualização silenciosa (filtro/polling): sem skeleton */
-  loadHistory(soft = false): void {
+  /**
+   * soft = atualização silenciosa (filtro/polling): sem skeleton
+   * poll = veio do timer: compara com as partidas conhecidas e dispara o "ao vivo"
+   */
+  loadHistory(soft = false, poll = false): void {
     this.histSub?.unsubscribe();
 
     if (!soft || this.history().length === 0) {
@@ -277,7 +340,17 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
 
     this.histSub = this.leaderboardService.getHistory(this.selectedGameId()).subscribe({
       next: (res) => {
-        this.history.set(res.success && res.data.length > 0 ? res.data : []);
+        const data: any[] = res.success && res.data.length > 0 ? res.data : [];
+
+        if (poll && this.knownKeys.size > 0) {
+          const fresh = data.filter(m => (m?.durationSeconds ?? 0) >= 1 && !this.knownKeys.has(this.keyOf(m)));
+          if (fresh.length) this.onNewMatches(fresh);
+        } else {
+          this.newKeys.set(new Set());
+        }
+
+        this.knownKeys = new Set(data.map(m => this.keyOf(m)));
+        this.history.set(data);
         this.isLoadingHistory.set(false);
       },
       error: () => {
@@ -288,6 +361,26 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
         this.isLoadingHistory.set(false);
       }
     });
+  }
+
+  /** chegou partida nova: destaca no feed e atualiza o ranking em silêncio */
+  private onNewMatches(fresh: any[]): void {
+    this.newKeys.set(new Set(fresh.map(m => this.keyOf(m))));
+    this.later(() => this.newKeys.set(new Set()), 7000);
+
+    const who = new Set<string>();
+    for (const m of fresh) {
+      if (m?.username) who.add(`u:${m.username}`);
+      if (m?.userId != null) who.add(`i:${m.userId}`);
+    }
+    this.pendingBump = who;
+
+    // guarda os tempos de antes para a contagem partir do valor antigo
+    this.prevSeconds = new Map(
+      this.ranking().map(e => [String(e?.userId ?? e?.username), e?.totalSeconds || 0] as [string, number])
+    );
+    this.liveRefresh = true;
+    this.loadRanking(true, true);
   }
 
   onGameFilterChange(event: Event): void {
@@ -303,12 +396,48 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     this.loadHistory(true);
   }
 
+  /** clicar numa partida do feed filtra o ranking por aquele jogo */
+  filterByGame(gameId: number | null | undefined): void {
+    if (!gameId) return;
+    const id = Number(gameId);
+    if (this.selectedGameId() === id) return;
+    this.selectedGameId.set(id);
+    this.loadRanking(true);
+    this.loadHistory(true);
+  }
+
   trackById = (_: number, item: any) => item?.id;
   trackEntry = (i: number, e: any) => e?.userId ?? `pos-${i}`;
-  trackMatch = (_: number, m: any) => m?.id ?? `${m?.gameId}|${m?.username}|${m?.playedAt}`;
+  trackMatch = (_: number, m: any) => this.keyOf(m);
+
+  private keyOf(m: any): string {
+    return String(m?.id ?? `${m?.gameId}|${m?.username}|${m?.playedAt}`);
+  }
+
+  private later(fn: () => void, ms: number): void {
+    this.flashTimers.push(setTimeout(fn, ms));
+  }
 
   flipIdOf(e: any, i: number): string | number {
     return e?.userId ?? `pos-${i}`;
+  }
+
+  isNewMatch(m: any): boolean {
+    const s = this.newKeys();
+    return s.size > 0 && s.has(this.keyOf(m));
+  }
+
+  isBumped(e: any): boolean {
+    const s = this.bumpIds();
+    if (s.size === 0) return false;
+    return s.has(`u:${e?.username}`) || (e?.userId != null && s.has(`i:${e.userId}`));
+  }
+
+  /** usa o campo do backend se existir; senão, considera quem jogou nos últimos 10 min */
+  isOnline(e: any): boolean {
+    const flag = e?.online ?? e?.isOnline ?? e?.isPlaying;
+    if (typeof flag === 'boolean') return flag;
+    return this.activeNames().has(e?.username);
   }
 
   // ── Formatação ──
@@ -367,7 +496,8 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     return this.avatarOf(entry);
   }
 
-  navigateToGame(gameId: number): void {
+  navigateToGame(gameId: number, event?: Event): void {
+    if (event) event.stopPropagation();
     if (gameId) this.router.navigate(['/rooms', gameId]);
   }
 
@@ -387,10 +517,19 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     if (!this.isBrowser) return;
     const state = this.flipState;
     this.flipState = null;
+    const live = this.liveRefresh;
+    this.liveRefresh = false;
 
     setTimeout(() => {
-      this.animateNumbers();
-      this.scrambleAll();
+      if (live) {
+        // atualização ao vivo: a linha pisca e o tempo sobe do valor antigo ao novo
+        this.bumpIds.set(this.pendingBump);
+        this.later(() => this.bumpIds.set(new Set()), 1800);
+        this.animateLive();
+      } else {
+        this.animateNumbers();
+        this.scrambleAll();
+      }
       if (this.reduceMotion || !state) return;
 
       const rows = this.q('.hs-row');
@@ -425,6 +564,32 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
       });
       this.countTweens.set(el, tween);
     });
+  }
+
+  /** ao vivo: só quem mudou conta, e parte do tempo antigo (não de zero) */
+  private animateLive(): void {
+    this.q('.hs-row').forEach(row => {
+      const el = row.querySelector<HTMLElement>('.hs-time');
+      if (!el) return;
+
+      const uid = row.getAttribute('data-uid') || '';
+      const to = Number(el.getAttribute('data-to')) || 0;
+      const from = this.prevSeconds.get(uid);
+      const node = el.firstChild ?? el.appendChild(document.createTextNode(''));
+
+      this.countTweens.get(el)?.kill();
+      if (from == null || from === to || this.reduceMotion) { node.nodeValue = this.formatTime(to); return; }
+
+      const o = { v: from };
+      node.nodeValue = this.formatTime(from);
+      const tween = gsap.to(o, {
+        v: to, duration: 1.2, ease: 'power2.out',
+        onUpdate: () => { node.nodeValue = this.formatTime(o.v); },
+        onComplete: () => { node.nodeValue = this.formatTime(to); }
+      });
+      this.countTweens.set(el, tween);
+    });
+    this.prevSeconds.clear();
   }
 
   /** nomes embaralham letras até formar o nome certo (efeito de fliperama) */
@@ -471,6 +636,7 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     this.showProfileModal.set(true);
     this.isLoadingProfile.set(true);
     this.playerProfile.set(null);
+    this.showMatches.set(false);
     this.friendRequestStatus.set('idle');
     this.leaderboardService.getPlayerProfile(username).subscribe({
       next: (res) => {
@@ -486,7 +652,12 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   closeProfileModal(): void {
     this.showProfileModal.set(false);
     this.playerProfile.set(null);
+    this.showMatches.set(false);
     this.friendRequestStatus.set('idle');
+  }
+
+  toggleMatches(): void {
+    this.showMatches.update(v => !v);
   }
 
   sendFriendRequest(): void {
