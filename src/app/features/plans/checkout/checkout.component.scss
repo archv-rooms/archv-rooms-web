@@ -232,3 +232,22 @@ $red-alert:    #fb7185;
     animation: heartbeat 0.4s ease-in-out;
   }
 }
+@media (max-width: 1024px) {
+  :host, .home-wrapper { height: 100dvh; }
+  .main-content, .checkout-card, .card-section { min-width: 0; }
+  .checkout-wrapper {
+    padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
+    padding-block-end: max(1.5rem, env(safe-area-inset-bottom));
+  }
+  .card-section { padding-inline: clamp(0.75rem, 5vw, 2rem); }
+  .pix-row { flex-wrap: wrap; gap: 0.35rem 1rem; }
+  .pix-value, .pix-key, .topbar-user { min-width: 0; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 480px) {
+  .sidebar { display: none; }
+  .topbar { gap: 0.5rem; padding-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right)); }
+  .topbar-brand { font-size: 10px; letter-spacing: 1px; }
+  .checkout-wrapper { padding-block-start: 1.25rem; }
+  .plan-name { font-size: clamp(2rem, 9vw, 3.25rem); }
+}

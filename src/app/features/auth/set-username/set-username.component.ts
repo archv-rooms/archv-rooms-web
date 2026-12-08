@@ -44,7 +44,7 @@ import { environment } from '../../../../environments/environments';
           </div>
 
           <div class="hint">
-            {{ "Mínimo 3 caracteres · apenas letras, números e _ · este será seu nome público na plataforma" | t }}
+            {{ "Mínimo 3 caracteres · apenas letras, números e _ · aparece no ranking" | t }}
           </div>
 
           <div class="inp-label">{{ "USERNAME_INPUT" | t }}</div>

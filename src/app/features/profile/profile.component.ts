@@ -1,19 +1,29 @@
+import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { PreferencesBarSettingComponent } from '../../shared/components/site-preferences/preferences-bar-setting.component';
 import { Component, OnInit, AfterViewInit, inject, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { UserService, UserProfile, Subscription } from '../../core/services/user.service';
-import { environment } from '../../../environments/environments';
+import { AccountAvatarService } from '../../core/services/account-avatar.service';
 import { RevealDirective, CountUpDirective } from '../../shared/scroll-fx.directive';
+import {
+  DISPLAY_NAME_MAX_LENGTH,
+  DisplayNameFieldDirective,
+  displayNameLength,
+  displayNameValidator,
+  normalizeDisplayName,
+} from '../../shared/display-name-field.directive';
 
 type Tab = 'overview' | 'settings' | 'payments';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, RevealDirective, CountUpDirective],
+  imports: [TranslatePipe, CommonModule, FormsModule, ReactiveFormsModule, RevealDirective, CountUpDirective, DisplayNameFieldDirective, PreferencesBarSettingComponent, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
 })
@@ -22,6 +32,7 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   private router = inject(Router);
   private authService = inject(AuthService);
   private userService = inject(UserService);
+  private accountAvatar = inject(AccountAvatarService);
   private cdr = inject(ChangeDetectorRef);
 
   user: UserProfile | null = null;
@@ -48,7 +59,9 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   payments: any[] = [];
   loadingPayments = false;
 
-  editForm = { username: '', email: '', bio: '', avatarUrl: '' };
+  readonly displayNameMaxLength = DISPLAY_NAME_MAX_LENGTH;
+  readonly displayName = new FormControl('', { nonNullable: true, validators: displayNameValidator(1) });
+  editForm = { email: '', bio: '', avatarUrl: '' };
   pwForm   = { current: '', new: '', confirm: '' };
   prefs    = { emailNotif: true, publicProfile: false, newsletter: false };
 
@@ -64,6 +77,10 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   pwError   = '';
 
   linkCopied = false;
+
+  get displayNameCount(): number {
+    return displayNameLength(this.displayName.value);
+  }
 
   get pwStrength(): number {
     const p = this.pwForm.new;
@@ -119,8 +136,8 @@ export class ProfileComponent implements OnInit, AfterViewInit {
           this.activeSubscription = this.user.subscriptions[0];
         }
 
+        this.displayName.reset(this.user.name || '');
         this.editForm = {
-          username:  this.user.name  || '',
           email:     this.user.email || '',
           bio:       '',
           avatarUrl: '',
@@ -173,21 +190,17 @@ export class ProfileComponent implements OnInit, AfterViewInit {
     });
   }
 
-  getAvatarUrl(): string {
-    if (!this.user?.avatar) return '';
-    if (this.user.avatar.startsWith('http')) return this.user.avatar;
-    return `${environment.apiUrl}${this.user.avatar}`;
-  }
-
   onAvatarFileChange(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
-    if (!file) return;
+    if (!file || this.uploadingAvatar) return;
+    const token = this.authService.getToken();
     this.uploadingAvatar = true;
     this.avatarError     = '';
     this.avatarSuccess   = '';
     this.userService.updateAvatarFile(file).subscribe({
       next: (res) => {
         if (this.user) this.user.avatar = res.data.avatar;
+        this.accountAvatar.update(res.data.avatar, token);
         this.uploadingAvatar = false;
         this.avatarSuccess   = '✓ Avatar atualizado';
         setTimeout(() => { this.avatarSuccess = ''; this.cdr.detectChanges(); }, 3000);
@@ -202,13 +215,15 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   }
 
   saveAvatarUrl(): void {
-    if (!this.editForm.avatarUrl) return;
+    if (!this.editForm.avatarUrl || this.uploadingAvatar) return;
+    const token = this.authService.getToken();
     this.uploadingAvatar = true;
     this.avatarError     = '';
     this.avatarSuccess   = '';
     this.userService.updateAvatarUrl(this.editForm.avatarUrl).subscribe({
       next: (res) => {
         if (this.user) this.user.avatar = res.data.avatar;
+        this.accountAvatar.update(res.data.avatar, token);
         this.uploadingAvatar    = false;
         this.avatarSuccess      = '✓ Avatar atualizado';
         this.editForm.avatarUrl = '';
@@ -224,19 +239,21 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   }
 
   saveProfile(): void {
-    if (!this.editForm.username.trim()) {
-      this.saveError = 'O nome não pode estar vazio.';
+    if (this.savingProfile) return;
+    this.saveSuccess = false;
+    this.saveError = '';
+
+    if (this.displayName.invalid) {
+      this.displayName.markAsTouched();
       return;
     }
 
     this.savingProfile = true;
-    this.saveSuccess   = false;
-    this.saveError     = '';
 
-    this.userService.updateName(this.editForm.username.trim()).subscribe({
+    this.userService.updateName(normalizeDisplayName(this.displayName.value)).subscribe({
       next: (res) => {
         if (this.user) this.user.name = res.data.name;
-        this.editForm.username = res.data.name;
+        this.displayName.reset(res.data.name);
         this.savingProfile     = false;
         this.saveSuccess       = true;
         setTimeout(() => { this.saveSuccess = false; this.cdr.detectChanges(); }, 3000);
@@ -342,7 +359,5 @@ export class ProfileComponent implements OnInit, AfterViewInit {
     }
   }
 
-  onImgError(event: Event): void {
-    (event.target as HTMLImageElement).src = 'assets/img/no-thumb.png';
-  }
 }
+import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';

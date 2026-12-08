@@ -208,6 +208,7 @@ button { font-family: inherit; }
   .user-chip { padding-right: 8px; }
   .card { padding: 18px; }
   .amounts { grid-template-columns: repeat(2, 1fr); }
+  .inp { font-size: 16px; }
   .actions { flex-direction: column-reverse; }
 }
 
@@ -215,3 +216,7 @@ button { font-family: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }
+.payment { display: grid; justify-items: start; gap: 0.75rem; }
+.payment .card-title { margin-block-end: 0; }
+.payment-qr { width: min(100%, 288px); height: auto; background: #fff; display: block; }
+.payment a { text-decoration: none; }

@@ -17,8 +17,7 @@
 
       <button class="nav-btn" [class.active]="isActive('/pricing')" [attr.data-label]="'Planos' | t" [attr.aria-label]="'Planos' | t" (click)="navigate('/pricing')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          <path d="M3 7l4 4 5-6 5 6 4-4-2 11H5L3 7zM5 21h14"/>
         </svg>
       </button>
 
@@ -60,13 +59,15 @@
   <main class="main-content">
 
     <header class="topbar">
+      <app-mobile-navigation />
       <span class="topbar-brand">▣ ARCHV.ROOMS</span>
       <div class="topbar-right">
+        <app-support-link />
 
         <ng-container *ngIf="isLoggedIn">
           <div class="user-menu">
             <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
-              <span class="user-avatar">{{ userInitial }}</span>
+              <span class="user-avatar" appUserAvatar account [fallback]="userInitial"></span>
               <span class="user-name">{{ userName }}</span>
               <span class="user-caret" [class.open]="menuOpen">▾</span>
             </button>
@@ -123,6 +124,7 @@
         </div>
 
         <!-- LISTA -->
+        <p *ngIf="publicationError" class="publication-error" role="alert">{{ publicationError | t }}</p>
         <div class="list" *ngIf="!loading && !error && sessions.length > 0">
           <article class="session" *ngFor="let s of sessions; let i = index" [style.--i]="i % 12">
 
@@ -136,6 +138,10 @@
               <div class="meta">
                 <span class="tag" *ngIf="s.game?.console">{{ s.game.console }}</span>
                 <span class="date">{{ s.startedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                @if (s.visibility === 'private') { <span class="tag">{{ "Privado" | t }}</span> }
+                @if (s.visibility === 'public') {
+                  <span class="tag">{{ (s.featured === true ? "Destaque público" : "Público") | t }}</span>
+                }
               </div>
             </div>
 
@@ -145,6 +151,24 @@
               {{ "▶ Jogar" | t }}
             </button>
 
+            <div class="session-actions" *ngIf="s.id" [attr.aria-busy]="pendingSessions.has(s.id)">
+              @if (s.visibility !== 'private') {
+                <button class="px-btn px-btn--sm" [disabled]="pendingSessions.has(s.id)"
+                  (click)="updatePublication(s.id, { visibility: 'private' })">{{ "Tornar privado" | t }}</button>
+              }
+              @if (s.visibility !== 'public') {
+                <button class="px-btn px-btn--sm" [disabled]="pendingSessions.has(s.id)"
+                  (click)="updatePublication(s.id, { visibility: 'public' })">{{ "Mostrar no perfil" | t }}</button>
+              }
+              @if (s.visibility === 'public') {
+                <button class="px-btn px-btn--sm" [disabled]="pendingSessions.has(s.id)"
+                  (click)="updatePublication(s.id, { featured: !s.featured })">
+                  {{ (s.featured === true ? "Remover destaque" : "Destacar jogo") | t }}
+                </button>
+              }
+              <button class="px-btn px-btn--sm" [disabled]="pendingSessions.has(s.id)"
+                (click)="deleteSession(s.id)">{{ "Apagar do histórico" | t }}</button>
+            </div>
           </article>
         </div>
 

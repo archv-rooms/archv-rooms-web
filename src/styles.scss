@@ -135,3 +135,17 @@ h1, h2, h3, h4, h5, h6 {
 @media (prefers-color-scheme: light) {
   :root:not([data-color-scheme]) { --appearance-on-secondary: #fff; }
 }
+@media (max-width: 1024px) {
+  app-support-link a.support-btn, app-root > a.support-btn {
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  app-root > a.support-btn {
+    position: static !important;
+    width: fit-content;
+    margin: 0.5rem max(0.5rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) auto;
+  }
+}

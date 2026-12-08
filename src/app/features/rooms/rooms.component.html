@@ -17,8 +17,7 @@
 
       <button class="nav-btn" [class.active]="isActive('/pricing')" [attr.data-label]="'Planos' | t" [attr.aria-label]="'Planos' | t" (click)="navigate('/pricing')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          <path d="M3 7l4 4 5-6 5 6 4-4-2 11H5L3 7zM5 21h14"/>
         </svg>
       </button>
 
@@ -60,13 +59,15 @@
   <main class="main-content">
 
     <header class="topbar">
+      <app-mobile-navigation />
       <span class="topbar-brand">▣ ARCHV.ROOMS</span>
       <div class="topbar-right">
+        <app-support-link />
 
         <ng-container *ngIf="isLoggedIn">
           <div class="user-menu">
             <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
-              <span class="user-avatar">{{ userInitial }}</span>
+              <span class="user-avatar" appUserAvatar account [fallback]="userInitial"></span>
               <span class="user-name">{{ userName }}</span>
               <span class="user-caret" [class.open]="menuOpen">▾</span>
             </button>
@@ -163,6 +164,7 @@
 
               <div class="acc-btns">
                 <button class="px-btn px-btn--white" (click)="playGame()" [disabled]="!game.fileUrl">{{ "▶ Jogar" | t }}</button>
+                <button class="px-btn" (click)="showControlsGuide()" [disabled]="!game.fileUrl">{{ "Ver controles" | t }}</button>
                 <button class="px-btn" (click)="downloadRom()" [disabled]="!game.fileUrl || isDownloading">
                   {{ isDownloading ? ("Baixando…" | t) : ("⬇ Download" | t) }}
                 </button>
@@ -198,6 +200,27 @@
   </div>
 
   <!-- EMULADOR -->
+  <dialog #controlsGuide class="controls-guide" aria-labelledby="controls-heading" aria-describedby="controls-summary">
+    <h2 id="controls-heading">{{ "Controles do jogo" | t }}</h2>
+    <p id="controls-summary">{{ "Mapeamento padrão do jogador 1. Os botões disponíveis variam conforme o console." | t }}</p>
+    <dl>
+      <dt>{{ "Direção" | t }}</dt><dd><kbd>↑ ↓ ← →</kbd></dd>
+      <dt>Start / Select</dt><dd><kbd>Enter</kbd> / <kbd>V</kbd></dd>
+      <dt>A / B</dt><dd><kbd>Z</kbd> / <kbd>X</kbd></dd>
+      <dt>X / Y</dt><dd><kbd>A</kbd> / <kbd>S</kbd></dd>
+      <dt>L / R</dt><dd><kbd>Q</kbd> / <kbd>E</kbd></dd>
+    </dl>
+    <p>{{ "No celular ou tablet, use o direcional e os botões virtuais. Para remapear, abra Controles no menu do emulador." | t }}</p>
+    <label class="controls-skip">
+      <input #skipGuide type="checkbox" [checked]="skipControlsGuide" (change)="skipControlsGuide = skipGuide.checked">
+      {{ "Não exibir novamente antes de jogar" | t }}
+    </label>
+    <div class="controls-actions">
+      <button type="button" class="px-btn" (click)="controlsGuide.close()">{{ "Fechar" | t }}</button>
+      <button type="button" class="px-btn px-btn--white" (click)="confirmControls()">{{ "▶ Jogar" | t }}</button>
+    </div>
+  </dialog>
+
   <div class="overlay" *ngIf="showEmulator">
     <div class="emu" role="dialog" aria-modal="true" [attr.aria-label]="'Emulador: {game}' | t: { game: game?.title ?? '' }">
 

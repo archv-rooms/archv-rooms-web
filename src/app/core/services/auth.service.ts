@@ -38,13 +38,28 @@ export class AuthService {
   }
 
   getUserName(): string {
-    if (!this.isBrowser) return 'Player 1';
-    const userStr = localStorage.getItem(this.userKey);
-    if (userStr) {
-      const user = JSON.parse(userStr);
-      return user.name;
+    const name = this.getStoredUser()?.name;
+    return typeof name === 'string' && name.trim() ? name.trim() : 'Player 1';
+  }
+
+  updateCachedDisplayName(name: string, sessionToken: string | null): void {
+    try {
+      if (!sessionToken || sessionToken !== this.getToken()) return;
+      const user = this.getStoredUser();
+      if (user) localStorage.setItem(this.userKey, JSON.stringify({ ...user, name }));
+    } catch {
+      // The server has already saved the name.
     }
-    return 'Player 1';
+  }
+
+  private getStoredUser(): { name?: string } | null {
+    if (!this.isBrowser) return null;
+    try {
+      const user = JSON.parse(localStorage.getItem(this.userKey) ?? 'null');
+      return user && typeof user === 'object' && !Array.isArray(user) ? user : null;
+    } catch {
+      return null;
+    }
   }
 
   getUserRole(): string {
@@ -55,6 +70,16 @@ export class AuthService {
       return user.role;
     }
     return 'user';
+  }
+
+  getCachedAvatar(): string | null | undefined {
+    if (!this.isBrowser) return undefined;
+    try {
+      const avatar = JSON.parse(localStorage.getItem(this.userKey) ?? 'null')?.avatar;
+      return typeof avatar === 'string' || avatar === null ? avatar : undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   isAdmin(): boolean {

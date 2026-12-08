@@ -17,8 +17,7 @@
 
       <button class="nav-btn" [class.active]="isActive('/pricing')" [attr.data-label]="'Planos' | t" [attr.aria-label]="'Planos' | t" (click)="navigate('/pricing')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          <path d="M3 7l4 4 5-6 5 6 4-4-2 11H5L3 7zM5 21h14"/>
         </svg>
       </button>
 
@@ -60,13 +59,15 @@
   <main class="main-content">
 
     <header class="topbar">
+      <app-mobile-navigation />
       <span class="topbar-brand">▣ ARCHV.ROOMS</span>
       <div class="topbar-right">
+        <app-support-link />
 
         <ng-container *ngIf="isLoggedIn">
           <div class="user-menu">
             <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
-              <span class="user-avatar">{{ userInitial }}</span>
+              <span class="user-avatar" appUserAvatar account [fallback]="userInitial"></span>
               <span class="user-name">{{ userName }}</span>
               <span class="user-caret" [class.open]="menuOpen">▾</span>
             </button>
@@ -147,8 +148,8 @@
                   [class.me]="isCurrentUser(entry.userId)"
                   [class.bump]="isBumped(entry)"
                   [style.--i]="i % 14"
-                  tabindex="0" role="button"
-                  [attr.aria-label]="'Ver perfil de ' + entry.username"
+                  [attr.tabindex]="entry.username ? 0 : null" [attr.role]="entry.username ? 'button' : null"
+                  [attr.aria-label]="entry.username ? 'Ver perfil de ' + entry.username : null"
                   (pointerenter)="onRowEnter($event)"
                   (click)="openPlayerProfile(entry.username)"
                   (keydown.enter)="openPlayerProfile(entry.username)">
@@ -156,7 +157,7 @@
                 <span class="hs-rank">{{ rankLabel(i) }}</span>
                 <div class="av">{{ entry.username?.charAt(0)?.toUpperCase() }}<img *ngIf="avatarOf(entry) as src" [src]="src" alt="" loading="lazy" (error)="onAvatarError($event)" /></div>
                 <span class="hs-name">
-                  <span class="js-scramble" [attr.data-text]="entry.username">{{ entry.username }}</span>
+                  <span class="js-scramble" [attr.data-text]="entry.username">{{ entry.username || '—' }}</span>
                   <i class="on-dot" *ngIf="isOnline(entry)" role="img" [attr.aria-label]="'ativo agora' | t" [attr.title]="'ativo agora' | t"></i>
                   <span class="you" *ngIf="isCurrentUser(entry.userId)">{{ "VOCÊ" | t }}</span>
                 </span>
@@ -205,7 +206,7 @@
               <div class="feed-av">{{ match.username?.charAt(0)?.toUpperCase() }}<img *ngIf="avatarOf(match) as src" [src]="src" alt="" loading="lazy" (error)="onAvatarError($event)" /></div>
               <div class="hist-main">
                 <span class="hist-game">{{ match.gameName || 'jogo desconhecido' }}</span>
-                <button class="hist-user" type="button" (click)="openPlayerProfile(match.username, $event)">{{ match.username }}</button>
+                <button class="hist-user" type="button" (click)="openPlayerProfile(match.username, $event)" [disabled]="!match.username">{{ match.username || '—' }}</button>
               </div>
               <div class="hist-side">
                 <span class="hist-time">{{ formatTime(match.durationSeconds) }}</span>
@@ -285,6 +286,16 @@
             <div class="mp-stat"><b>{{ pp.totalMatches }}</b><small>{{ "partidas" | t }}</small></div>
             <div class="mp-stat"><b>{{ pp.totalGames }}</b><small>{{ "jogos" | t }}</small></div>
           </div>
+
+          @let featured = publicFeaturedGames();
+          @if (featured.length) {
+            <section class="mp-sec">
+              <h3 class="mp-label"><span>{{ "Jogos em destaque" | t }}</span></h3>
+              @for (game of featured; track game.gameId) {
+                <div class="mp-match"><span class="mp-mname">{{ game.gameName }}</span></div>
+              }
+            </section>
+          }
 
           <!-- jogos (agrupados) -->
           <section class="mp-sec">

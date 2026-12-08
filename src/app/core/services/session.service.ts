@@ -2,6 +2,11 @@ import { Injectable } from '@angular/core'
 import { HttpClient, HttpHeaders } from '@angular/common/http'
 import { environment } from '../../../environments/environments'
 
+export interface HistoryPublication {
+  visibility: 'public' | 'private'
+  featured: boolean
+}
+
 @Injectable({ providedIn: 'root' })
 export class SessionService {
   private api = environment.apiUrl
@@ -23,5 +28,15 @@ export class SessionService {
 
   getHistory() {
     return this.http.get(`${this.api}/sessions/history`, { headers: this.headers })
+  }
+
+  updateHistorySession(id: number, changes: Partial<HistoryPublication>) {
+    return this.http.patch<{ success: boolean; data: { session: HistoryPublication & { id: number } } }>(
+      `${this.api}/sessions/history/${id}`, changes, { headers: this.headers },
+    )
+  }
+
+  deleteHistorySession(id: number) {
+    return this.http.delete<{ success: boolean }>(`${this.api}/sessions/history/${id}`, { headers: this.headers })
   }
 }

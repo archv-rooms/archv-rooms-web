@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environments';
+import { AuthService } from './auth.service';
 
 export interface Plan {
   id: number;
@@ -48,9 +49,20 @@ interface UpdateNameResponse {
   message: string;
 }
 
+export interface AdminUserSettings {
+  id: number;
+  totalPlayedSeconds: number;
+  activePlanId: number | null;
+  status: 'active' | 'suspended';
+  revision: string;
+}
+
+export type AdminUserSettingsChanges = Partial<Pick<AdminUserSettings, 'totalPlayedSeconds' | 'activePlanId' | 'status'>>;
+
 @Injectable({ providedIn: 'root' })
 export class UserService {
   private http = inject(HttpClient);
+  private auth = inject(AuthService);
   private apiUrl = environment.apiUrl;
 
   private getAuthHeaders(): HttpHeaders {
@@ -76,11 +88,14 @@ export class UserService {
 
   // PATCH /user/name
   updateName(name: string): Observable<UpdateNameResponse> {
+    const sessionToken = this.auth.getToken();
     return this.http.patch<UpdateNameResponse>(
       `${this.apiUrl}/user/name`,
       { name },
       { headers: this.getJsonHeaders() }
-    );
+    ).pipe(tap(response => {
+      if (response.success) this.auth.updateCachedDisplayName(response.data.name, sessionToken);
+    }));
   }
 
   // PATCH /user/avatar-url
@@ -108,6 +123,18 @@ export class UserService {
     return this.http.get<any>(
       `${this.apiUrl}/admin/users`,
       { headers: this.getAuthHeaders() }
+    );
+  }
+
+  getAdminUserSettings(id: number) {
+    return this.http.get<{ success: boolean; data: AdminUserSettings }>(
+      `${this.apiUrl}/admin/users/${id}/management`, { headers: this.getAuthHeaders() },
+    );
+  }
+
+  updateAdminUserSettings(id: number, data: AdminUserSettingsChanges & { reason: string; revision: string }) {
+    return this.http.patch<{ success: boolean; data: { user: AdminUserSettings; auditId: string } }>(
+      `${this.apiUrl}/admin/users/${id}/management`, data, { headers: this.getJsonHeaders() },
     );
   }
 
