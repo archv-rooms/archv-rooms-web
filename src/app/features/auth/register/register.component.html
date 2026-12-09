@@ -1,4 +1,4 @@
-<div class="auth">
+<div class="auth auth--reverse">
 
   <aside class="aside">
     <a class="back" routerLink="/"><span class="arr" aria-hidden="true">←</span> {{ "HOME" | t }}</a>
@@ -111,7 +111,7 @@
         {{ "ENTRAR COM GOOGLE" | t }}
       </button>
 
-      <p class="foot">{{ "Já tem conta?" | t }} <a href="/login" class="link link--strong" (click)="pixel.link($event, '/login')">{{ "Entrar" | t }}</a></p>
+      <p class="foot">{{ "Já tem conta?" | t }} <a routerLink="/login" class="link link--strong">{{ "Entrar" | t }}</a></p>
 
     </section>
   </main>

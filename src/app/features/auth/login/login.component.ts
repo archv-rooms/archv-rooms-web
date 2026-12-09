@@ -5,7 +5,6 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../../core/services/auth.service';
-import { PixelTransitionService } from '../../../core/services/pixel-transition.service';
 import { environment } from '../../../../environments/environments';
 
 @Component({
@@ -22,7 +21,6 @@ export class LoginComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private http = inject(HttpClient);
-  readonly pixel = inject(PixelTransitionService);
 
   loginForm: FormGroup = this.fb.group({
     identifier: ['', [Validators.required]],

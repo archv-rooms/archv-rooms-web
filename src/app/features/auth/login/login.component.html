@@ -33,7 +33,7 @@
         <div class="field">
           <div class="label-row">
             <label class="label" for="password">{{ "Senha" | t }}</label>
-            <a href="/forgot" class="link" (click)="pixel.link($event, '/forgot')">{{ "Esqueci a senha" | t }}</a>
+            <a routerLink="/forgot" class="link">{{ "Esqueci a senha" | t }}</a>
           </div>
           <div class="input-wrap" [class.invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
             <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" class="input" placeholder="" autocomplete="current-password" required [attr.aria-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" [attr.aria-describedby]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched ? 'login-password-error' : null">
@@ -73,7 +73,7 @@
         {{ "ENTRAR COM GOOGLE" | t }}
       </button>
 
-      <p class="foot">{{ "Novo por aqui?" | t }} <a href="/register" class="link link--strong" (click)="pixel.link($event, '/register')">{{ "Criar conta" | t }}</a></p>
+      <p class="foot">{{ "Novo por aqui?" | t }} <a routerLink="/register" class="link link--strong">{{ "Criar conta" | t }}</a></p>
 
     </section>
   </main>
