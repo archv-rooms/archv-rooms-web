@@ -399,4 +399,47 @@
       </ng-container>
     </div>
   </main>
+
+  <!-- MODAL: CORTAR AVATAR -->
+  <div class="crop-overlay" *ngIf="cropFile" (click)="cancelCrop()">
+    <div class="crop-modal" role="dialog" aria-modal="true" aria-labelledby="crop-title" (click)="$event.stopPropagation()">
+      <h3 class="crop-title" id="crop-title">{{ "Ajustar avatar" | t }}</h3>
+
+      <div class="crop-stage">
+        <image-cropper
+          [imageFile]="cropFile"
+          [maintainAspectRatio]="true"
+          [aspectRatio]="1"
+          [resizeToWidth]="512"
+          [onlyScaleDown]="true"
+          [transform]="cropTransform"
+          [backgroundColor]="'#ffffff'"
+          format="jpeg"
+          (imageCropped)="onImageCropped($event)"
+          (loadImageFailed)="onCropLoadFailed()"
+        ></image-cropper>
+      </div>
+
+      <div class="crop-zoom">
+        <span class="crop-zoom-lbl">{{ "zoom" | t }}</span>
+        <input
+          type="range"
+          min="1"
+          max="3"
+          step="0.01"
+          [value]="cropZoom"
+          [attr.aria-label]="&quot;Zoom&quot; | t"
+          (input)="setCropZoom(+$any($event.target).value)"
+        />
+      </div>
+
+      <p class="crop-hint">{{ "Arraste para posicionar. A imagem final fica com 512×512." | t }}</p>
+
+      <div class="crop-actions">
+        <button class="px-btn" (click)="cancelCrop()">{{ "Cancelar" | t }}</button>
+        <button class="px-btn px-btn--main" (click)="applyCrop()" [disabled]="!croppedBlob">{{ "▶ Aplicar" | t }}</button>
+      </div>
+    </div>
+  </div>
+
 </div>

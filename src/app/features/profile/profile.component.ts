@@ -2,10 +2,12 @@ import { SupportLinkComponent } from '../../shared/components/support-link/suppo
 import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { PreferencesBarSettingComponent } from '../../shared/components/site-preferences/preferences-bar-setting.component';
+import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';
 import { Component, OnInit, AfterViewInit, inject, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { ImageCropperComponent, ImageCroppedEvent, ImageTransform } from 'ngx-image-cropper';
 import { AuthService } from '../../core/services/auth.service';
 import { UserService, UserProfile, Subscription } from '../../core/services/user.service';
 import { AccountAvatarService } from '../../core/services/account-avatar.service';
@@ -23,7 +25,7 @@ type Tab = 'overview' | 'settings' | 'payments';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, ReactiveFormsModule, RevealDirective, CountUpDirective, DisplayNameFieldDirective, PreferencesBarSettingComponent, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
+  imports: [TranslatePipe, CommonModule, FormsModule, ReactiveFormsModule, RevealDirective, CountUpDirective, DisplayNameFieldDirective, PreferencesBarSettingComponent, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent, ImageCropperComponent],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
 })
@@ -73,6 +75,12 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   avatarSuccess   = '';
   avatarError     = '';
 
+  // ── Corte do avatar ──
+  cropFile: File | null = null;
+  croppedBlob: Blob | null = null;
+  cropZoom = 1;
+  cropTransform: ImageTransform = { scale: 1 };
+
   pwSuccess = false;
   pwError   = '';
 
@@ -121,6 +129,11 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   @HostListener('document:keydown.escape')
   closeMenu(): void {
     this.menuOpen = false;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.cropFile) this.cancelCrop();
   }
 
   // ── Dados ──
@@ -190,9 +203,58 @@ export class ProfileComponent implements OnInit, AfterViewInit {
     });
   }
 
+  // ── Avatar: escolher → cortar → enviar ──
   onAvatarFileChange(event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0];
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = ''; // permite escolher o mesmo arquivo de novo depois
     if (!file || this.uploadingAvatar) return;
+
+    this.avatarError   = '';
+    this.avatarSuccess = '';
+
+    if (!file.type.startsWith('image/')) {
+      this.avatarError = 'Escolha um arquivo de imagem.';
+      return;
+    }
+
+    this.croppedBlob   = null;
+    this.cropZoom      = 1;
+    this.cropTransform = { scale: 1 };
+    this.cropFile      = file; // abre o modal
+  }
+
+  onImageCropped(event: ImageCroppedEvent): void {
+    this.croppedBlob = event.blob ?? null;
+  }
+
+  onCropLoadFailed(): void {
+    this.cropFile    = null;
+    this.croppedBlob = null;
+    this.avatarError = 'Não foi possível abrir essa imagem.';
+    this.cdr.detectChanges();
+  }
+
+  setCropZoom(value: number): void {
+    this.cropZoom      = value;
+    this.cropTransform = { scale: value };
+  }
+
+  cancelCrop(): void {
+    this.cropFile    = null;
+    this.croppedBlob = null;
+  }
+
+  applyCrop(): void {
+    if (!this.croppedBlob) return;
+    const blob = this.croppedBlob;
+    const file = new File([blob], 'avatar.jpg', { type: blob.type || 'image/jpeg' });
+    this.cancelCrop();
+    this.uploadAvatarFile(file);
+  }
+
+  private uploadAvatarFile(file: File): void {
+    if (this.uploadingAvatar) return;
     const token = this.authService.getToken();
     this.uploadingAvatar = true;
     this.avatarError     = '';
@@ -360,4 +422,3 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   }
 
 }
-import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';
