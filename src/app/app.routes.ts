@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { AuthGuard } from './core/guards/auth.guard';
 import { adminGuard } from './core/guards/admin.guard';
-import { onboardingGuard } from './core/guards/onboarding.guard';
 import { GuestGuard } from './core/guards/guest.guard';
 
 export const routes: Routes = [
@@ -17,8 +16,8 @@ export const routes: Routes = [
   },
   {
     path: 'onboarding',
-    canActivate: [AuthGuard, onboardingGuard],
-    loadComponent: () => import('./features/onboarding/onboarding-page.component').then(m => m.OnboardingPageComponent)
+    redirectTo: 'home',
+    pathMatch: 'full'
   },
   {
     path: 'admin',
@@ -106,9 +105,9 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/google-callback/google-callback.component').then(m => m.GoogleCallbackComponent)
   },
   {
-  path: 'auth/set-username',
-  canActivate: [AuthGuard],
-  loadComponent: () => import('./features/auth/set-username/set-username.component').then(m => m.SetUsernameComponent)
+    path: 'auth/set-username',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./features/auth/set-username/set-username.component').then(m => m.SetUsernameComponent)
   },
   {
     path: 'history',
@@ -134,9 +133,9 @@ export const routes: Routes = [
     loadComponent: () => import('./features/leaderboard/leaderboard.component').then(m => m.LeaderboardComponent)
   },
   {
-  path: 'notifications',
-  canActivate: [AuthGuard],
-  loadComponent: () => import('./features/notifications/notifications.component').then(m => m.NotificationsComponent)
+    path: 'notifications',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./features/notifications/notifications.component').then(m => m.NotificationsComponent)
   },
   {
     path: 'multiplayer',
