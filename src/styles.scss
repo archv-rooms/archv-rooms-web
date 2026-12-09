@@ -150,22 +150,22 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-// ── Transição login ↔ cadastro (painel roxo desliza em passos 8-bit) ──
+// ── Transição login ↔ cadastro: só o painel roxo desliza, suave ──
 ::view-transition-group(auth-aside) {
-  animation-duration: .72s;
-  animation-timing-function: steps(9, end);
+  animation-duration: .45s;
+  animation-timing-function: cubic-bezier(.65, 0, .35, 1);
 }
 ::view-transition-old(auth-aside),
 ::view-transition-new(auth-aside) {
-  animation-duration: .72s;
-  animation-timing-function: steps(9, end);
+  animation: none;       // sem fade extra, só o movimento
   mix-blend-mode: normal;
+  height: 100%;
 }
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: .72s;
-  animation-timing-function: steps(6, end);
-}
+// o resto da página troca na hora, sem animar a tela inteira
+::view-transition-group(root) { animation: none; }
+::view-transition-old(root)   { display: none; }
+::view-transition-new(root)   { animation: none; }
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
