@@ -38,7 +38,6 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
 // ── Lado esquerdo ──
 .aside {
   position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 40px 48px;
-  view-transition-name: auth-aside; // é ele que desliza entre as telas
   background-color: var(--appearance-panel, $panel);
   background-image:
     radial-gradient(circle at 15% 105%, color-mix(in srgb, var(--appearance-primary, $v) 40%, transparent), transparent 55%),
@@ -46,6 +45,8 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
   background-size: auto, 28px 28px;
   border-right: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 15%, transparent);
 }
+// o painel só desliza entre login/cadastro/esqueci (na íris da landing ele vai junto com a tela)
+:host-context(.vt-auth) .aside { view-transition-name: auth-aside; }
 
 // Botão HOME: maior, com fundo sólido, seta animada e efeito de "apertar"
 .back {
@@ -81,7 +82,7 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
 // cartucho: cai e depois flutua (só transform)
 .cart {
   width: 112px; margin-top: 8px; animation: drop .7s steps(7, end) .2s both;
-  img { display: block; width: 100%; height: auto; animation: float 4.5s ease-in-out .9s infinite; }
+  img, svg { display: block; width: 100%; height: auto; animation: float 4.5s ease-in-out .9s infinite; }
 }
 
 .panel { display: grid; place-items: center; padding: 32px 24px; }
@@ -89,7 +90,7 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
 .card {
   width: 100%; max-width: 420px; padding: 36px 32px 28px;
   background: var(--appearance-panel, $panel); border: 3px solid #fff; box-shadow: 8px 8px 0 $v-deep;
-  animation: cardIn .35s steps(4, end) .3s both; // "carimbo" quando o painel termina de passar
+  animation: cardIn .35s steps(4, end) .3s both; // "carimbo" quando a tela abre
 }
 .card--wide { max-width: 480px; }
 .card-head { margin-bottom: 28px; }
