@@ -414,6 +414,7 @@
           [onlyScaleDown]="true"
           [transform]="cropTransform"
           [backgroundColor]="'#ffffff'"
+          [alignImage]="'center'"
           format="jpeg"
           (imageCropped)="onImageCropped($event)"
           (loadImageFailed)="onCropLoadFailed()"
