@@ -98,7 +98,7 @@
 
     <div class="scroll-body">
 
-      <!-- CABEÇALHO -->
+      <!-- CABEÇALHO (mesmo tamanho do Placar) -->
       <section class="dn-wrap dn-head">
         <p class="dn-kicker"><span class="dn-led"></span>{{ "SUPPORT" | t }}</p>
         <h1 class="dn-title">{{ "Apoie o" | t }} <span class="dn-hl">{{ "projeto" | t }}</span></h1>
@@ -106,6 +106,17 @@
           {{ "O archv.rooms é independente e feito com cuidado. Se você curte o que estamos construindo, qualquer valor ajuda a manter o acervo no ar." | t }}
         </p>
       </section>
+
+      <!-- FAIXA (igual à do filtro no Placar) -->
+      <div class="toolbar">
+        <div class="dn-wrap toolbar-in">
+          <ul class="dn-stats">
+            <li><b>{{ "Pix" | t }}</b> {{ "pagamento instantâneo" | t }}</li>
+            <li><b>R$ 1</b> {{ "valor mínimo" | t }}</li>
+            <li><b>{{ "E-mail" | t }}</b> {{ "confirmação do pagamento" | t }}</li>
+          </ul>
+        </div>
+      </div>
 
       <!-- FORMULÁRIO -->
       <section class="dn-wrap dn-body">
