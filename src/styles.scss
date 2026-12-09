@@ -152,15 +152,15 @@ h1, h2, h3, h4, h5, h6 {
 
 // ── Transições entre páginas (View Transitions) ──
 
-// padrão (resto do site): troca na hora, sem animar
-@property --vt-h { syntax: '<length>'; inherits: false; initial-value: 0px; }
-
-html.vt-iris::view-transition-old(root) { animation: none; }
-html.vt-iris::view-transition-new(root) {
-  mask-image: repeating-linear-gradient(to bottom, #000 0 var(--vt-h), transparent var(--vt-h) 48px);
-  animation: vt-blinds .5s cubic-bezier(.65, 0, .35, 1) both;
+html.vt-iris::view-transition { background: #000; }
+html.vt-iris::view-transition-old(root) { animation: vt-crt-off .35s ease-in both; }
+html.vt-iris::view-transition-new(root) { animation: vt-crt-on .35s ease-out .35s both; }
+@keyframes vt-crt-off {
+  60%  { transform: scaleY(.005); filter: brightness(3); }
+  100% { transform: scale(0, .005); filter: brightness(3); }
 }
-@keyframes vt-blinds {
-  from { --vt-h: 0px; }
-  to   { --vt-h: 48px; }
+@keyframes vt-crt-on {
+  0%   { transform: scale(0, .005); filter: brightness(3); }
+  40%  { transform: scaleY(.005); filter: brightness(3); }
+  100% { transform: none; filter: none; }
 }
