@@ -153,38 +153,14 @@ h1, h2, h3, h4, h5, h6 {
 // ── Transições entre páginas (View Transitions) ──
 
 // padrão (resto do site): troca na hora, sem animar
-::view-transition-group(root) { animation: none; }
-::view-transition-old(root),
-::view-transition-new(root) { animation: none; }
+@property --vt-h { syntax: '<length>'; inherits: false; initial-value: 0px; }
 
-// landing ↔ auth: TV de tubo desligando e ligando
-html.vt-iris::view-transition { background: #000; }
-html.vt-iris::view-transition-old(root) { animation: vt-crt-off .35s ease-in both; }
-html.vt-iris::view-transition-new(root) { animation: vt-crt-on .35s ease-out .35s both; }
-@keyframes vt-crt-off {
-  60%  { transform: scaleY(.005); filter: brightness(3); }
-  100% { transform: scale(0, .005); filter: brightness(3); }
+html.vt-iris::view-transition-old(root) { animation: none; }
+html.vt-iris::view-transition-new(root) {
+  mask-image: repeating-linear-gradient(to bottom, #000 0 var(--vt-h), transparent var(--vt-h) 48px);
+  animation: vt-blinds .5s cubic-bezier(.65, 0, .35, 1) both;
 }
-@keyframes vt-crt-on {
-  0%   { transform: scale(0, .005); filter: brightness(3); }
-  40%  { transform: scaleY(.005); filter: brightness(3); }
-  100% { transform: none; filter: none; }
-}
-
-// login ↔ cadastro ↔ esqueci: só o painel roxo desliza
-::view-transition-group(auth-aside) {
-  animation-duration: .45s;
-  animation-timing-function: cubic-bezier(.65, 0, .35, 1);
-}
-::view-transition-old(auth-aside),
-::view-transition-new(auth-aside) {
-  animation: none;
-  mix-blend-mode: normal;
-  height: 100%;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) { animation: none !important; }
+@keyframes vt-blinds {
+  from { --vt-h: 0px; }
+  to   { --vt-h: 48px; }
 }
