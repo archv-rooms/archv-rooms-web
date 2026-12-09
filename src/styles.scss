@@ -150,40 +150,61 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-// ── Transição login ↔ cadastro: só o painel roxo desliza, suave ──
+// ── Transições entre páginas (View Transitions) ──
+$vt-ease: cubic-bezier(.22, 1, .36, 1); // saída suave, sem tranco no final
+
+// fundo da página: fade curto em vez de troca seca
+::view-transition-old(root) { animation: vt-fade-out .2s ease-in both; }
+::view-transition-new(root) { animation: vt-fade-in .3s ease-out .1s both; }
+
+// painel roxo login ↔ cadastro ↔ esqueci: só desliza
 ::view-transition-group(auth-aside) {
-  animation-duration: .45s;
+  animation-duration: .5s;
   animation-timing-function: cubic-bezier(.65, 0, .35, 1);
 }
 ::view-transition-old(auth-aside),
 ::view-transition-new(auth-aside) {
-  animation: none;       // sem fade extra, só o movimento
+  animation: none;
   mix-blend-mode: normal;
   height: 100%;
 }
-// vindo da landing (que não tem painel roxo): o painel entra com um fade em passos
-::view-transition-new(auth-aside):only-child {
-  animation: auth-fade-in .3s steps(4, end) both;
-}
-@keyframes auth-fade-in { from { opacity: 0; } }
+// vindo da landing (sem painel): entra com fade + leve zoom
+::view-transition-new(auth-aside):only-child { animation: vt-aside-in .5s $vt-ease both; }
+// voltando pra landing: some rápido
+::view-transition-old(auth-aside):only-child { animation: vt-fade-out .2s ease-in both; }
 
-// ── Transição landing ↔ auth: o card e o cartucho viram os da tela de destino ──
-::view-transition-group(auth-card),
-::view-transition-group(auth-cart) {
-  animation-duration: .4s;
-  animation-timing-function: steps(8, end);   // movimento quadro a quadro, estilo pixel art
+// card landing ↔ auth: a moldura fica sólida e cresce; o conteúdo troca por dentro
+::view-transition-group(auth-card) {
+  animation-duration: .5s;
+  animation-timing-function: $vt-ease;
+  overflow: clip;
+  background: var(--appearance-panel, #12131d);
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+  box-shadow: 8px 8px 0 #4c1d95;
 }
-// evita o "esticar" borrado do card durante o morph
 ::view-transition-old(auth-card),
 ::view-transition-new(auth-card) {
+  width: 100%;
   height: 100%;
-  object-fit: fill;
+  object-fit: none;           // não estica o texto
+  object-position: 50% 0;     // conteúdo preso no topo do card
+  mix-blend-mode: normal;
 }
+::view-transition-old(auth-card) { animation: vt-fade-out .18s ease-in both; }
+::view-transition-new(auth-card) { animation: vt-fade-in .3s ease-out .2s both; }
 
-// o resto da página troca na hora, sem animar a tela inteira
-::view-transition-group(root) { animation: none; }
-::view-transition-old(root)   { display: none; }
-::view-transition-new(root)   { animation: none; }
+// cartucho: voa até o painel com um leve quique
+::view-transition-group(auth-cart) {
+  animation-duration: .6s;
+  animation-timing-function: cubic-bezier(.34, 1.4, .64, 1);
+}
+::view-transition-old(auth-cart) { display: none; }
+::view-transition-new(auth-cart) { animation: none; mix-blend-mode: normal; }
+
+@keyframes vt-fade-in  { from { opacity: 0; } }
+@keyframes vt-fade-out { to   { opacity: 0; } }
+@keyframes vt-aside-in { from { opacity: 0; transform: scale(.97); } }
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
