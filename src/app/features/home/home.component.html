@@ -17,8 +17,7 @@
 
       <button class="nav-btn" [class.active]="isActive('/pricing')" [attr.data-label]="'Planos' | t" [attr.aria-label]="'Planos' | t" (click)="navigate('/pricing')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          <path d="M3 7l4 4 5-6 5 6 4-4-2 11H5L3 7zM5 21h14"/>
         </svg>
       </button>
 
@@ -66,8 +65,10 @@
   <main class="main-content">
 
     <header class="topbar">
+      <app-mobile-navigation />
       <span class="topbar-brand">ARCHV.ROOMS</span>
       <div class="topbar-right">
+        <app-support-link />
 
         <ng-container *ngIf="isLoggedIn">
           <button class="notif-btn" (click)="navigate('/notifications')" [attr.title]="'Notificações' | t" [attr.aria-label]="'Notificações' | t">
@@ -79,7 +80,7 @@
 
           <div class="user-menu">
             <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
-              <span class="user-avatar">{{ userInitial }}</span>
+              <span class="user-avatar" appUserAvatar account [fallback]="userInitial"></span>
               <span class="user-name">{{ userName }}</span>
               <span class="user-caret" [class.open]="menuOpen" aria-hidden="true"></span>
             </button>

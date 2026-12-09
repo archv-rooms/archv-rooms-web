@@ -1,13 +1,16 @@
+import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { SessionService } from '../../core/services/session.service';
+import { HistoryPublication, SessionService } from '../../core/services/session.service';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-history',
   standalone: true,
-  imports: [TranslatePipe, CommonModule],
+  imports: [TranslatePipe, CommonModule, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
   templateUrl: './history.component.html',
   styleUrl: './history.component.scss'
 })
@@ -19,6 +22,8 @@ export class HistoryComponent implements OnInit, OnDestroy {
   sessions: any[] = [];
   loading = true;
   error = false;
+  publicationError = '';
+  readonly pendingSessions = new Set<number>();
 
   userName = '';
   isLoggedIn = false;
@@ -59,12 +64,51 @@ export class HistoryComponent implements OnInit, OnDestroy {
     });
   }
 
+  updatePublication(id: number, changes: Partial<HistoryPublication>): void {
+    if (!this.beginSessionUpdate(id)) return;
+    this.sessionService.updateHistorySession(id, changes).pipe(finalize(() => this.endSessionUpdate(id))).subscribe({
+      next: (response) => {
+        const session = response.data?.session;
+        if (response.success && session?.id === id &&
+          (session.visibility === 'public' || session.visibility === 'private') && typeof session.featured === 'boolean') {
+          this.sessions = this.sessions.map(item => item.id === id ? { ...item, ...session } : item);
+        } else {
+          this.publicationError = 'Não foi possível atualizar o histórico.';
+        }
+      },
+      error: () => { this.publicationError = 'Não foi possível atualizar o histórico.'; },
+    });
+  }
+
+  deleteSession(id: number): void {
+    if (!this.beginSessionUpdate(id)) return;
+    this.sessionService.deleteHistorySession(id).pipe(finalize(() => this.endSessionUpdate(id))).subscribe({
+      next: (response) => {
+        if (response.success) this.sessions = this.sessions.filter(session => session.id !== id);
+        else this.publicationError = 'Não foi possível atualizar o histórico.';
+      },
+      error: () => { this.publicationError = 'Não foi possível atualizar o histórico.'; },
+    });
+  }
+
+  private beginSessionUpdate(id: number): boolean {
+    if (!Number.isInteger(id) || id <= 0 || this.pendingSessions.has(id)) return false;
+    this.publicationError = '';
+    this.pendingSessions.add(id);
+    return true;
+  }
+
+  private endSessionUpdate(id: number): void {
+    this.pendingSessions.delete(id);
+    this.cdr.markForCheck();
+  }
+
   private checkAuth(): void {
     const token = localStorage.getItem('@archv:token');
     this.isLoggedIn = !!token;
     try {
       const user = JSON.parse(localStorage.getItem('@archv:user') || '{}');
-      this.userName = user?.username || user?.name || user?.email || 'USER';
+      this.userName = user?.name?.trim() || 'USER';
       this.isAdmin = user?.role === 'admin';
     } catch {
       this.userName = 'USER';
@@ -158,3 +202,4 @@ export class HistoryComponent implements OnInit, OnDestroy {
     else this.navigate('/library');
   }
 }
+import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';

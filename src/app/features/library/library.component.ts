@@ -1,3 +1,5 @@
+import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, OnInit, ChangeDetectorRef, HostListener, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -51,7 +53,7 @@ function platformOf(consoleName: string): { key: string; label: string } {
 @Component({
   selector: 'app-library',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, RevealDirective, TiltDirective],
+  imports: [TranslatePipe, CommonModule, FormsModule, RevealDirective, TiltDirective, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
   templateUrl: './library.component.html',
   styleUrls: ['./library.component.scss']
 })
@@ -312,3 +314,4 @@ export class LibraryComponent implements OnInit {
 
   onGameClick(game: Game): void { this.router.navigate(['/rooms', game.id]); }
 }
+import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';

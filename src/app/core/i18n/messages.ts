@@ -1,4 +1,20 @@
 export const messages: Record<string, readonly [string, string]> = {
+  "{count} de {max} caracteres": [
+    "{count} of {max} characters",
+    "{count} de {max} caracteres"
+  ],
+  "{name} aceitou seu convite de amizade.": [
+    "{name} accepted your friend request.",
+    "{name} aceptó tu solicitud de amistad."
+  ],
+  "{name} quer ser seu amigo.": [
+    "{name} wants to be your friend.",
+    "{name} quiere agregarte como amigo."
+  ],
+  "Alguém": [
+    "Someone",
+    "Alguien"
+  ],
   "_USERNAME": [
     "_USERNAME",
     "_NOMBRE_DE_USUARIO"
@@ -795,6 +811,14 @@ export const messages: Record<string, readonly [string, string]> = {
     "Donation details",
     "Detalles de la donación"
   ],
+  "Concluir doação": ["Complete donation", "Completar donación"],
+  "QR Code para abrir o pagamento no Mercado Pago": ["QR code to open Mercado Pago checkout", "Código QR para abrir el pago en Mercado Pago"],
+  "Escaneie o QR Code para abrir o checkout do Mercado Pago.": ["Scan the QR code to open Mercado Pago checkout.", "Escanea el código QR para abrir el pago en Mercado Pago."],
+  "A confirmação do pagamento é enviada por e-mail.": ["Payment confirmation is sent by email.", "La confirmación del pago se envía por correo electrónico."],
+  "Abrir pagamento em nova aba": ["Open checkout in a new tab", "Abrir el pago en una nueva pestaña"],
+  "Iniciar outra doação": ["Start another donation", "Iniciar otra donación"],
+  "Depois de iniciar, abra o checkout do Mercado Pago pelo QR Code ou pelo link.": ["After starting, use the QR code or link to open Mercado Pago checkout.", "Después de empezar, usa el código QR o el enlace para abrir el pago en Mercado Pago."],
+  "Confirmação da doação": ["Donation confirmation", "Confirmación de la donación"],
   "Dados pessoais": [
     "Personal details",
     "Datos personales"
@@ -847,6 +871,17 @@ export const messages: Record<string, readonly [string, string]> = {
     "Say hello!",
     "¡Di hola!"
   ],
+  "Conversa": ["Conversation", "Conversación"],
+  "Mover": ["Move", "Mover"],
+  "Desafixar": ["Unpin", "Desfijar"],
+  "Fixar posição": ["Pin position", "Fijar posición"],
+  "Posição padrão": ["Default position", "Posición predeterminada"],
+  "Limpar para mim": ["Clear for me", "Limpiar para mí"],
+  "Limpar esta conversa apenas para você?": ["Clear this conversation only for you?", "¿Limpiar esta conversación solo para ti?"],
+  "Apagar mensagem": ["Delete message", "Eliminar mensaje"],
+  "Não foi possível carregar a conversa.": ["Could not load the conversation.", "No se pudo cargar la conversación."],
+  "Não foi possível apagar a mensagem.": ["Could not delete the message.", "No se pudo eliminar el mensaje."],
+  "Não foi possível limpar a conversa.": ["Could not clear the conversation.", "No se pudo limpiar la conversación."],
   "Digite o valor": [
     "Enter an amount",
     "Ingresa el importe"
@@ -931,6 +966,12 @@ export const messages: Record<string, readonly [string, string]> = {
     "The emulator isn't ready.",
     "El emulador no está listo."
   ],
+  "Ver controles": ["View controls", "Ver controles"],
+  "Controles do jogo": ["Game controls", "Controles del juego"],
+  "Mapeamento padrão do jogador 1. Os botões disponíveis variam conforme o console.": ["Default Player 1 mapping. Available buttons depend on the console.", "Configuración predeterminada del jugador 1. Los botones disponibles dependen de la consola."],
+  "Direção": ["Direction", "Dirección"],
+  "No celular ou tablet, use o direcional e os botões virtuais. Para remapear, abra Controles no menu do emulador.": ["On a phone or tablet, use the virtual directional pad and buttons. To customize them, open Controls in the emulator menu.", "En el teléfono o la tablet, usa la cruceta y los botones virtuales. Para configurar las teclas, abre Controles en el menú del emulador."],
+  "Não exibir novamente antes de jogar": ["Do not show again before playing", "No volver a mostrar antes de jugar"],
   "Emulador: {game}": [
     "Emulator: {game}",
     "Emulador: {game}"
@@ -1175,6 +1216,16 @@ export const messages: Record<string, readonly [string, string]> = {
     "Game history",
     "Historial de juegos"
   ],
+  "Não foi possível atualizar o histórico.": ["Could not update the game history.", "No se pudo actualizar el historial."],
+  "Privado": ["Private", "Privado"],
+  "Público": ["Public", "Público"],
+  "Destaque público": ["Public highlight", "Destacado público"],
+  "Tornar privado": ["Make private", "Hacer privado"],
+  "Mostrar no perfil": ["Show on profile", "Mostrar en el perfil"],
+  "Remover destaque": ["Remove highlight", "Quitar destacado"],
+  "Destacar jogo": ["Highlight game", "Destacar juego"],
+  "Apagar do histórico": ["Delete from history", "Eliminar del historial"],
+  "Jogos em destaque": ["Featured games", "Juegos destacados"],
   "Histórico de pagamentos": [
     "Payment history",
     "Historial de pagos"
@@ -1407,9 +1458,13 @@ export const messages: Record<string, readonly [string, string]> = {
     "My friends",
     "Mis amigos"
   ],
-  "Mínimo 3 caracteres · apenas letras, números e _ · este será seu nome público na plataforma": [
-    "At least 3 characters · letters, numbers and _ only · this is your public name on the platform",
-    "Al menos 3 caracteres · solo letras, números y _ · será tu nombre público en la plataforma"
+  "Mínimo 3 caracteres · apenas letras, números e _ · aparece no ranking": [
+    "At least 3 characters · letters, numbers and _ only · shown on the leaderboard",
+    "Al menos 3 caracteres · solo letras, números y _ · aparece en la clasificación"
+  ],
+  "Máximo de {max} caracteres": [
+    "Maximum of {max} characters",
+    "Máximo de {max} caracteres"
   ],
   "Mínimo de 3 caracteres": [
     "At least 3 characters",
@@ -1547,10 +1602,34 @@ export const messages: Record<string, readonly [string, string]> = {
     "in total",
     "en total"
   ],
+  "Nome de exibição": [
+    "Display name",
+    "Nombre visible"
+  ],
   "Nome": [
     "Name",
     "Nombre"
   ],
+  "Nome indisponível": [
+    "Name unavailable",
+    "Nombre no disponible"
+  ],
+  "Editar dados do usuário": ["Edit account data", "Editar datos de la cuenta"],
+  "Horas jogadas": ["Hours played", "Horas jugadas"],
+  "Plano ativo": ["Active plan", "Plan activo"],
+  "Sem plano": ["No plan", "Sin plan"],
+  "Status da conta": ["Account status", "Estado de la cuenta"],
+  "Ativa": ["Active", "Activa"],
+  "Suspensa": ["Suspended", "Suspendida"],
+  "Motivo para auditoria": ["Audit reason", "Motivo para la auditoría"],
+  "Edite as outras opções enquanto a lista de planos estiver indisponível.": ["Other settings can still be edited while the plan list is unavailable.", "Puedes editar los otros datos mientras la lista de planes no esté disponible."],
+  "Não foi possível carregar os dados da conta.": ["Could not load the account data.", "No se pudieron cargar los datos de la cuenta."],
+  "Informe uma quantidade válida de horas.": ["Enter a valid number of hours.", "Introduce una cantidad válida de horas."],
+  "Nenhuma alteração foi informada.": ["No changes were made.", "No se indicaron cambios."],
+  "Confirmar alteração de plano ou status desta conta?": ["Confirm the plan or status change for this account?", "¿Confirmas el cambio de plan o estado de esta cuenta?"],
+  "Não foi possível confirmar a alteração e a auditoria.": ["Could not confirm the change and its audit record.", "No se pudo confirmar el cambio y su auditoría."],
+  "Os dados mudaram. Reabra a edição para atualizar.": ["The data changed. Open the editor again to reload it.", "Los datos cambiaron. Vuelve a abrir el editor para actualizarlos."],
+  "Alteração registrada para auditoria.": ["Change recorded for audit.", "Cambio registrado para auditoría."],
   "NOME": [
     "NAME",
     "NOMBRE"

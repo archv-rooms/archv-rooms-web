@@ -138,9 +138,7 @@ button { font-family: inherit; }
 .avatar {
   position: relative; flex-shrink: 0; width: 168px; height: 168px; aspect-ratio: 1; display: grid; place-items: center; overflow: visible;
   background: var(--appearance-primary, $v); border: 3px solid #fff; box-shadow: 8px 8px 0 $v-deep; transform: rotate(-2deg);
-  // a foto sai do fluxo do grid: sem isso, uma foto vertical estica a linha e o avatar passa de 168px
-  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-  > span { font-family: $big; font-size: 80px; line-height: 1; color: #fff; text-shadow: 4px 4px 0 $v-deep; }
+  > span { display: grid; place-items: center; position: absolute; inset: 0; font-family: $big; font-size: 80px; line-height: 1; color: #fff; text-shadow: 4px 4px 0 $v-deep; }
 }
 .avatar-dot { position: absolute; right: -10px; bottom: -10px; z-index: 1; width: 22px; height: 22px; background: #fff; border: 3px solid $bg; animation: blink 1.6s steps(2) infinite; }
 
@@ -149,7 +147,6 @@ button { font-family: inherit; }
 .pf-badge { padding: 7px 10px; font-family: $px; font-size: 9px; color: var(--appearance-accent, $v-hi); border: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 50%, transparent); &--on { color: $bg; background: #fff; border-color: #fff; } }
 .pf-since { font-size: 12px; color: var(--appearance-muted, $dim); }
 .pf-name { font-size: clamp(48px, 6vw, 88px); line-height: .92; letter-spacing: 1px; color: var(--appearance-text, $paper); text-shadow: 4px 4px 0 $v-deep; word-break: break-word; }
-.pf-handle { margin-top: 10px; font-size: 15px; font-weight: 600; color: var(--appearance-accent, $v-hi); }
 .pf-email { margin-top: 4px; font-size: 13px; color: var(--appearance-muted, $dim); }
 .pf-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 26px; }
 
@@ -209,13 +206,15 @@ button { font-family: inherit; }
 .form { display: flex; flex-direction: column; gap: 18px; }
 .field {
   display: flex; flex-direction: column; gap: 8px;
-  > span { font-family: $px; font-size: 8px; line-height: 1.5; color: var(--appearance-muted, $dim); text-transform: uppercase; }
+  > span, > label { font-family: $px; font-size: 8px; line-height: 1.5; color: var(--appearance-muted, $dim); text-transform: uppercase; }
   input, textarea {
     width: 100%; padding: 12px 14px; font-family: 'Sora', sans-serif; font-size: 14px; color: var(--appearance-text, $paper); background: var(--appearance-panel, $panel); border: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 30%, transparent); outline: none; transition: border-color .2s, box-shadow .2s;
     &::placeholder { color: var(--appearance-muted, $dim); }
     &:focus { border-color: #fff; box-shadow: 4px 4px 0 $v-deep; }
     &:disabled { opacity: .5; }
   }
+  input[aria-invalid='true'] { border-color: var(--appearance-error, #fb7185); }
+  .name-count { font-size: 12px; color: var(--appearance-muted, $muted); }
   textarea { resize: vertical; min-height: 84px; }
   .file { padding: 8px; font-size: 12px; color: var(--appearance-muted, $muted); cursor: pointer; &::file-selector-button { margin-right: 12px; padding: 8px 12px; font-family: $px; font-size: 8px; color: #fff; background: var(--appearance-primary, $v); border: 2px solid #fff; cursor: pointer; } }
 }
@@ -284,7 +283,7 @@ button { font-family: inherit; }
 
 // ── Responsivo ──
 @media (max-width: 1000px) {
-  .ov-grid, .set-grid { grid-template-columns: 1fr; }
+  .ov-grid, .set-grid { grid-template-columns: minmax(0, 1fr); }
   .prefs { grid-template-columns: 1fr; .pref:nth-last-child(2) { border-bottom: 1px dashed color-mix(in srgb, var(--appearance-accent, $v-hi) 20%, transparent); } }
 }
 @media (max-width: 768px) {
@@ -304,6 +303,8 @@ button { font-family: inherit; }
   .topbar-brand { font-size: 8px; }
   .user-name { display: none; }
   .user-chip { padding-right: 8px; }
+  .pf-email, .feed-txt { overflow-wrap: anywhere; }
+  .field input, .field textarea { font-size: 16px; }
   .footer-inner { flex-direction: column; align-items: flex-start; }
   .card { padding: 18px; }
 }

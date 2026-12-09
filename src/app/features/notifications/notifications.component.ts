@@ -1,3 +1,5 @@
+import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, inject, OnInit, OnDestroy, signal, computed, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -8,7 +10,7 @@ import { FriendService } from '../../core/services/friend.service';
 @Component({
   selector: 'app-notifications',
   standalone: true,
-  imports: [TranslatePipe, CommonModule],
+  imports: [TranslatePipe, CommonModule, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
   templateUrl: './notifications.component.html',
   styleUrls: ['./notifications.component.scss']
 })
@@ -86,7 +88,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
     this.isLoggedIn = !!token;
     try {
       const user = JSON.parse(localStorage.getItem('@archv:user') || '{}');
-      this.userName = user?.username || user?.name || '';
+      this.userName = user?.name?.trim() || 'Player 1';
       this.isAdmin = user?.role === 'admin';
     } catch {
       this.userName = '';
@@ -256,3 +258,4 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   trackById = (_: number, item: any) => item?.id;
   trackGroup = (_: number, g: { label: string }) => g.label;
 }
+import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';

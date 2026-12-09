@@ -11,11 +11,14 @@ import { gsap } from 'gsap';
 import { Flip } from 'gsap/Flip';
 import { LeaderboardService } from '../../core/services/leaderboard.service';
 import { FriendService } from '../../core/services/friend.service';
+import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';
+import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 
 @Component({
   selector: 'app-leaderboard',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
   templateUrl: './leaderboard.component.html',
   styleUrls: ['./leaderboard.component.scss']
 })
@@ -104,6 +107,11 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   showProfileModal = signal(false);
   showMatches = signal(false);   // "últimas partidas" começa recolhido
   friendRequestStatus = signal<'idle' | 'loading' | 'sent' | 'error'>('idle');
+
+  readonly publicFeaturedGames = computed(() => {
+    const games = this.playerProfile()?.featuredGames;
+    return Array.isArray(games) ? games.filter(game => game?.visibility === 'public') : [];
+  });
 
   /** partidas do jogador agrupadas por jogo: quantidade, maior partida e tempo total */
   playerGames = computed(() => {
@@ -196,7 +204,7 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
       const token = localStorage.getItem('@archv:token');
       const user = JSON.parse(localStorage.getItem('@archv:user') || '{}');
       this.isLoggedIn = !!token;
-      this.userName = user?.username || user?.name || '';
+      this.userName = user?.name?.trim() || 'Player 1';
       this.isAdmin = user?.role === 'admin';
       this.currentUser = user;
       this.meId.set(this.isLoggedIn && user?.id != null ? user.id : null);
@@ -622,7 +630,7 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   }
 
   // ── Modal do jogador ──
-  openPlayerProfile(username: string, event?: Event): void {
+  openPlayerProfile(username: string | null, event?: Event): void {
     if (event) event.stopPropagation();
     if (!username) return;
     this.showProfileModal.set(true);
@@ -632,7 +640,7 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     this.friendRequestStatus.set('idle');
     this.leaderboardService.getPlayerProfile(username).subscribe({
       next: (res) => {
-        this.playerProfile.set(res.success ? res.data : null);
+        this.playerProfile.set(res.success && res.data ? { ...res.data, username: res.data.username || username } : null);
         this.isLoadingProfile.set(false);
       },
       error: () => {
