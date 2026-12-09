@@ -25,67 +25,51 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
   background: var(--appearance-base, $bg); color: var(--appearance-text, $paper); font-family: 'Sora', system-ui, sans-serif;
 }
 
-// Cadastro e esqueci a senha: painel roxo do lado direito, formulário do lado esquerdo
+// Cadastro: painel roxo do lado direito, formulário do lado esquerdo
 .auth--reverse {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
-  .aside { order: 2; &::after { right: auto; left: 0; } }
+  .aside {
+    order: 2; border-right: 0;
+    border-left: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 15%, transparent);
+  }
   .panel { order: 1; }
 }
 
 // ── Lado esquerdo ──
 .aside {
-  position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 40px 48px;
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 40px 48px;
   view-transition-name: auth-aside; // é ele que desliza entre as telas
   background-color: var(--appearance-panel, $panel);
-  // "chão" em 3 degraus chapados, sem degradê borrado
-  background-image: linear-gradient(to top,
-    color-mix(in srgb, var(--appearance-primary, $v) 38%, transparent) 0 36px,
-    color-mix(in srgb, var(--appearance-primary, $v) 22%, transparent) 36px 72px,
-    color-mix(in srgb, var(--appearance-primary, $v) 10%, transparent) 72px 108px,
-    transparent 108px);
-
-  // borda de quadradinhos no lugar da linha lisa
-  &::after {
-    content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 6px; pointer-events: none; opacity: .55;
-    background: repeating-linear-gradient(to bottom, var(--appearance-accent, $v-hi) 0 6px, transparent 6px 12px);
-  }
+  background-image:
+    radial-gradient(circle at 15% 105%, color-mix(in srgb, var(--appearance-primary, $v) 40%, transparent), transparent 55%),
+    radial-gradient(circle, rgba(#fff, .07) 1px, transparent 1.6px);
+  background-size: auto, 28px 28px;
+  border-right: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 15%, transparent);
 }
 
 .back {
-  align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px 0 0; cursor: pointer;
-  font-family: $px; font-size: 9px; letter-spacing: 1px; text-decoration: none;
-  color: var(--appearance-text, $paper); background: var(--appearance-base, $bg);
-  border: 2px solid var(--appearance-accent, $v-hi); box-shadow: 4px 4px 0 $v-deep;
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: pointer;
+  font-family: $px; font-size: 8px; color: var(--appearance-text, $paper); background: transparent; border: 2px solid var(--appearance-accent, $v-hi); box-shadow: 3px 3px 0 $v-deep;
   transition: transform .12s, box-shadow .12s;
-  .arr {
-    align-self: stretch; display: grid; place-items: center; width: 40px; margin-right: 14px; font-size: 12px;
-    color: #fff; background: var(--appearance-primary, $v); border-right: 2px solid var(--appearance-accent, $v-hi);
-    transition: width .15s steps(3, end);
-  }
-  &:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 $v-deep; .arr { width: 48px; } }
-  &:active { transform: translate(4px, 4px); box-shadow: none; }
+  .arr { display: inline-block; transition: transform .15s; }
+  &:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 $v-deep; .arr { transform: translateX(-3px); } }
+  &:active { transform: translate(3px, 3px); box-shadow: none; }
   &:focus-visible { outline: 3px dashed #fff; outline-offset: 3px; }
 }
 
 .aside-body { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
-.brand {
-  font-family: $px; font-size: 9px; letter-spacing: 1px; padding: 7px 10px;
-  color: var(--appearance-text, $paper); background: $v-deep;
-}
+.brand { font-family: $px; font-size: 10px; letter-spacing: 1px; color: var(--appearance-muted, $muted); }
 .aside-title {
   font-family: $big; font-weight: 400; text-transform: uppercase; font-size: clamp(64px, 7.4vw, 118px); line-height: .9; letter-spacing: 1px;
-  color: var(--appearance-text, $paper);
-  text-shadow: 4px 4px 0 $v-deep, 8px 8px 0 color-mix(in srgb, $v-deep 45%, transparent);
-  margin: 0;
-  animation: typeIn .4s steps(14, end) .25s both; // título se revela em passos
+  color: var(--appearance-text, $paper); text-shadow: 4px 4px 0 $v-deep; margin: 0;
+  animation: typeIn .6s steps(14, end) .3s both; // título se revela em passos
   .cursor { color: var(--appearance-accent, $v-hi); animation: blink 1s steps(2) infinite; }
 }
 
-// cartucho com sombra no chão, balançando em degraus
+// cartucho: cai e depois flutua (só transform)
 .cart {
-  width: 112px; margin-top: 8px;
-  img, svg { display: block; width: 100%; height: auto; animation: float 1.6s steps(1, end) .6s infinite; }
-  &::after { content: ''; display: block; height: 8px; margin-top: 14px; background: rgba(#000, .55); }
+  width: 112px; margin-top: 8px; animation: drop .7s steps(7, end) .2s both;
+  img { display: block; width: 100%; height: auto; animation: float 4.5s ease-in-out .9s infinite; }
 }
 
 .panel { display: grid; place-items: center; padding: 32px 24px; }
@@ -112,7 +96,11 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
   > .field--half { grid-column: auto; } // nome e username = meia linha
 }
 
-.field { display: flex; flex-direction: column; gap: 7px; min-width: 0; animation: none; }
+.field { display: flex; flex-direction: column; gap: 7px; min-width: 0; animation: rise .45s $ease both; }
+.field:nth-child(1) { animation-delay: .38s; }
+.field:nth-child(2) { animation-delay: .44s; }
+.field:nth-child(3) { animation-delay: .50s; }
+.field:nth-child(4) { animation-delay: .56s; }
 
 .label { font-family: $big; font-size: 21px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--appearance-accent, $v-hi); line-height: 1; }
 .label-row { display: flex; align-items: baseline; justify-content: space-between; }
@@ -192,7 +180,8 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
   to   { clip-path: inset(-10px -10px -10px -10px); }
 }
 @keyframes rise   { from { opacity: 0; transform: translateY(12px); } }
-@keyframes float  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes drop   { from { opacity: 0; transform: translateY(-50px); } }
+@keyframes float  { 50% { transform: translateY(-10px); } }
 @keyframes blink  { 50% { opacity: 0; } }
 
 // ── Responsivo ──
@@ -202,8 +191,7 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
     padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
     padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
   }
-  .aside { flex-direction: row; align-items: center; justify-content: space-between; padding: 16px 20px; border-right: 0; border-bottom: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 15%, transparent); background-image: none; }
-  .aside::after { display: none; }
+  .aside { flex-direction: row; align-items: center; justify-content: space-between; padding: 16px 20px; border-right: 0; border-bottom: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 15%, transparent); }
   .auth--reverse .aside { order: 0; border-left: 0; border-bottom: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 15%, transparent); }
   .auth--reverse .panel { order: 0; }
   .aside-title, .cart { display: none; }
