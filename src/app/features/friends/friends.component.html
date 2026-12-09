@@ -43,6 +43,12 @@
          <rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4M8 10v4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/>
         </svg>
       </button>
+      
+      <button class="nav-btn" [class.active]="isActive('/multiplayer')" data-label="Multiplayer" aria-label="Multiplayer" *ngIf="isLoggedIn" (click)="navigate('/multiplayer')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+         <rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4M8 10v4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/>
+        </svg>
+      </button>
      
       <button class="nav-btn" [class.active]="isActive('/leaderboard')" data-label="Placar" aria-label="Placar" (click)="navigate('/leaderboard')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/></svg>
