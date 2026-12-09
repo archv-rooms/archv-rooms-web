@@ -154,6 +154,7 @@
                   [class.me]="isCurrentUser(entry.userId)"
                   [class.bump]="isBumped(entry)"
                   [style.--i]="i % 14"
+                  [style.--pct]="(ranking()[0]?.totalSeconds ? (entry.totalSeconds / ranking()[0].totalSeconds * 100) : 0) + '%'"
                   [attr.tabindex]="entry.username ? 0 : null" [attr.role]="entry.username ? 'button' : null"
                   [attr.aria-label]="entry.username ? 'Ver perfil de ' + entry.username : null"
                   (pointerenter)="onRowEnter($event)"
@@ -169,6 +170,7 @@
                 </span>
                 <span class="hs-dots" aria-hidden="true"></span>
                 <span class="hs-time" [class.js-count]="i < 3" [attr.data-to]="entry.totalSeconds">{{ formatTime(entry.totalSeconds) }}</span>
+                <span class="hs-bar" aria-hidden="true"></span>
               </li>
             </ol>
 

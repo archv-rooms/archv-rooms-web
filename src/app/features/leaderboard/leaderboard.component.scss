@@ -163,7 +163,17 @@ button { font-family: inherit; }
 .card-title { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; padding-bottom: 12px; font-size: 32px; line-height: 1; color: var(--appearance-text, $paper); text-shadow: 2px 2px 0 $v-deep; border-bottom: 2px dashed color-mix(in srgb, var(--appearance-accent, $v-hi) 25%, transparent); small { font-family: 'Sora', sans-serif; font-size: 12px; color: var(--appearance-muted, $dim); text-shadow: none; text-transform: none; } }
 
 // ══ RANKING: tela de recordes ══
-.card--rank.is-refreshing .hs-list { opacity: .5; pointer-events: none; }
+.card--rank {
+  position: relative;
+  &.is-refreshing .hs-list { opacity: .5; pointer-events: none; }
+
+  // scanlines sutis de monitor CRT no fundo do card
+  &::before {
+    content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(#fff, .028) 0 1px, transparent 1px 4px);
+  }
+  > * { position: relative; z-index: 1; }
+}
 
 .hs-head {
   display: flex; align-items: center; gap: 14px; padding: 0 16px 10px 32px;
@@ -177,7 +187,7 @@ button { font-family: inherit; }
 .hs-row {
   --fg: var(--appearance-text, #{$paper});
   --acc: var(--appearance-accent, #{$v-hi});
-  position: relative; display: flex; align-items: center; gap: 14px; padding: 8px 16px 8px 32px; cursor: pointer; outline: none;
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; padding: 9px 16px 11px 32px; cursor: pointer; outline: none;
   color: var(--fg); background: var(--appearance-panel, $panel);
   border: 2px solid color-mix(in srgb, var(--appearance-accent, #{$v-hi}) 16%, transparent);
   animation: rowIn .4s steps(5) backwards; animation-delay: calc(var(--i, 0) * 45ms + 200ms);
@@ -191,6 +201,7 @@ button { font-family: inherit; }
     .hs-cursor { opacity: 1; animation: blink .6s steps(2) infinite; }
     .av { border-color: var(--appearance-primary, $v); }
     .you { color: #fff; background: var(--appearance-primary, $v); }
+    .hs-bar { opacity: .85; }
   }
   &:active { background: $v-hi; border-color: $v-hi; }
   &:focus-visible { outline: 2px dashed #fff; outline-offset: 3px; }
@@ -207,28 +218,51 @@ button { font-family: inherit; }
   }
 }
 
+// barra de tempo relativa ao 1º lugar (fica colada na borda de baixo da linha)
+.hs-bar {
+  position: absolute; left: 0; bottom: 0; height: 4px; width: var(--pct, 0%);
+  background: var(--acc); opacity: .5; pointer-events: none;
+  animation: barIn .7s steps(10) backwards; animation-delay: calc(var(--i, 0) * 45ms + 450ms);
+  transition: opacity .1s steps(2);
+}
+
 // top 3
-.hs-row--top { padding-top: 12px; padding-bottom: 12px; box-shadow: 4px 4px 0 $v-deep; }
+.hs-row--top { padding-top: 14px; padding-bottom: 16px; box-shadow: 4px 4px 0 $v-deep; .hs-bar { height: 6px; opacity: .9; } }
+
 .hs-row--1 {
   --acc: #fff;
-  background: var(--appearance-primary, $v); border: 3px solid #fff; box-shadow: 6px 6px 0 $v-deep;
-  .hs-rank { padding: 6px 6px 5px; color: #fff; background: $ink; }
-  .av { width: 64px; height: 64px; font-size: 32px; border-width: 3px; }
-  .hs-name { font-size: 42px; }
-  .hs-time { font-size: 42px; }
+  padding-top: 20px; padding-bottom: 22px;
+  background: var(--appearance-primary, $v); border: 3px solid #fff; border-left-width: 10px; box-shadow: 6px 6px 0 $v-deep;
+  .hs-rank { padding: 8px 6px 4px; color: #fff; background: $ink; }
+  .av { width: 68px; height: 68px; font-size: 34px; border-width: 3px; }
+  .hs-name { font-size: 46px; }
+  .hs-time { font-size: 46px; }
+  .hs-bar { height: 8px; }
+
+  // brilho que percorre a linha do 1º lugar
+  &::before {
+    content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: linear-gradient(110deg, transparent 38%, rgba(#fff, .28) 50%, transparent 62%);
+    transform: translateX(-130%); animation: hlSweep 4.2s ease-in-out 1.8s infinite;
+  }
+  > * { position: relative; z-index: 1; }
+  > .hs-bar, > .hs-cursor { position: absolute; }
 }
 .hs-row--2, .hs-row--3 {
   background: color-mix(in srgb, var(--appearance-primary, #{$v}) 22%, var(--appearance-panel, #{$panel}));
-  border-color: var(--appearance-accent, $v-hi);
-  .av { width: 48px; height: 48px; font-size: 24px; }
+  border-color: var(--appearance-accent, $v-hi); border-left-width: 8px;
+  .av { width: 50px; height: 50px; font-size: 25px; }
   .hs-name { font-size: 32px; }
   .hs-time { font-size: 32px; }
+  .hs-rank { padding: 6px 4px 3px; border: 2px solid var(--acc); }
 }
-.hs-row--3 { margin-bottom: 14px; }
+.hs-row--2 { border-left-color: $v-hi; }
+.hs-row--3 { margin-bottom: 14px; border-left-color: $v; }
 
 .hs-cursor { position: absolute; left: 11px; top: 50%; translate: 0 -50%; font-size: 11px; color: var(--fg); opacity: 0; }
+.hs-row--top .hs-cursor { left: 8px; }
 .hs-rank { width: 52px; flex-shrink: 0; font-family: $px; font-size: 10px; line-height: 1; text-align: center; color: var(--acc); }
-.hs-row--top .hs-rank { font-size: 11px; }
+.hs-row--top .hs-rank { width: 60px; font-family: $big; font-size: 30px; line-height: .9; letter-spacing: 1px; }
 
 .av { position: relative; overflow: hidden; width: 38px; height: 38px; flex-shrink: 0; display: grid; place-items: center; font-family: $big; font-size: 22px; color: #fff; background: var(--appearance-primary, $v); border: 2px solid #fff; box-shadow: 2px 2px 0 $v-deep; }
 
@@ -471,6 +505,7 @@ button { font-family: inherit; }
 @keyframes bumpFlash { from { opacity: .55; } to { opacity: 0; } }
 @keyframes newFlash  { from { opacity: .4; }  to { opacity: 0; } }
 @keyframes stamp    { from { opacity: 0; transform: scale(1.6); } }
+@keyframes barIn    { from { width: 0; } }
 
 // ── Responsivo ──
 @media (max-width: 1000px) {
@@ -488,6 +523,7 @@ button { font-family: inherit; }
   .hs-head { padding-left: 26px; }
   .hs-cursor { left: 8px; }
   .hs-rank, .hs-head span:nth-child(1) { width: 40px; font-size: 8px; }
+  .hs-row--top .hs-rank { width: 46px; font-size: 24px; }
   .hs-row--1 { .av { width: 48px; height: 48px; font-size: 24px; } .hs-name, .hs-time { font-size: 30px; } }
   .hs-row--2, .hs-row--3 { .av { width: 40px; height: 40px; } .hs-name, .hs-time { font-size: 26px; } }
   .me-dock { bottom: 70px; }
