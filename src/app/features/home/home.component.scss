@@ -388,15 +388,3 @@ button { font-family: inherit; }
   .menu-item:hover .menu-arrow, .menu-item:focus-visible .menu-arrow { opacity: 1; }
 }
 
-// ── Reforma: mais compacto, mesma identidade ──
-.section { padding: 72px 28px 24px; }
-.cta-section { padding: 72px 28px 72px; }
-
-.rh--compact {
-  min-height: 0;
-  .rh-grid { padding-top: 36px; padding-bottom: 0; }
-  .rh-title { font-size: clamp(44px, 5.2vw, 80px); }
-  .menu-name, .menu-num { font-size: clamp(32px, 3.4vw, 44px); }
-}
-
-.cf-actions { gap: 14px; }

@@ -106,7 +106,7 @@
     <div class="scroll-body">
 
       <!-- HERO -->
-      <section class="rh" [class.rh--compact]="isLoggedIn">
+      <section class="rh">
         <div class="rh-grid">
 
           <div class="rh-copy">
@@ -121,8 +121,8 @@
               <button class="px-btn px-btn--main" (click)="onInitializeLink()">
                 {{ isLoggedIn ? ("Abrir biblioteca" | t) : ("Começar grátis" | t) }}
               </button>
-              <button class="px-btn" (click)="navigate(isLoggedIn ? '/multiplayer' : '/library')">
-                {{ isLoggedIn ? ("Entrar numa sala" | t) : ("Ver catálogo" | t) }}
+              <button class="px-btn" (click)="navigate(isLoggedIn ? '/pricing' : '/library')">
+                {{ isLoggedIn ? ("Ver planos" | t) : ("Ver catálogo" | t) }}
               </button>
             </div>
           </div>
@@ -182,17 +182,11 @@
 
           <div class="cf-info">
             <ng-container *ngFor="let g of coverCurrentList; trackBy: trackGame">
-              <div class="cf-tags">
-                <span class="cf-badge">{{ g.console }}</span>
-                <span class="cf-count">{{ pad(coverRealIndex + 1) }}/{{ pad(coverTotal) }}</span>
-              </div>
               <h3 class="cf-title">{{ g.title }}</h3>
             </ng-container>
 
             <div class="cf-actions">
-              <button class="px-btn" (click)="coverPrev()" aria-label="Anterior">&#9664;</button>
               <button class="px-btn px-btn--main px-btn--xl" (click)="coverCurrent && onGameClick(coverCurrent)">{{ "Jogar" | t }}</button>
-              <button class="px-btn" (click)="coverNext()" aria-label="Próximo">&#9654;</button>
             </div>
           </div>
 
@@ -201,8 +195,8 @@
         <p class="section-hint" *ngIf="!loadingGames && gamesError">{{ "falha ao carregar acervo." | t }}</p>
       </section>
 
-      <!-- COMO FUNCIONA (só visitante) -->
-      <section class="section" *ngIf="!isLoggedIn">
+      <!-- COMO FUNCIONA -->
+      <section class="section">
         <div class="section-header" appReveal>
           <h2 class="section-title">{{ "Do clique ao jogo" | t }}</h2>
         </div>
@@ -252,8 +246,8 @@
       <section class="cta-section">
         <div class="cta-inner" appReveal>
           <h2 class="cta-title">{{ "Tem sala aberta." | t }}</h2>
-          <button class="px-btn px-btn--light" (click)="isLoggedIn ? navigate('/multiplayer') : onInitializeLink()">
-            {{ isLoggedIn ? ("Ver salas" | t) : ("Começar grátis" | t) }}
+          <button class="px-btn px-btn--light" (click)="onInitializeLink()">
+            {{ isLoggedIn ? ("Abrir biblioteca" | t) : ("Começar grátis" | t) }}
           </button>
         </div>
       </section>
