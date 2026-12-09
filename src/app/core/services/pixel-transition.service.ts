@@ -1,103 +1,133 @@
-import { Injectable, NgZone, inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const FILTER_ID = 'archv-pixelate';
+
+// raio do bloco em cada passo (0 = nítido). Bloco final = 2 * raio + 1 pixels
+const STEPS = [0, 1, 2, 4, 7, 11, 16];
+const STEP_MS = 55;
 
 @Injectable({ providedIn: 'root' })
 export class PixelTransitionService {
   private readonly router = inject(Router);
-  private readonly zone = inject(NgZone);
   private busy = false;
+
+  private flood?: SVGElement;
+  private comp?: SVGElement;
+  private morph?: SVGElement;
 
   /** Use no (click) de um <a href>. Ctrl/Cmd/botão do meio continuam abrindo em nova aba. */
   link(event: MouseEvent, url: string): void {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    this.go(url);
+    void this.go(url);
   }
 
-  go(url: string): void {
+  async go(url: string): Promise<void> {
     if (this.busy) return;
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      void this.router.navigateByUrl(url);
-      return;
-    }
-
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       void this.router.navigateByUrl(url);
       return;
     }
 
     this.busy = true;
+    this.setup();
+    document.body.style.pointerEvents = 'none';
 
-    const w = document.documentElement.clientWidth;
-    const h = window.innerHeight;
-    const size = Math.max(32, Math.round(Math.min(w, h) / 16));
-    const cols = Math.ceil(w / size);
-    const rows = Math.ceil(h / size);
-    const total = cols * rows;
-
-    canvas.width = w;
-    canvas.height = h;
-    canvas.setAttribute('aria-hidden', 'true');
-    canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:99999;pointer-events:all;';
-    document.body.appendChild(canvas);
-
-    // cores do tema, com roxo e branco como reserva
-    const css = getComputedStyle(document.documentElement);
-    const primary = css.getPropertyValue('--appearance-primary').trim() || '#8b5cf6';
-    const accent = css.getPropertyValue('--appearance-accent').trim() || '#c4b5fd';
-    const palette = [primary, primary, primary, '#4c1d95', '#4c1d95', accent, '#ffffff'];
-    const colors = Array.from({ length: total }, () => palette[Math.floor(Math.random() * palette.length)]);
-
-    // ordem: aleatória, com uma leve varredura da diagonal de cima pra baixo
-    const order = Array.from({ length: total }, (_, i) => ({
-      i,
-      k: Math.random() * 0.55 + (((i % cols) + Math.floor(i / cols)) / (cols + rows)) * 0.45,
-    }))
-      .sort((a, b) => a.k - b.k)
-      .map(o => o.i);
-
-    const paint = (i: number) => {
-      ctx.fillStyle = colors[i];
-      ctx.fillRect((i % cols) * size, Math.floor(i / cols) * size, size, size);
-    };
-    const erase = (i: number) => {
-      ctx.clearRect((i % cols) * size, Math.floor(i / cols) * size, size, size);
-    };
-
-    // 12 passos por varredura: dá o ritmo "steps()" de 8-bit
-    const sweep = (fn: (cell: number) => void) =>
-      new Promise<void>(resolve => {
-        const DURATION = 520;
-        const STEPS = 12;
-        const start = performance.now();
-        let done = 0;
-        const frame = (now: number) => {
-          const p = Math.min(1, (now - start) / DURATION);
-          const q = Math.floor(p * STEPS) / STEPS;
-          const target = p >= 1 ? total : Math.floor(q * total);
-          while (done < target) fn(order[done++]);
-          if (p < 1) requestAnimationFrame(frame);
-          else resolve();
-        };
-        requestAnimationFrame(frame);
-      });
-
-    this.zone.runOutsideAngular(async () => {
-      try {
-        await sweep(paint); // cobre a tela
-        try {
-          await this.zone.run(() => this.router.navigateByUrl(url)); // troca a página por baixo
-        } catch { /* mesmo com erro, descobre a tela */ }
-        await new Promise(r => setTimeout(r, 120)); // deixa a tela nova montar
-        await sweep(erase); // revela
-      } finally {
-        canvas.remove();
-        this.busy = false;
+    try {
+      // a tela vai virando blocões
+      for (const r of STEPS.slice(1)) {
+        this.apply(r);
+        await this.wait(STEP_MS);
       }
-    });
+
+      // no mosaico máximo, a página troca por baixo
+      try {
+        await this.router.navigateByUrl(url);
+      } catch { /* mesmo com erro, volta a ficar nítida */ }
+      await this.wait(90);
+
+      // a tela nova vai ficando nítida
+      for (const r of [...STEPS].reverse().slice(1)) {
+        this.apply(r);
+        await this.wait(STEP_MS);
+      }
+    } finally {
+      this.apply(0);
+      document.body.style.pointerEvents = '';
+      this.busy = false;
+    }
+  }
+
+  // ── filtro SVG de pixelização (criado uma vez) ──
+  private setup(): void {
+    if (document.getElementById(FILTER_ID)) {
+      this.flood = document.getElementById(`${FILTER_ID}-flood`) as unknown as SVGElement;
+      this.comp = document.getElementById(`${FILTER_ID}-comp`) as unknown as SVGElement;
+      this.morph = document.getElementById(`${FILTER_ID}-morph`) as unknown as SVGElement;
+      return;
+    }
+
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('width', '0');
+    svg.setAttribute('height', '0');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;';
+
+    const filter = document.createElementNS(SVG_NS, 'filter');
+    filter.setAttribute('id', FILTER_ID);
+    filter.setAttribute('x', '0');
+    filter.setAttribute('y', '0');
+    filter.setAttribute('width', '100%');
+    filter.setAttribute('height', '100%');
+    filter.setAttribute('color-interpolation-filters', 'sRGB');
+
+    const flood = document.createElementNS(SVG_NS, 'feFlood');
+    flood.setAttribute('id', `${FILTER_ID}-flood`);
+    flood.setAttribute('width', '1');
+    flood.setAttribute('height', '1');
+
+    const comp = document.createElementNS(SVG_NS, 'feComposite');
+    comp.setAttribute('id', `${FILTER_ID}-comp`);
+
+    const tile = document.createElementNS(SVG_NS, 'feTile');
+    tile.setAttribute('result', 'grid');
+
+    const pick = document.createElementNS(SVG_NS, 'feComposite');
+    pick.setAttribute('in', 'SourceGraphic');
+    pick.setAttribute('in2', 'grid');
+    pick.setAttribute('operator', 'in');
+
+    const morph = document.createElementNS(SVG_NS, 'feMorphology');
+    morph.setAttribute('id', `${FILTER_ID}-morph`);
+    morph.setAttribute('operator', 'dilate');
+
+    filter.append(flood, comp, tile, pick, morph);
+    svg.appendChild(filter);
+    document.body.appendChild(svg);
+
+    this.flood = flood;
+    this.comp = comp;
+    this.morph = morph;
+  }
+
+  private apply(r: number): void {
+    if (r <= 0 || !this.flood || !this.comp || !this.morph) {
+      document.body.style.filter = '';
+      return;
+    }
+    const size = 2 * r + 1;
+    this.flood.setAttribute('x', String(r));
+    this.flood.setAttribute('y', String(r));
+    this.comp.setAttribute('width', String(size));
+    this.comp.setAttribute('height', String(size));
+    this.morph.setAttribute('radius', String(r));
+    document.body.style.filter = `url(#${FILTER_ID})`;
+  }
+
+  private wait(ms: number): Promise<void> {
+    return new Promise(resolve => setTimeout(resolve, ms));
   }
 }
