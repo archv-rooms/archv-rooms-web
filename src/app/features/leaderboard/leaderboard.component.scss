@@ -251,6 +251,9 @@ button { font-family: inherit; }
 // ── Fotos de perfil ──
 .av img, .feed-av img, .mp-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 
+// foto clicável (abre o zoom)
+.av.is-zoomable { cursor: zoom-in; }
+
 // ── Sua posição ──
 .me-dock {
   position: sticky; bottom: 82px; z-index: 8; width: 100%; margin-top: 22px; display: flex; align-items: center; gap: 16px; padding: 12px 16px; text-align: left; cursor: pointer;
@@ -341,7 +344,15 @@ button { font-family: inherit; }
   background: var(--appearance-panel, $panel);
   border-bottom: 2px solid color-mix(in srgb, var(--appearance-accent, #{$v-hi}) 22%, transparent);
 }
-.mp-av { position: relative; flex-shrink: 0; width: 88px; height: 88px; display: grid; place-items: center; font-family: $big; font-size: 50px; color: #fff; background: var(--appearance-primary, $v); border: 3px solid #fff; box-shadow: 5px 5px 0 $v-deep; }
+.mp-av {
+  position: relative; overflow: hidden; flex-shrink: 0; width: 88px; height: 88px; display: grid; place-items: center; font-family: $big; font-size: 50px; color: #fff;
+  background: var(--appearance-primary, $v); border: 3px solid #fff; box-shadow: 5px 5px 0 $v-deep;
+  cursor: zoom-in; transition: transform .12s, box-shadow .12s;
+  &:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 $v-deep; }
+  &:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 2px 2px 0 $v-deep; }
+  &:focus-visible { outline: 3px dashed #fff; outline-offset: 4px; }
+  &:disabled { cursor: default; }
+}
 .mp-who { flex: 1; min-width: 0; }
 .mp-name { font-size: 44px; line-height: .95; color: var(--appearance-text, $paper); word-break: break-word; }
 .mp-meta { margin-top: 6px; font-size: 12px; line-height: 1.5; color: var(--appearance-muted, $dim); b { color: var(--appearance-accent, $v-hi); font-weight: 600; } &:first-of-type { margin-top: 10px; } }
@@ -419,6 +430,22 @@ button { font-family: inherit; }
 // única divisória tracejada do modal: antes da ação
 .mp-actions { display: flex; padding-top: 22px; border-top: 2px dashed color-mix(in srgb, var(--appearance-accent, #{$v-hi}) 25%, transparent); .px-btn { flex: 1; } }
 
+// ══ ZOOM DA FOTO (lightbox) ══
+.lightbox {
+  position: fixed; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out;
+  background: rgba($bg, .92); animation: fadeIn .15s ease;
+}
+.lightbox-box {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 100%; cursor: default;
+  animation: popIn .25s $ease both;
+}
+.lightbox-img {
+  display: block; max-width: min(90vw, 760px); max-height: 76vh; width: auto; height: auto; object-fit: contain;
+  background: var(--appearance-panel, $panel); border: 3px solid #fff; box-shadow: 10px 10px 0 $v-deep;
+}
+.lightbox-x { position: absolute; top: -14px; right: -14px; z-index: 2; background: var(--appearance-panel, $panel); }
+.lightbox-cap { font-family: $big; font-size: 32px; line-height: 1; text-transform: uppercase; color: #fff; text-shadow: 2px 2px 0 $v-deep; }
+
 // ── Keyframes ──
 @keyframes blink    { 50% { opacity: 0; } }
 @keyframes riseIn   { from { opacity: 0; transform: translateY(18px); } }
@@ -473,6 +500,8 @@ button { font-family: inherit; }
   .mp-stat b { font-size: 26px; }
   .mp-mdate { display: none; }
   .me-time { display: none; }
+  .lightbox-x { top: -10px; right: -6px; }
+  .lightbox-cap { font-size: 26px; }
 }
 
 // ── Touch: sem hover, então o botão JOGAR fica sempre visível, abaixo da data ──

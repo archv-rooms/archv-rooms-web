@@ -108,6 +108,9 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   showMatches = signal(false);   // "últimas partidas" começa recolhido
   friendRequestStatus = signal<'idle' | 'loading' | 'sent' | 'error'>('idle');
 
+  // ── Zoom da foto (lightbox) ──
+  avatarZoom = signal<{ src: string; name: string } | null>(null);
+
   readonly publicFeaturedGames = computed(() => {
     const games = this.playerProfile()?.featuredGames;
     return Array.isArray(games) ? games.filter(game => game?.visibility === 'public') : [];
@@ -496,6 +499,17 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     return this.avatarOf(entry);
   }
 
+  // ── Zoom da foto ──
+  openAvatar(src: string, name: string | null | undefined, event?: Event): void {
+    if (event) event.stopPropagation();
+    if (!src) return;
+    this.avatarZoom.set({ src, name: name || '' });
+  }
+
+  closeAvatar(): void {
+    this.avatarZoom.set(null);
+  }
+
   navigateToGame(gameId: number, event?: Event): void {
     if (event) event.stopPropagation();
     if (gameId) this.router.navigate(['/rooms', gameId]);
@@ -654,6 +668,7 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
     this.playerProfile.set(null);
     this.showMatches.set(false);
     this.friendRequestStatus.set('idle');
+    this.avatarZoom.set(null);
   }
 
   toggleMatches(): void {
@@ -674,6 +689,8 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   @HostListener('document:keydown.escape')
   onEscPress(): void {
     this.menuOpen = false;
+    // o zoom fecha primeiro; o modal do jogador continua aberto por baixo
+    if (this.avatarZoom()) { this.closeAvatar(); return; }
     if (this.showProfileModal()) this.closeProfileModal();
   }
 }

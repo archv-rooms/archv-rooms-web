@@ -161,7 +161,7 @@
                   (keydown.enter)="openPlayerProfile(entry.username)">
                 <span class="hs-cursor" aria-hidden="true">▶</span>
                 <span class="hs-rank">{{ rankLabel(i) }}</span>
-                <div class="av">{{ entry.username?.charAt(0)?.toUpperCase() }}<img *ngIf="avatarOf(entry) as src" [src]="src" alt="" loading="lazy" (error)="onAvatarError($event)" /></div>
+                <div class="av" [class.is-zoomable]="avatarOf(entry)" [attr.title]="avatarOf(entry) ? ('Ampliar foto' | t) : null" (click)="openAvatar(avatarOf(entry), entry.username, $event)">{{ entry.username?.charAt(0)?.toUpperCase() }}<img *ngIf="avatarOf(entry) as src" [src]="src" alt="" loading="lazy" (error)="onAvatarError($event)" /></div>
                 <span class="hs-name">
                   <span class="js-scramble" [attr.data-text]="entry.username">{{ entry.username || '—' }}</span>
                   <i class="on-dot" *ngIf="isOnline(entry)" role="img" [attr.aria-label]="'ativo agora' | t" [attr.title]="'ativo agora' | t"></i>
@@ -269,10 +269,14 @@
 
         <!-- identidade -->
         <header class="mp-hero">
-          <div class="mp-av">
+          <button class="mp-av" type="button"
+                  [disabled]="!modalAvatar(pp)"
+                  [attr.aria-label]="'Ampliar foto de ' + pp.username"
+                  [attr.title]="modalAvatar(pp) ? ('Ampliar foto' | t) : null"
+                  (click)="openAvatar(modalAvatar(pp), pp.username, $event)">
             {{ pp.username?.charAt(0)?.toUpperCase() }}
             <img *ngIf="modalAvatar(pp) as src" [src]="src" alt="" (error)="onAvatarError($event)" />
-          </div>
+          </button>
           <div class="mp-who">
             <h2 class="mp-name">{{ pp.username }}</h2>
             <p class="mp-meta">{{ "favorito:" | t }} <b>{{ pp.favoriteGame || '—' }}</b></p>
@@ -375,6 +379,15 @@
       </ng-container>
 
     </div>
+  </div>
+
+  <!-- ZOOM DA FOTO -->
+  <div class="lightbox" *ngIf="avatarZoom() as z" (click)="closeAvatar()">
+    <figure class="lightbox-box" role="dialog" aria-modal="true" [attr.aria-label]="z.name" (click)="$event.stopPropagation()">
+      <button class="ic lightbox-x" type="button" (click)="closeAvatar()" [attr.aria-label]="&quot;Fechar&quot; | t">✕</button>
+      <img class="lightbox-img" [src]="z.src" [alt]="z.name" />
+      <figcaption class="lightbox-cap" *ngIf="z.name">{{ z.name }}</figcaption>
+    </figure>
   </div>
 
 </div>
