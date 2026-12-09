@@ -1,7 +1,4 @@
-import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
-import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
-import { TranslatePipe } from '../../core/i18n/translate.pipe';
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener, NgZone, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -9,7 +6,10 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../../environments/environments';
 import { AuthService } from '../../core/services/auth.service';
 import { NotificationService } from '../../core/services/notification.service';
-import { RevealDirective } from '../../shared/scroll-fx.directive';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
+import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';
 
 interface Game {
   id: number;
@@ -33,10 +33,31 @@ interface PlatformsResponse {
   };
 }
 
+interface NavItem {
+  path: string;
+  label: string;
+  icon: string; // atributo "d" do <path>
+  auth?: boolean;
+  admin?: boolean;
+}
+
+const NAV: NavItem[] = [
+  { path: '/home',        label: 'Home',        icon: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z' },
+  { path: '/library',     label: 'Biblioteca',  icon: 'M3 6h18M3 10h18M3 14h12M3 18h8' },
+  { path: '/pricing',     label: 'Planos',      icon: 'M3 7l4 4 5-6 5 6 4-4-2 11H5L3 7zM5 21h14' },
+  { path: '/donate',      label: 'Apoiar',      icon: 'M12 21C12 21 3 14.5 3 8.5a4.5 4.5 0 0 1 9-0.5 4.5 4.5 0 0 1 9 .5c0 6-9 12.5-9 12.5z' },
+  { path: '/profile',     label: 'Perfil',      auth: true, icon: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 20c0-4 3.6-7 8-7s8 3 8 7' },
+  { path: '/friends',     label: 'Amigos',      auth: true, icon: 'M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85' },
+  { path: '/multiplayer', label: 'Multiplayer', auth: true, icon: 'M5 6h14a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3zM6 12h4M8 10v4M16 10.5v1M18 12.5v1' },
+  { path: '/leaderboard', label: 'Leaderboard', auth: true, icon: 'M3 20h18M8 20V10m4 10V4m4 16v-6' },
+  { path: '/history',     label: 'Histórico',   auth: true, icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 3' },
+  { path: '/admin',       label: 'Admin',       admin: true, icon: 'M12 2l3 7h7l-6 4.5 2.3 7L12 17l-6.3 3.5L8 13 2 8.5h7z' }
+];
+
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, RevealDirective, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
+  imports: [TranslatePipe, CommonModule, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss']
 })
@@ -46,7 +67,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   userName = '';
   isAdmin = false;
   unreadCount = 0;
-
   menuOpen = false;
 
   games: Game[] = [];
@@ -55,49 +75,22 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   platforms: Platform[] = [];
   totalGames = 0;
-
-  // ── Hero: menu de consoles ──
   heroPlats: Platform[] = [];
   platformsFailed = false;
-
-  // ── Estante (cover flow 3D, em loop) ──
-  coverBase: Game[] = [];   // jogos reais
-  coverGames: Game[] = [];  // lista usada no carrossel (repete se forem poucos)
-  coverJump: boolean[] = []; // capas que acabaram de dar a volta (sem animação)
-  coverDragging = false;
-  private _coverPos = 0;
-  private coverPrevOff: number[] = [];
-  private coverStartX = 0;
-  private coverStartPos = 0;
-  private coverLastX = 0;
-  private coverLastT = 0;
-  private coverVel = 0;
-  private coverMoved = false;
-  private coverWheelT = 0;
-  private readonly coverStep = 170;
-  private readonly coverMin = 12; // mínimo de capas para o loop ficar suave
-  private stageEl?: HTMLElement;
-  private stageRaf = 0;
-  private renderRaf = 0;
-  private gamesTimer: any;
 
   jumpscareActive = false;
   jumpscareVideoUrl = '/videos/hihi.mp4';
   private jumpscareTimer: any;
   private eggClickCount = 0;
   private eggClickTimer: any;
-
-  @ViewChild('stage') set stageRef(ref: ElementRef<HTMLElement> | undefined) {
-    if (ref) this.bindStage(ref.nativeElement);
-  }
+  private gamesTimer: any;
 
   constructor(
     private router: Router,
     private http: HttpClient,
     private authService: AuthService,
     private cdr: ChangeDetectorRef,
-    private notificationService: NotificationService,
-    private ngZone: NgZone
+    private notificationService: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -109,13 +102,38 @@ export class HomeComponent implements OnInit, OnDestroy {
     clearTimeout(this.jumpscareTimer);
     clearTimeout(this.eggClickTimer);
     clearTimeout(this.gamesTimer);
-    cancelAnimationFrame(this.stageRaf);
-    cancelAnimationFrame(this.renderRaf);
-    window.removeEventListener('pointermove', this.onWinMove);
-    window.removeEventListener('pointerup', this.onWinUp);
-    window.removeEventListener('pointercancel', this.onWinUp);
   }
 
+  // ── Dados derivados ──
+  get navItems(): NavItem[] {
+    return NAV.filter(i => (!i.auth || this.isLoggedIn) && (!i.admin || this.isAdmin));
+  }
+
+  get firstName(): string {
+    return (this.userName || '').trim().split(' ')[0];
+  }
+
+  get userInitial(): string {
+    return (this.userName || '?').trim().charAt(0).toUpperCase();
+  }
+
+  get featured(): Game | undefined {
+    return this.games[0];
+  }
+
+  get shelf(): Game[] {
+    return this.games.slice(0, 24);
+  }
+
+  trackNav = (_: number, i: NavItem) => i.path;
+  trackPlat = (_: number, p: Platform) => p.name;
+  trackGame = (_: number, g: Game) => g.id;
+
+  pad(n: number): string {
+    return String(n).padStart(2, '0');
+  }
+
+  // ── Auth ──
   private checkAuth(): void {
     this.isLoggedIn = this.authService.isAuthenticated();
     this.isAdmin = this.authService.getUserRole() === 'admin';
@@ -124,8 +142,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.userName = this.authService.getUserName();
       const token = this.authService.getToken();
       if (token) {
-        // deixa o hero pintar e animar antes de buscar e montar a estante
-        this.gamesTimer = setTimeout(() => this.loadGames(token), 400);
+        this.gamesTimer = setTimeout(() => this.loadGames(token), 200);
         this.loadUnreadCount();
       }
     }
@@ -146,13 +163,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.isLoggedIn = false;
     this.userName = '';
     this.games = [];
-    this.coverBase = [];
-    this.coverGames = [];
     this.menuOpen = false;
-  }
-
-  get userInitial(): string {
-    return (this.userName || '?').trim().charAt(0).toUpperCase();
   }
 
   toggleMenu(e: Event): void {
@@ -171,6 +182,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.menuOpen = false;
   }
 
+  // ── Dados ──
   private loadPlatforms(): void {
     this.platformsFailed = false;
 
@@ -179,9 +191,7 @@ export class HomeComponent implements OnInit, OnDestroy {
         if (res.success) {
           this.platforms = res.data.platforms;
           this.totalGames = res.data.totalGames;
-
-          const sorted = [...this.platforms].sort((a, b) => b.count - a.count);
-          this.heroPlats = sorted.slice(0, 6);
+          this.heroPlats = [...this.platforms].sort((a, b) => b.count - a.count).slice(0, 6);
         } else {
           this.platformsFailed = true;
         }
@@ -201,18 +211,12 @@ export class HomeComponent implements OnInit, OnDestroy {
 
     const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
 
-    this.http.get<{
-      success: boolean;
-      data: { games: Game[] };
-      message: string;
-    }>(`${environment.apiUrl}/library`, { headers }).subscribe({
+    this.http.get<{ success: boolean; data: { games: Game[] }; message: string }>(
+      `${environment.apiUrl}/library`, { headers }
+    ).subscribe({
       next: (res) => {
-        if (res.success) {
-          this.games = res.data.games;
-          this.setCover(this.games);
-        } else {
-          this.gamesError = res.message;
-        }
+        if (res.success) this.games = res.data.games;
+        else this.gamesError = res.message;
         this.loadingGames = false;
         this.cdr.detectChanges();
       },
@@ -225,273 +229,12 @@ export class HomeComponent implements OnInit, OnDestroy {
     });
   }
 
-  // ── Hero: menu de consoles ──
-  trackPlat = (_: number, p: Platform) => p.name;
-
-  pad(n: number): string {
-    return String(n).padStart(2, '0');
-  }
+  // ── Navegação ──
+  navigate(path: string): void { this.router.navigate([path]); }
 
   openPlatform(p: Platform): void {
     this.router.navigate(['/library'], { queryParams: { console: p.name } });
   }
-
-  // ── Estante: cover flow 3D em loop ──
-  private setCover(list: Game[]): void {
-    this.coverBase = list;
-    let full = list;
-    // Poucos jogos: repete a lista para o loop ficar suave
-    if (list.length > 1 && list.length < this.coverMin) {
-      const reps = Math.ceil(this.coverMin / list.length);
-      full = [];
-      for (let r = 0; r < reps; r++) full = full.concat(list);
-    }
-    this.coverGames = full;
-    this.coverPrevOff = [];
-    this.coverJump = [];
-    this.coverPos = 0;
-  }
-
-  private mod(a: number, n: number): number {
-    return ((a % n) + n) % n;
-  }
-
-  // Posição do carrossel. Ao mudar, descobre quais capas deram a volta
-  // (pulam de um lado para o outro) para elas não "voarem" pela tela.
-  get coverPos(): number {
-    return this._coverPos;
-  }
-
-  set coverPos(v: number) {
-    const old = this._coverPos;
-    const n = this.coverGames.length;
-
-    if (this.coverLoop && n && this.coverPrevOff.length === n) {
-      const jump: boolean[] = [];
-      const prev: number[] = [];
-      for (let i = 0; i < n; i++) {
-        const now = this.offsetAt(i, v);
-        const expected = this.coverPrevOff[i] - (v - old);
-        jump.push(Math.abs(now - expected) > 0.01);
-        prev.push(now);
-      }
-      this.coverJump = jump;
-      this.coverPrevOff = prev;
-    } else {
-      this.coverJump = [];
-      this.coverPrevOff = n ? this.coverGames.map((_, i) => this.offsetAt(i, v)) : [];
-    }
-
-    this._coverPos = v;
-  }
-
-  get coverLoop(): boolean {
-    return this.coverBase.length > 1;
-  }
-
-  get coverTotal(): number {
-    return this.coverBase.length;
-  }
-
-  get coverIndex(): number {
-    const n = this.coverGames.length;
-    if (!n) return 0;
-    if (this.coverLoop) return this.mod(Math.round(this.coverPos), n);
-    return Math.max(0, Math.min(n - 1, Math.round(this.coverPos)));
-  }
-
-  // Posição "real" (sem as cópias), usada no contador
-  get coverRealIndex(): number {
-    const b = this.coverBase.length;
-    return b ? this.coverIndex % b : 0;
-  }
-
-  get coverCurrent(): Game | undefined {
-    return this.coverGames[this.coverIndex];
-  }
-
-  get coverCurrentList(): Game[] {
-    const g = this.coverCurrent;
-    return g ? [g] : [];
-  }
-
-  trackGame = (_: number, g: Game) => g.id;
-  trackIdx = (i: number) => i;
-
-  // Distância da capa i até o centro, para uma posição pos (com volta no loop)
-  private offsetAt(i: number, pos: number): number {
-    const raw = i - pos;
-    if (!this.coverLoop) return raw;
-    const n = this.coverGames.length;
-    return this.mod(raw + n / 2, n) - n / 2;
-  }
-
-  private coverOffset(i: number): number {
-    return this.offsetAt(i, this._coverPos);
-  }
-
-  coverTf(i: number): string {
-    const o = this.coverOffset(i);
-    const a = Math.abs(o);
-    const c = Math.max(-1, Math.min(1, o));
-    const x = a <= 1 ? o * 78 : Math.sign(o) * (78 + (a - 1) * 34);
-    const z = -Math.min(a, 1) * 140 - Math.max(a - 1, 0) * 70;
-    const s = 1 - Math.min(a, 2) * 0.07;
-    return `translateX(${x.toFixed(2)}%) translateZ(${z.toFixed(1)}px) rotateY(${(-c * 52).toFixed(1)}deg) scale(${s.toFixed(3)})`;
-  }
-
-  coverOp(i: number): number {
-    const a = Math.abs(this.coverOffset(i));
-    if (a > 3.2) return 0;
-    if (a > 2.2) return +(3.2 - a).toFixed(2);
-    return 1;
-  }
-
-  coverZ(i: number): number {
-    return 100 - Math.round(Math.abs(this.coverOffset(i)) * 10);
-  }
-
-  // Vai para a posição absoluta t (no loop, não limita)
-  private coverSnap(t: number): void {
-    if (this.coverLoop) {
-      this.coverPos = t;
-    } else {
-      const max = this.coverGames.length - 1;
-      this.coverPos = Math.max(0, Math.min(max, t));
-    }
-  }
-
-  // Vai para a capa i da lista, pelo caminho mais curto
-  coverGo(i: number): void {
-    const n = this.coverGames.length;
-    if (!n) return;
-    if (!this.coverLoop) {
-      this.coverSnap(i);
-      return;
-    }
-    const d = this.mod(i - this.coverIndex + n / 2, n) - n / 2;
-    this.coverPos = Math.round(this.coverPos) + d;
-  }
-
-  coverPrev(): void { this.coverSnap(Math.round(this.coverPos) - 1); }
-  coverNext(): void { this.coverSnap(Math.round(this.coverPos) + 1); }
-
-  onCoverDown(e: PointerEvent): void {
-    if (e.button !== 0) return;
-    this.coverDragging = true;
-    this.coverMoved = false;
-    this.coverStartX = e.clientX;
-    this.coverStartPos = this.coverPos;
-    this.coverLastX = e.clientX;
-    this.coverLastT = e.timeStamp;
-    this.coverVel = 0;
-
-    this.ngZone.runOutsideAngular(() => {
-      window.addEventListener('pointermove', this.onWinMove);
-      window.addEventListener('pointerup', this.onWinUp);
-      window.addEventListener('pointercancel', this.onWinUp);
-    });
-  }
-
-  private onWinMove = (e: PointerEvent): void => {
-    if (!this.coverDragging) return;
-    const dx = e.clientX - this.coverStartX;
-    if (Math.abs(dx) > 6) this.coverMoved = true;
-
-    let p = this.coverStartPos - dx / this.coverStep;
-    if (!this.coverLoop) {
-      const max = this.coverGames.length - 1;
-      if (p < 0) p = p * 0.35;
-      else if (p > max) p = max + (p - max) * 0.35;
-    }
-    this.coverPos = p;
-
-    const dt = e.timeStamp - this.coverLastT;
-    if (dt > 0) this.coverVel = (e.clientX - this.coverLastX) / dt;
-    this.coverLastX = e.clientX;
-    this.coverLastT = e.timeStamp;
-
-    this.queueRender();
-  };
-
-  private onWinUp = (): void => {
-    window.removeEventListener('pointermove', this.onWinMove);
-    window.removeEventListener('pointerup', this.onWinUp);
-    window.removeEventListener('pointercancel', this.onWinUp);
-    if (!this.coverDragging) return;
-
-    this.ngZone.run(() => {
-      this.coverDragging = false;
-      if (this.coverMoved) {
-        const projected = this.coverPos - (this.coverVel * 160) / this.coverStep;
-        this.coverSnap(Math.round(projected));
-      }
-    });
-  };
-
-  private queueRender(): void {
-    if (this.renderRaf) return;
-    this.renderRaf = requestAnimationFrame(() => {
-      this.renderRaf = 0;
-      this.cdr.detectChanges();
-    });
-  }
-
-  onCoverClick(i: number): void {
-    if (this.coverMoved) return;
-    if (i === this.coverIndex) {
-      const g = this.coverGames[i];
-      if (g) this.onGameClick(g);
-    } else {
-      this.coverGo(i);
-    }
-  }
-
-  onCoverWheel(e: WheelEvent): void {
-    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-    e.preventDefault();
-    const now = performance.now();
-    if (now - this.coverWheelT < 220) return;
-    this.coverWheelT = now;
-    this.coverSnap(Math.round(this.coverPos) + (e.deltaX > 0 ? 1 : -1));
-  }
-
-  onCoverKey(e: KeyboardEvent): void {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); this.coverPrev(); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); this.coverNext(); }
-    else if (e.key === 'Enter') {
-      const g = this.coverCurrent;
-      if (g) this.onGameClick(g);
-    }
-  }
-
-  private bindStage(el: HTMLElement): void {
-    if (this.stageEl === el) return;
-    this.stageEl = el;
-
-    let px = 0, py = 0;
-    this.ngZone.runOutsideAngular(() => {
-      el.addEventListener('mousemove', (e: MouseEvent) => {
-        px = e.clientX;
-        py = e.clientY;
-        if (this.stageRaf) return;
-        this.stageRaf = requestAnimationFrame(() => {
-          this.stageRaf = 0;
-          const r = el.getBoundingClientRect();
-          el.style.setProperty('--sx', (((px - r.left) / r.width - 0.5) * 2).toFixed(2));
-          el.style.setProperty('--ty', (((py - r.top) / r.height - 0.5) * 2).toFixed(2));
-        });
-      });
-
-      el.addEventListener('mouseleave', () => {
-        el.style.setProperty('--sx', '0');
-        el.style.setProperty('--ty', '0');
-      });
-    });
-  }
-
-  // ── Navegação ──
-  navigate(path: string): void { this.router.navigate([path]); }
 
   onInitializeLink(): void {
     this.router.navigate([this.isLoggedIn ? '/library' : '/register']);
@@ -500,12 +243,17 @@ export class HomeComponent implements OnInit, OnDestroy {
   onGameClick(game: Game): void { this.router.navigate(['/rooms', game.id]); }
 
   onImgError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    img.src = 'assets/placeholder-game.png';
+    (event.target as HTMLImageElement).src = 'assets/placeholder-game.png';
   }
 
   isActive(path: string): boolean { return this.router.url === path; }
 
+  onNavClick(path: string): void {
+    if (path === '/home') this.onHomeIconClick();
+    else this.navigate(path);
+  }
+
+  // ── Easter egg (3 cliques no Home) ──
   onHomeIconClick(): void {
     this.navigate('/home');
     this.eggClickCount++;
@@ -521,7 +269,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   triggerJumpscare(): void {
     if (this.jumpscareActive) return;
     this.jumpscareActive = true;
-    this.jumpscareTimer = setTimeout(() => { this.dismissJumpscare(); }, 24000);
+    this.jumpscareTimer = setTimeout(() => this.dismissJumpscare(), 24000);
   }
 
   dismissJumpscare(): void {
@@ -529,4 +277,3 @@ export class HomeComponent implements OnInit, OnDestroy {
     clearTimeout(this.jumpscareTimer);
   }
 }
-import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';

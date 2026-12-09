@@ -3,61 +3,14 @@
   <!-- SIDEBAR -->
   <aside class="sidebar">
     <nav class="sidebar-nav">
-
-      <button class="nav-btn" [class.active]="isActive('/home')" [attr.data-label]="'Home' | t" [attr.aria-label]="'Home' | t" (click)="onHomeIconClick()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
-          <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+      <button class="nav-btn" *ngFor="let it of navItems; trackBy: trackNav"
+              [class.active]="isActive(it.path)"
+              [attr.data-label]="it.label | t" [attr.aria-label]="it.label | t"
+              (click)="onNavClick(it.path)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path [attr.d]="it.icon" />
         </svg>
       </button>
-
-      <button class="nav-btn" [class.active]="isActive('/library')" [attr.data-label]="'Biblioteca' | t" [attr.aria-label]="'Biblioteca' | t" (click)="navigate('/library')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M3 10h18M3 14h12M3 18h8"/></svg>
-      </button>
-
-      <button class="nav-btn" [class.active]="isActive('/pricing')" [attr.data-label]="'Planos' | t" [attr.aria-label]="'Planos' | t" (click)="navigate('/pricing')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M3 7l4 4 5-6 5 6 4-4-2 11H5L3 7zM5 21h14"/>
-        </svg>
-      </button>
-
-      <button class="nav-btn" [class.donate-active]="isActive('/donate')" [attr.data-label]="'Apoiar' | t" [attr.aria-label]="'Apoiar' | t" (click)="navigate('/donate')">
-        <svg class="heart-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
-          <path d="M12 21C12 21 3 14.5 3 8.5a4.5 4.5 0 0 1 9-0.5 4.5 4.5 0 0 1 9 .5c0 6-9 12.5-9 12.5z"/>
-        </svg>
-      </button>
-
-      <button class="nav-btn" [class.active]="isActive('/profile')" [attr.data-label]="'Perfil' | t" [attr.aria-label]="'Perfil' | t" *ngIf="isLoggedIn" (click)="navigate('/profile')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-      </button>
-
-      <button class="nav-btn" [class.active]="isActive('/friends')" [attr.data-label]="'Amigos' | t" [attr.aria-label]="'Amigos' | t" *ngIf="isLoggedIn" (click)="navigate('/friends')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
-          <path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/>
-        </svg>
-      </button>
-
-      <button class="nav-btn" [class.active]="isActive('/multiplayer')" data-label="Multiplayer" aria-label="Multiplayer" *ngIf="isLoggedIn" (click)="navigate('/multiplayer')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4M8 10v4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/>
-        </svg>
-      </button>
-
-      <button class="nav-btn" [class.active]="isActive('/leaderboard')" [attr.data-label]="'Leaderboard' | t" [attr.aria-label]="'Leaderboard' | t" *ngIf="isLoggedIn" (click)="navigate('/leaderboard')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/></svg>
-      </button>
-
-      <button class="nav-btn" [class.active]="isActive('/history')" [attr.data-label]="'Histórico' | t" [attr.aria-label]="'Histórico' | t" *ngIf="isLoggedIn" (click)="navigate('/history')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-      </button>
-
-      <button class="nav-btn" [class.active]="isActive('/admin')" [attr.data-label]="'Admin' | t" [attr.aria-label]="'Admin' | t" *ngIf="isAdmin" (click)="navigate('/admin')">
-        <svg class="star-glow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
-          <path d="M12 2l3 7h7l-6 4.5 2.3 7L12 17l-6.3 3.5L8 13 2 8.5h7z"/>
-        </svg>
-      </button>
-
     </nav>
   </aside>
 
@@ -99,158 +52,95 @@
           <button class="btn-sm" (click)="navigate('/login')">{{ 'entrar' | t }}</button>
           <button class="btn-sm btn-sm--solid" (click)="navigate('/register')">{{ 'criar conta' | t }}</button>
         </ng-container>
-
       </div>
     </header>
 
     <div class="scroll-body">
 
-      <!-- HERO -->
-      <section class="rh">
-        <div class="rh-grid">
+      <!-- LOGADO: painel -->
+      <div class="dash" *ngIf="isLoggedIn; else landing">
 
-          <div class="rh-copy">
-            <h1 class="rh-title">
-              <span class="ln"><span>{{ "Sopra o cartucho," | t }}</span></span>
-              <span class="ln rh-hl-wrap"><span class="rh-hl">{{ "dá o play." | t }}</span></span>
-            </h1>
+        <h1 class="dash-hi">{{ "Olá, {name}" | t: { name: firstName } }}</h1>
 
-            <p class="rh-sub">{{ "Clássicos de 8 e 16 bits direto no navegador." | t }}</p>
+        <div class="feat-skel" *ngIf="loadingGames"></div>
 
-            <div class="rh-actions">
-              <button class="px-btn px-btn--main" (click)="onInitializeLink()">
-                {{ isLoggedIn ? ("Abrir biblioteca" | t) : ("Começar grátis" | t) }}
-              </button>
-              <button class="px-btn" (click)="navigate(isLoggedIn ? '/pricing' : '/library')">
-                {{ isLoggedIn ? ("Ver planos" | t) : ("Ver catálogo" | t) }}
-              </button>
+        <article class="feat" *ngIf="!loadingGames && featured as g">
+          <img class="feat-bg" [src]="g.image" alt="" aria-hidden="true" />
+          <img class="feat-art" [src]="g.image" [alt]="g.title" (error)="onImgError($event)" />
+          <div class="feat-body">
+            <span class="feat-console">{{ g.console }}</span>
+            <h2 class="feat-title">{{ g.title }}</h2>
+            <div class="feat-actions">
+              <button class="btn btn--main btn--lg" (click)="onGameClick(g)">{{ "Jogar" | t }}</button>
+              <button class="btn btn--lg" (click)="navigate('/library')">{{ "Biblioteca" | t }}</button>
+            </div>
+          </div>
+        </article>
+
+        <div class="empty" *ngIf="!loadingGames && !gamesError && games.length === 0">
+          <p>{{ "Sua estante está vazia." | t }}</p>
+          <button class="btn btn--main" (click)="navigate('/library')">{{ "Escolher um jogo" | t }}</button>
+        </div>
+        <p class="hint" *ngIf="gamesError">{{ "Não deu para carregar sua estante." | t }}</p>
+
+        <section *ngIf="heroPlats.length">
+          <h2 class="h2">{{ "Por console" | t }}</h2>
+          <div class="chips">
+            <button class="chip" *ngFor="let p of heroPlats; trackBy: trackPlat" (click)="openPlatform(p)">
+              <span>{{ p.name }}</span><b>{{ p.count }}</b>
+            </button>
+          </div>
+        </section>
+
+        <section *ngIf="shelf.length">
+          <div class="row-head">
+            <h2 class="h2">{{ "Sua estante" | t }}</h2>
+            <button class="link" (click)="navigate('/library')">{{ "Ver tudo" | t }}</button>
+          </div>
+          <div class="shelf">
+            <button class="game" *ngFor="let g of shelf; trackBy: trackGame" (click)="onGameClick(g)">
+              <img [src]="g.image" [alt]="g.title" loading="lazy" decoding="async" (error)="onImgError($event)" />
+              <span class="game-title">{{ g.title }}</span>
+              <small class="game-console">{{ g.console }}</small>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- VISITANTE: landing -->
+      <ng-template #landing>
+        <section class="land">
+          <div class="land-copy">
+            <h1 class="land-title">{{ "Sopra o cartucho, dá o play." | t }}</h1>
+            <p class="land-sub">{{ "Clássicos de 8 e 16 bits direto no navegador. Chame um amigo pelo link da sala." | t }}</p>
+            <div class="feat-actions">
+              <button class="btn btn--main btn--lg" (click)="onInitializeLink()">{{ "Começar grátis" | t }}</button>
+              <button class="btn btn--lg" (click)="navigate('/library')">{{ "Ver catálogo" | t }}</button>
             </div>
           </div>
 
-          <!-- MENU DE CONSOLES -->
-          <div class="menu">
-
-            <ul class="menu-list" *ngIf="heroPlats.length > 0">
-              <li *ngFor="let p of heroPlats; let i = index; trackBy: trackPlat" [style.--i]="i">
-                <button class="menu-item" (click)="openPlatform(p)" [attr.aria-label]="'Abrir {platform} na biblioteca, {count} títulos' | t: { platform: p.name, count: p.count }">
-                  <span class="menu-arrow" aria-hidden="true"></span>
-                  <span class="menu-name">{{ p.name }}</span>
-                  <span class="menu-dots" aria-hidden="true"></span>
-                  <span class="menu-num">{{ pad(p.count) }}</span>
+          <div>
+            <ul class="land-plats" *ngIf="heroPlats.length">
+              <li *ngFor="let p of heroPlats; trackBy: trackPlat">
+                <button (click)="openPlatform(p)"
+                        [attr.aria-label]="'Abrir {platform} na biblioteca, {count} títulos' | t: { platform: p.name, count: p.count }">
+                  <span>{{ p.name }}</span><i></i><b>{{ pad(p.count) }}</b>
                 </button>
               </li>
             </ul>
-
-            <p class="menu-load" *ngIf="heroPlats.length === 0 && !platformsFailed">{{ "CARREGANDO_" | t }}</p>
-            <p class="menu-hint" *ngIf="platformsFailed">{{ "catálogo indisponível no momento." | t }}</p>
-
+            <p class="hint" *ngIf="platformsFailed">{{ "catálogo indisponível no momento." | t }}</p>
           </div>
-
-        </div>
-      </section>
-
-      <!-- ESTANTE -->
-      <section class="section cf-section" *ngIf="isLoggedIn">
-        <div class="section-header" appReveal>
-          <h2 class="section-title">{{ "Sua estante" | t }}</h2>
-          <button class="section-link" (click)="navigate('/library')">{{ "Ver tudo" | t }}</button>
-        </div>
-
-        <div class="cf-skel" *ngIf="loadingGames"><i></i><i></i><i></i></div>
-
-        <div class="cf" *ngIf="!loadingGames && !gamesError && coverGames.length > 0" appReveal>
-
-          <div class="cf-stage" #stage tabindex="0" [class.dragging]="coverDragging"
-               (pointerdown)="onCoverDown($event)" (wheel)="onCoverWheel($event)" (keydown)="onCoverKey($event)">
-
-            <ng-container *ngFor="let g of coverGames; let i = index; trackBy: trackIdx">
-              <div class="cf-cover" *ngIf="coverOp(i) > 0"
-                   [class.is-center]="i === coverIndex"
-                   [class.cf-jump]="coverJump[i]"
-                   [style.transform]="coverTf(i)"
-                   [style.opacity]="coverOp(i)"
-                   [style.z-index]="coverZ(i)"
-                   (click)="onCoverClick(i)">
-                <div class="cf-face">
-                  <img [src]="g.image" [alt]="g.title" loading="lazy" decoding="async" draggable="false" (error)="onImgError($event)" />
-                </div>
-              </div>
-            </ng-container>
-
-            <div class="cf-floor"></div>
-          </div>
-
-          <div class="cf-info">
-            <ng-container *ngFor="let g of coverCurrentList; trackBy: trackGame">
-              <h3 class="cf-title">{{ g.title }}</h3>
-            </ng-container>
-
-            <div class="cf-actions">
-              <button class="px-btn px-btn--main px-btn--xl" (click)="coverCurrent && onGameClick(coverCurrent)">{{ "Jogar" | t }}</button>
-            </div>
-          </div>
-
-        </div>
-
-        <p class="section-hint" *ngIf="!loadingGames && gamesError">{{ "falha ao carregar acervo." | t }}</p>
-      </section>
-
-      <!-- COMO FUNCIONA -->
-      <section class="section">
-        <div class="section-header" appReveal>
-          <h2 class="section-title">{{ "Do clique ao jogo" | t }}</h2>
-        </div>
-
-        <div class="steps">
-          <div class="step" data-c="0" appReveal>
-            <span class="step-n">1</span>
-            <h3>{{ "Escolha" | t }}</h3>
-            <p>{{ "Um cartucho do catálogo." | t }}</p>
-          </div>
-          <div class="step" data-c="1" appReveal [style.--i]="1">
-            <span class="step-n">2</span>
-            <h3>{{ "Chame" | t }}</h3>
-            <p>{{ "Mande o link da sala." | t }}</p>
-          </div>
-          <div class="step" data-c="2" appReveal [style.--i]="2">
-            <span class="step-n">3</span>
-            <h3>{{ "Dispute" | t }}</h3>
-            <p>{{ "Salve e bata o recorde." | t }}</p>
-          </div>
-        </div>
-      </section>
+        </section>
+      </ng-template>
 
       <!-- APK -->
-      <section class="section">
-        <div class="apk" appReveal>
-          <div class="apk-ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <rect x="7" y="2" width="10" height="20" rx="1"/>
-              <path d="M11 18h2"/>
-              <path d="M12 7v6m0 0l-3-3m3 3l3-3"/>
-            </svg>
-          </div>
-
-          <div class="apk-copy">
-            <h2 class="apk-title">{{ "Leve no bolso" | t }}</h2>
-            <p class="apk-sub">{{ "App para Android." | t }}</p>
-          </div>
-
-          <a class="px-btn px-btn--light apk-btn" href="https://expo.dev/accounts/andreemartinns/projects/archv-rooms-mobile/builds/3eb5f39e-4f20-4d7f-a40e-75ae336e7a3c" download="archv-rooms.apk">
-            {{ "Baixar APK" | t }}
-          </a>
+      <div class="apk">
+        <div>
+          <strong>{{ "Leve no bolso" | t }}</strong>
+          <span>{{ "App para Android." | t }}</span>
         </div>
-      </section>
-
-      <!-- CTA -->
-      <section class="cta-section">
-        <div class="cta-inner" appReveal>
-          <h2 class="cta-title">{{ "Tem sala aberta." | t }}</h2>
-          <button class="px-btn px-btn--light" (click)="onInitializeLink()">
-            {{ isLoggedIn ? ("Abrir biblioteca" | t) : ("Começar grátis" | t) }}
-          </button>
-        </div>
-      </section>
+        <a class="btn" href="https://expo.dev/accounts/andreemartinns/projects/archv-rooms-mobile/builds/3eb5f39e-4f20-4d7f-a40e-75ae336e7a3c" download="archv-rooms.apk">{{ "Baixar APK" | t }}</a>
+      </div>
 
       <!-- FOOTER -->
       <footer class="site-footer">
