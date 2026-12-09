@@ -1,67 +1,108 @@
-<div class="rlb" *ngIf="room">
-  <header class="rlb-head">
-    <button class="px-btn px-btn--sm" (click)="leave()">◀ Sair</button>
-    <div>
-      <h1>{{ room.game }}</h1>
-      <p>{{ isHost ? 'Sua sala' : 'Sala de ' + room.host }}</p>
+<app-multiplayer-shell active="/multiplayer">
+
+  <ng-container *ngIf="room; else loadingLobby">
+
+    <section class="pg-wrap pg-head">
+      <p class="pg-kicker">
+        <span class="pg-led"></span>
+        {{ isHost ? 'SUA SALA' : 'SALA DE ' + (room.host | uppercase) }}
+      </p>
+      <h1 class="pg-title">{{ room.game }}</h1>
+      <p class="pg-sub">{{ hint }}</p>
+    </section>
+
+    <div class="toolbar">
+      <div class="pg-wrap toolbar-in">
+        <button class="px-btn px-btn--sm" (click)="leave()">◀ Sair</button>
+        <span class="grow"></span>
+        <button class="px-btn px-btn--sm" (click)="showHelp = true">? Como jogar online</button>
+        <button *ngIf="isHost" class="px-btn px-btn--sm px-btn--main" (click)="startGame()" [disabled]="!canStart">
+          ▶ Iniciar jogo
+        </button>
+        <button *ngIf="!isHost" class="px-btn px-btn--sm px-btn--main" (click)="toggleReady()">
+          {{ me?.ready ? 'Cancelar' : '✓ Estou pronto' }}
+        </button>
+      </div>
     </div>
-    <button class="px-btn px-btn--sm" (click)="showHelp = true">? Como jogar online</button>
-  </header>
 
-  <h3>JOGADORES {{ members.length }}/{{ room.maxPlayers }}</h3>
-  <div class="rlb-slot" *ngFor="let s of slots">
-    <ng-container *ngIf="s; else emptySlot">
-      <b>{{ s.name }}</b>
-      <span *ngIf="s.isHost" class="tag">DONO</span>
-      <span *ngIf="s.isMe" class="tag">VOCÊ</span>
-      <span *ngIf="!s.isHost" [class.ok]="s.ready">{{ s.ready ? 'PRONTO' : 'aguardando' }}</span>
-    </ng-container>
-    <ng-template #emptySlot><span class="muted">vaga livre</span></ng-template>
+    <section class="pg-wrap lb-grid">
+
+      <!-- JOGADORES -->
+      <div class="card">
+        <h3 class="card-title">Jogadores <small>{{ members.length }}/{{ room.maxPlayers }}</small></h3>
+
+        <div class="slot" *ngFor="let s of slots" [class.slot--empty]="!s" [class.slot--me]="s?.isMe">
+          <ng-container *ngIf="s; else emptySlot">
+            <div class="slot-av">{{ s.name.charAt(0).toUpperCase() }}</div>
+            <span class="slot-name">{{ s.name }}</span>
+            <span class="slot-tag" *ngIf="s.isHost">DONO</span>
+            <span class="slot-tag slot-tag--me" *ngIf="s.isMe">VOCÊ</span>
+            <span class="slot-dots"></span>
+            <span class="slot-state" *ngIf="s.isHost">ANFITRIÃO</span>
+            <span class="slot-state" *ngIf="!s.isHost" [class.ok]="s.ready">{{ s.ready ? 'PRONTO' : 'AGUARDANDO' }}</span>
+          </ng-container>
+          <ng-template #emptySlot>
+            <div class="slot-av slot-av--empty">?</div>
+            <span class="slot-name slot-name--empty">vaga livre</span>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- CHAT -->
+      <aside class="card chat-card">
+        <h3 class="card-title">Chat</h3>
+
+        <div class="chat">
+          <p class="chat-empty" *ngIf="recent.length === 0">Nenhuma mensagem ainda</p>
+          <p class="chat-line" *ngFor="let m of recent">
+            <b [class.chat-me]="m.userId === meId">{{ m.userId === meId ? 'você' : m.from }}</b>
+            <span>{{ m.text }}</span>
+          </p>
+        </div>
+
+        <div class="chat-send">
+          <input [(ngModel)]="text" (keydown.enter)="send()" placeholder="Mensagem para a sala" />
+          <button class="px-btn px-btn--sm px-btn--main" (click)="send()" [disabled]="!text.trim()">Enviar</button>
+        </div>
+
+        <p class="err" *ngIf="error">{{ error }}</p>
+      </aside>
+
+    </section>
+  </ng-container>
+
+  <ng-template #loadingLobby>
+    <section class="pg-wrap pg-head">
+      <div class="state"><span class="state-ico">…</span><b>Carregando sala</b></div>
+    </section>
+  </ng-template>
+
+  <!-- MODAL: COMO JOGAR ONLINE -->
+  <div class="overlay" *ngIf="showHelp" (click)="showHelp = false">
+    <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="modal-body">
+        <h2>Como jogar online</h2>
+
+        <ol class="steps" *ngIf="isHost">
+          <li>Combine o nome e a senha da sala no chat.</li>
+          <li>Clique em "Iniciar jogo" quando todos estiverem prontos.</li>
+          <li>Na página do jogo, clique em Jogar e depois em 🌐 ONLINE no topo.</li>
+          <li>No menu do emulador, vá em Netplay e depois em "Criar uma Sala", com o nome e a senha combinados.</li>
+          <li>Espere os amigos entrarem e jogue.</li>
+        </ol>
+
+        <ol class="steps" *ngIf="!isHost">
+          <li>Clique em "Estou pronto" e fique de olho no chat.</li>
+          <li>Quando o jogo abrir, clique em Jogar e depois em 🌐 ONLINE no topo.</li>
+          <li>Abra o menu do emulador e vá em Netplay.</li>
+          <li>Na aba "Salas", entre na sala do dono e digite a senha.</li>
+        </ol>
+
+        <div class="modal-acts">
+          <button class="px-btn px-btn--sm px-btn--main" (click)="showHelp = false">Entendi</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <h3>CHAT</h3>
-  <div class="rlb-chat">
-    <p class="muted" *ngIf="recent.length === 0">Nenhuma mensagem ainda</p>
-    <p *ngFor="let m of recent"><b>{{ m.userId === meId ? 'você' : m.from }}:</b> {{ m.text }}</p>
-  </div>
-  <div class="rlb-send">
-    <input [(ngModel)]="text" (keydown.enter)="send()" placeholder="Mensagem para a sala" />
-    <button class="px-btn px-btn--main" (click)="send()" [disabled]="!text.trim()">Enviar</button>
-  </div>
-
-  <p class="rlb-hint">{{ hint }}</p>
-  <p class="rlb-err" *ngIf="error">{{ error }}</p>
-
-  <div class="rlb-acts">
-    <button *ngIf="isHost" class="px-btn px-btn--main" (click)="startGame()" [disabled]="!canStart">
-      ▶ Iniciar jogo
-    </button>
-    <button *ngIf="!isHost" class="px-btn px-btn--main" (click)="toggleReady()">
-      {{ me?.ready ? 'Cancelar' : 'Estou pronto' }}
-    </button>
-  </div>
-</div>
-
-<!-- MODAL: COMO JOGAR ONLINE -->
-<div class="rlb-overlay" *ngIf="showHelp" (click)="showHelp = false">
-  <div class="rlb-modal" (click)="$event.stopPropagation()">
-    <h2>Como jogar online</h2>
-
-    <ol *ngIf="isHost">
-      <li>Combine o nome e a senha da sala no chat.</li>
-      <li>Clique em "Iniciar jogo" quando todos estiverem prontos.</li>
-      <li>Na página do jogo, clique em Jogar e depois em 🌐 ONLINE no topo.</li>
-      <li>No menu do emulador, vá em Netplay e depois em "Criar uma Sala", com o nome e a senha combinados.</li>
-      <li>Espere os amigos entrarem e jogue.</li>
-    </ol>
-
-    <ol *ngIf="!isHost">
-      <li>Clique em "Estou pronto" e fique de olho no chat.</li>
-      <li>Quando o jogo abrir, clique em Jogar e depois em 🌐 ONLINE no topo.</li>
-      <li>Abra o menu do emulador e vá em Netplay.</li>
-      <li>Na aba "Salas", entre na sala do dono e digite a senha.</li>
-    </ol>
-
-    <button class="px-btn px-btn--main" (click)="showHelp = false">Entendi</button>
-  </div>
-</div>
+</app-multiplayer-shell>

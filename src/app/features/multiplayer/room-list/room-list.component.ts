@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MultiplayerService, extractList } from '../../../core/services/multiplayer.service';
+import { MultiplayerShellComponent } from '../shell/multiplayer-shell.component';
 
 @Component({
   selector: 'app-room-list',

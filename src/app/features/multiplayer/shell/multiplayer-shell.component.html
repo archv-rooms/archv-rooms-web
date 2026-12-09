@@ -1,0 +1,53 @@
+<div class="mp-shell">
+
+  <aside class="sidebar">
+    <nav class="sidebar-nav">
+      <ng-container *ngFor="let it of navItems">
+        <button *ngIf="visible(it)" class="nav-btn"
+                [class.active]="isActive(it.path)"
+                [attr.data-label]="it.label" [attr.aria-label]="it.label"
+                (click)="navigate(it.path)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path [attr.d]="it.icon"/></svg>
+        </button>
+      </ng-container>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <span class="topbar-brand">▣ ARCHV.ROOMS</span>
+      <div class="topbar-right">
+
+        <ng-container *ngIf="isLoggedIn">
+          <div class="user-menu">
+            <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
+              <span class="user-avatar">{{ userInitial }}</span>
+              <span class="user-name">{{ userName }}</span>
+              <span class="user-caret" [class.open]="menuOpen">▾</span>
+            </button>
+            <div class="user-drop" *ngIf="menuOpen" role="menu" (click)="$event.stopPropagation()">
+              <button role="menuitem" (click)="navigate('/profile')">Perfil</button>
+              <button role="menuitem" (click)="navigate('/history')">Histórico</button>
+              <button role="menuitem" (click)="navigate('/friends')">Amigos</button>
+              <button role="menuitem" *ngIf="isAdmin" (click)="navigate('/admin')">Admin</button>
+              <hr />
+              <button role="menuitem" class="danger" (click)="logout()">Sair</button>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="!isLoggedIn">
+          <button class="btn-sm" (click)="navigate('/login')">entrar</button>
+          <button class="btn-sm btn-sm--solid" (click)="navigate('/register')">criar conta</button>
+        </ng-container>
+
+      </div>
+    </header>
+
+    <div class="scroll-body">
+      <ng-content></ng-content>
+    </div>
+
+  </main>
+</div>

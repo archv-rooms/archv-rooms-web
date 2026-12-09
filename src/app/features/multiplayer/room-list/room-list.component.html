@@ -1,71 +1,100 @@
-<div class="rl">
-  <header class="rl-head">
-    <div>
-      <h1 class="rl-title">SALAS</h1>
-      <p class="rl-sub">{{ openCount }} {{ openCount === 1 ? 'sala aberta' : 'salas abertas' }} agora</p>
-    </div>
-    <button class="px-btn px-btn--main" (click)="openCreate()">+ Criar sala</button>
-  </header>
+<app-multiplayer-shell active="/multiplayer">
 
-  <div class="rl-tabs">
-    <button class="px-btn px-btn--sm" [class.px-btn--main]="filter === 'all'" (click)="filter = 'all'">
-      Todas ({{ rooms.length }})
-    </button>
-    <button class="px-btn px-btn--sm" [class.px-btn--main]="filter === 'open'" (click)="filter = 'open'">
-      Abertas ({{ openCount }})
-    </button>
-  </div>
+  <section class="pg-wrap pg-head">
+    <p class="pg-kicker"><span class="pg-led"></span>MULTIPLAYER</p>
+    <h1 class="pg-title">Salas <span class="pg-hl">online</span></h1>
+    <p class="pg-sub">Jogue com seus amigos em tempo real. Crie uma sala ou entre em uma que esteja aberta.</p>
+  </section>
 
-  <p class="rl-err" *ngIf="error && !showCreate">{{ error }}</p>
-  <p class="rl-empty" *ngIf="loading">Carregando…</p>
-
-  <div class="rl-empty" *ngIf="!loading && list.length === 0">
-    <p>Nenhuma sala por aqui</p>
-    <button class="px-btn px-btn--main" (click)="openCreate()">+ Criar sala</button>
-  </div>
-
-  <div class="rl-row" *ngFor="let r of list">
-    <img class="rl-thumb" [src]="r.image" [alt]="r.game" *ngIf="r.image" />
-    <div class="rl-info">
-      <b>{{ r.game }}</b>
-      <span>{{ hostLabel(r) }} · {{ r.players }}/{{ r.maxPlayers }}</span>
-    </div>
-
-    <ng-container *ngIf="r.joined">
-      <button class="px-btn px-btn--main px-btn--sm" (click)="join(r)">Abrir</button>
-      <button class="px-btn px-btn--sm" (click)="leave(r)" [disabled]="busy">Sair</button>
-    </ng-container>
-
-    <button *ngIf="!r.joined" class="px-btn px-btn--main px-btn--sm"
-            (click)="join(r)" [disabled]="busy || !isOpen(r)">
-      {{ isOpen(r) ? 'Entrar' : 'Cheia' }}
-    </button>
-  </div>
-</div>
-
-<!-- MODAL: CRIAR SALA -->
-<div class="rl-overlay" *ngIf="showCreate" (click)="showCreate = false">
-  <div class="rl-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-    <h2>Criar sala</h2>
-
-    <label for="game">Jogo</label>
-    <select id="game" [(ngModel)]="selectedGameId">
-      <option *ngFor="let g of games" [ngValue]="g.id">{{ g.title }} ({{ g.console }})</option>
-    </select>
-
-    <label>Máximo de jogadores</label>
-    <div class="rl-max">
-      <button *ngFor="let n of maxOptions" class="px-btn px-btn--sm"
-              [class.px-btn--main]="maxPlayers === n" (click)="maxPlayers = n">{{ n }}</button>
-    </div>
-
-    <p class="rl-err" *ngIf="error">{{ error }}</p>
-
-    <div class="rl-modal-acts">
-      <button class="px-btn" (click)="showCreate = false">Cancelar</button>
-      <button class="px-btn px-btn--main" (click)="confirmCreate()" [disabled]="busy || selectedGameId == null">
-        {{ busy ? 'Criando…' : 'Criar' }}
+  <div class="toolbar">
+    <div class="pg-wrap toolbar-in">
+      <button class="px-btn px-btn--sm" [class.px-btn--main]="filter === 'all'" (click)="filter = 'all'">
+        Todas ({{ rooms.length }})
       </button>
+      <button class="px-btn px-btn--sm" [class.px-btn--main]="filter === 'open'" (click)="filter = 'open'">
+        Abertas ({{ openCount }})
+      </button>
+      <span class="grow"></span>
+      <button class="px-btn px-btn--sm px-btn--main" (click)="openCreate()">+ Criar sala</button>
     </div>
   </div>
-</div>
+
+  <section class="pg-wrap rl-body">
+    <div class="card">
+      <h3 class="card-title">Salas <small>{{ openCount }} {{ openCount === 1 ? 'aberta' : 'abertas' }} agora</small></h3>
+
+      <p class="err" *ngIf="error && !showCreate">{{ error }}</p>
+
+      <div class="state" *ngIf="loading">
+        <span class="state-ico">…</span>
+        <b>Carregando salas</b>
+      </div>
+
+      <div class="state" *ngIf="!loading && list.length === 0">
+        <span class="state-ico">?</span>
+        <b>Nenhuma sala por aqui</b>
+        <small>Seja o primeiro: crie uma sala e chame os amigos.</small>
+        <button class="px-btn px-btn--main px-btn--sm" (click)="openCreate()">+ Criar sala</button>
+      </div>
+
+      <div class="rm-row" *ngFor="let r of list" [class.mine]="r.joined">
+        <div class="rm-thumb">
+          <img *ngIf="r.image" [src]="r.image" [alt]="r.game" />
+          <span *ngIf="!r.image">{{ r.game?.charAt(0)?.toUpperCase() }}</span>
+        </div>
+
+        <div class="rm-info">
+          <b class="rm-game">{{ r.game }}</b>
+          <span class="rm-meta"><i class="rm-dot" [class.full]="!isOpen(r)"></i>{{ hostLabel(r) }}</span>
+        </div>
+
+        <span class="rm-count">{{ r.players }}/{{ r.maxPlayers }}</span>
+
+        <div class="rm-acts">
+          <ng-container *ngIf="r.joined">
+            <button class="px-btn px-btn--main px-btn--sm" (click)="join(r)">Abrir</button>
+            <button class="px-btn px-btn--sm" (click)="leave(r)" [disabled]="busy">Sair</button>
+          </ng-container>
+          <button *ngIf="!r.joined" class="px-btn px-btn--main px-btn--sm"
+                  (click)="join(r)" [disabled]="busy || !isOpen(r)">
+            {{ isOpen(r) ? 'Entrar' : 'Cheia' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL: CRIAR SALA -->
+  <div class="overlay" *ngIf="showCreate" (click)="showCreate = false">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Criar sala" (click)="$event.stopPropagation()">
+      <div class="modal-body">
+        <h2>Criar sala</h2>
+
+        <label class="select">
+          <span>JOGO</span>
+          <select [(ngModel)]="selectedGameId" aria-label="Jogo">
+            <option *ngFor="let g of games" [ngValue]="g.id">{{ g.title }} ({{ g.console }})</option>
+          </select>
+        </label>
+
+        <div>
+          <p class="modal-label">MÁXIMO DE JOGADORES</p>
+          <div class="rl-max">
+            <button *ngFor="let n of maxOptions" class="px-btn px-btn--sm"
+                    [class.px-btn--main]="maxPlayers === n" (click)="maxPlayers = n">{{ n }}</button>
+          </div>
+        </div>
+
+        <p class="err" *ngIf="error">{{ error }}</p>
+
+        <div class="modal-acts">
+          <button class="px-btn px-btn--sm" (click)="showCreate = false">Cancelar</button>
+          <button class="px-btn px-btn--sm px-btn--main" (click)="confirmCreate()" [disabled]="busy || selectedGameId == null">
+            {{ busy ? 'Criando…' : 'Criar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</app-multiplayer-shell>
