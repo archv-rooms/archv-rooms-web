@@ -388,3 +388,34 @@ button { font-family: inherit; }
   .menu-item:hover .menu-arrow, .menu-item:focus-visible .menu-arrow { opacity: 1; }
 }
 
+// ── APK: celular saindo do bolso ──
+.apk { justify-content: space-between; padding: 28px 36px; overflow: hidden; }
+.apk-btn { align-self: flex-start; margin-top: 10px; }
+
+.apk-pocket { position: relative; width: 210px; height: 150px; flex-shrink: 0; overflow: hidden; }
+
+.apk-phone {
+  position: absolute; left: 50%; bottom: 40px; width: 86px; height: 150px; padding: 8px;
+  background: $ink; border: 3px solid #fff; box-shadow: 4px 4px 0 $v-deep;
+  transform: translateX(-50%) rotate(-6deg); transition: bottom .3s steps(4, end);
+}
+.apk-screen { position: relative; width: 100%; height: 100%; display: grid; place-items: center; background: $v-hi; overflow: hidden; }
+.apk-arrow {
+  width: 22px; height: 28px; background: $v-deep;
+  clip-path: polygon(35% 0, 65% 0, 65% 45%, 100% 45%, 50% 100%, 0 45%, 35% 45%);
+  animation: arrowDrop 1s steps(4, end) infinite;
+}
+
+.apk-pocket-front {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 74px; background: $v-deep; border: 3px solid #fff;
+  &::after { content: ''; position: absolute; inset: 7px; border-top: 3px dashed rgba(#fff, .5); }
+}
+
+.apk:hover .apk-phone { bottom: 62px; }
+
+@keyframes arrowDrop { 0% { transform: translateY(-8px); } 100% { transform: translateY(8px); } }
+
+@media (max-width: 768px) {
+  .apk { padding: 22px; }
+  .apk-pocket { align-self: center; }
+}
