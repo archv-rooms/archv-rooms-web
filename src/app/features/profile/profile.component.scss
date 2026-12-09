@@ -26,6 +26,20 @@ button { font-family: inherit; }
   font-family: $big !important; font-weight: 400 !important; text-transform: uppercase;
 }
 
+// ── Imagem do avatar: sempre preenche a moldura, sem vazar ──
+// (o conteúdo é criado pelo appUserAvatar, por isso o ::ng-deep)
+:host ::ng-deep .avatar > span,
+:host ::ng-deep .user-avatar {
+  img, picture, video, canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: center top;
+  }
+}
+
 // ── Layout ──
 .profile-wrapper { display: flex; width: 100%; height: 100vh; overflow: hidden; position: relative; background: var(--appearance-base, $bg); }
 .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
@@ -88,7 +102,10 @@ button { font-family: inherit; }
   &:active { transform: translate(3px, 3px); box-shadow: none; }
   &:focus-visible { outline: 2px dashed #fff; outline-offset: 3px; }
 }
-.user-avatar { width: 28px; height: 28px; display: grid; place-items: center; font-family: $px; font-size: 10px; color: #fff; background: var(--appearance-primary, $v); }
+.user-avatar {
+  flex-shrink: 0; width: 28px; height: 28px; min-width: 28px; display: grid; place-items: center; overflow: hidden;
+  font-family: $px; font-size: 10px; color: #fff; background: var(--appearance-primary, $v);
+}
 .user-name { font-size: 13px; font-weight: 600; }
 .user-caret { font-size: 10px; transition: transform .2s $ease; &.open { transform: rotate(180deg); } }
 .user-drop {
@@ -128,17 +145,18 @@ button { font-family: inherit; }
 .reveal:not(.in) { transition-duration: .3s; transition-delay: 0s; }
 
 // ══ CABEÇALHO ══
-.pf-head { padding-top: 48px; padding-bottom: 30px; }
-.pf-kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; font-family: $px; font-size: 10px; letter-spacing: 1px; color: var(--appearance-accent, $v-hi); animation: riseIn .7s $ease .05s both; }
+.pf-head { padding-top: 56px; padding-bottom: 44px; }
+.pf-kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 32px; font-family: $px; font-size: 10px; letter-spacing: 1px; color: var(--appearance-accent, $v-hi); animation: riseIn .7s $ease .05s both; }
 .pf-led { width: 10px; height: 10px; background: #fff; animation: blink 1.2s steps(2) infinite; }
 .pf-chip { margin-left: 8px; padding: 5px 10px; font-family: 'Sora', sans-serif; font-size: 12px; letter-spacing: 0; color: var(--appearance-muted, $muted); border: 1px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 30%, transparent); }
 
-.pf-id { display: flex; align-items: center; gap: 36px; animation: riseIn .8s $ease .2s both; }
+.pf-id { display: flex; align-items: center; gap: 40px; animation: riseIn .8s $ease .2s both; }
 
 .avatar {
-  position: relative; flex-shrink: 0; width: 168px; height: 168px; aspect-ratio: 1; display: grid; place-items: center; overflow: visible;
+  position: relative; flex-shrink: 0; width: 168px; height: 168px; min-width: 168px; aspect-ratio: 1; display: grid; place-items: center; overflow: visible;
+  margin: 8px 12px 14px 4px; // espaço extra para a rotação e a sombra não invadirem os vizinhos
   background: var(--appearance-primary, $v); border: 3px solid #fff; box-shadow: 8px 8px 0 $v-deep; transform: rotate(-2deg);
-  > span { display: grid; place-items: center; position: absolute; inset: 0; font-family: $big; font-size: 80px; line-height: 1; color: #fff; text-shadow: 4px 4px 0 $v-deep; }
+  > span { display: grid; place-items: center; position: absolute; inset: 0; overflow: hidden; font-family: $big; font-size: 80px; line-height: 1; color: #fff; text-shadow: 4px 4px 0 $v-deep; }
 }
 .avatar-dot { position: absolute; right: -10px; bottom: -10px; z-index: 1; width: 22px; height: 22px; background: #fff; border: 3px solid $bg; animation: blink 1.6s steps(2) infinite; }
 
@@ -290,9 +308,9 @@ button { font-family: inherit; }
   .sidebar { width: 60px; }
   .nav-btn { width: 42px; height: 42px; svg { width: 18px; height: 18px; } &::before { left: -9px; } &::after { display: none; } }
   .pf-wrap { padding: 0 18px; }
-  .pf-head { padding-top: 32px; }
+  .pf-head { padding-top: 32px; padding-bottom: 32px; }
   .pf-id { flex-direction: column; align-items: flex-start; gap: 28px; }
-  .avatar { width: 132px; height: 132px; > span { font-size: 64px; } }
+  .avatar { width: 132px; height: 132px; min-width: 132px; > span { font-size: 64px; } }
   .pf-stats { grid-template-columns: 1fr 1fr; }
   .pf-stat:nth-child(3) { border-left: 0; }
   .pf-stat:nth-child(n+3) { border-top: 2px dashed color-mix(in srgb, var(--appearance-accent, $v-hi) 22%, transparent); }
