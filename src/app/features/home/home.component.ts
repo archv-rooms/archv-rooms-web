@@ -1,5 +1,6 @@
 import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
 import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
+import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener, NgZone, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -59,6 +60,13 @@ export class HomeComponent implements OnInit, OnDestroy {
   // ── Hero: menu de consoles ──
   heroPlats: Platform[] = [];
   platformsFailed = false;
+
+  // ── APK: dados do app (ajuste com os valores reais) ──
+  apkInfo = [
+    { label: 'Versão',  value: '1.0.0' },
+    { label: 'Tamanho', value: '00 MB' },
+    { label: 'Android', value: '8+' }
+  ];
 
   // ── Estante (cover flow 3D, em loop) ──
   coverBase: Game[] = [];   // jogos reais
@@ -529,4 +537,3 @@ export class HomeComponent implements OnInit, OnDestroy {
     clearTimeout(this.jumpscareTimer);
   }
 }
-import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';

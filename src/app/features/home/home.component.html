@@ -220,25 +220,32 @@
         </div>
       </section>
 
-<!-- APK -->
-<section class="section">
-  <div class="apk" appReveal>
-    <div class="apk-copy">
-      <h2 class="apk-title">{{ "Leve no bolso" | t }}</h2>
-      <p class="apk-sub">{{ "App para Android." | t }}</p>
-      <a class="px-btn px-btn--light apk-btn" href="https://expo.dev/accounts/andreemartinns/projects/archv-rooms-mobile/builds/3eb5f39e-4f20-4d7f-a40e-75ae336e7a3c" download="archv-rooms.apk">
-        {{ "Baixar APK" | t }}
-      </a>
-    </div>
+      <!-- APK -->
+      <section class="section">
+        <div class="apk" appReveal>
+          <div class="apk-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="7" y="2" width="10" height="20" rx="1"/>
+              <path d="M11 18h2"/>
+              <path d="M12 7v6m0 0l-3-3m3 3l3-3"/>
+            </svg>
+          </div>
 
-    <div class="apk-pocket" aria-hidden="true">
-      <div class="apk-phone">
-        <div class="apk-screen"><span class="apk-arrow"></span></div>
-      </div>
-      <div class="apk-pocket-front"></div>
-    </div>
-  </div>
-</section>
+<div class="apk-copy">
+  <h2 class="apk-title">{{ "Leve no bolso" | t }}</h2>
+  <p class="apk-sub">{{ "App para Android." | t }}</p>
+  <ul class="apk-specs">
+    <li *ngFor="let s of apkInfo">
+      <small>{{ s.label | t }}</small>
+      <b>{{ s.value }}</b>
+    </li>
+  </ul>
+</div>
+          <a class="px-btn px-btn--light apk-btn" href="https://expo.dev/accounts/andreemartinns/projects/archv-rooms-mobile/builds/3eb5f39e-4f20-4d7f-a40e-75ae336e7a3c" download="archv-rooms.apk">
+            {{ "Baixar APK" | t }}
+          </a>
+        </div>
+      </section>
 
       <!-- CTA -->
       <section class="cta-section">
