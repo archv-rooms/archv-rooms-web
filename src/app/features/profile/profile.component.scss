@@ -308,22 +308,30 @@ button { font-family: inherit; }
   border-bottom: 2px dashed color-mix(in srgb, var(--appearance-accent, $v-hi) 25%, transparent);
 }
 .crop-stage {
-  display: block; overflow: hidden; padding: 8px; background: var(--appearance-base, $bg);
+  display: flex; justify-content: center; align-items: center; overflow: hidden; padding: 8px; background: var(--appearance-base, $bg);
   border: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 30%, transparent);
   --cropper-outline-color: rgba(11, 11, 18, .7);
   --cropper-overlay-color: #fff;
 }
 
-// altura fixa: o cropper encaixa a imagem INTEIRA dentro dela
+// A imagem INTEIRA precisa caber nesta caixa (largura E altura).
+// O cropper calcula a área de corte em cima do tamanho renderizado da imagem,
+// então o limite tem que estar no <img>, com !important.
 :host ::ng-deep .crop-stage image-cropper {
-  display: block;
-  width: 100%;
-  height: min(46vh, 380px);
-  max-height: none;
+  display: flex !important;
+  justify-content: center;
+  width: auto !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: min(46vh, 380px) !important;
 }
-:host ::ng-deep .crop-stage .ngx-ic-source-image {
-  max-width: 100%;
-  max-height: min(46vh, 380px);
+:host ::ng-deep .crop-stage image-cropper img {
+  display: block;
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: min(46vh, 380px) !important;
+  object-fit: contain;
 }
 
 .crop-zoom { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
