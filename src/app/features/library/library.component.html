@@ -44,7 +44,7 @@
         </svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/leaderboard')" [attr.data-label]="'Leaderboard' | t" [attr.aria-label]="'Leaderboard' | t" *ngIf="isLoggedIn" (click)="navigate('/leaderboard')">
+      <button class="nav-btn" [class.active]="isActive('/leaderboard')" data-label="Placar" aria-label="Placar" (click)="navigate('/leaderboard')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/></svg>
       </button>
 
@@ -105,16 +105,11 @@
 
     <div class="scroll-body">
 
-      <!-- CABEÇALHO -->
+      <!-- CABEÇALHO (mesmo tamanho do Placar) -->
       <section class="lib-wrap lib-head">
         <p class="lib-kicker"><span class="lib-led"></span>{{ "SELECT GAME" | t }}</p>
         <h1 class="lib-title">{{ "Escolha seu" | t }} <span class="lib-hl">{{ "cartucho" | t }}</span></h1>
-
-        <ul class="lib-stats" *ngIf="isLoggedIn && !loadingGames && !gamesError && games.length > 0">
-          <li><b>{{ games.length }}</b> {{ "jogos" | t }}</li>
-          <li><b>{{ filters.length - 1 }}</b> {{ "consoles" | t }}</li>
-          <li><b>{{ favoriteIds.size }}</b> {{ "favoritos" | t }}</li>
-        </ul>
+        <p class="lib-sub">{{ "Busque, filtre por console e guarde seus favoritos." | t }}</p>
       </section>
 
       <!-- TOOLBAR (fixa no topo ao rolar) -->
@@ -155,6 +150,8 @@
 
             <div class="toolbar-count">
               <span>{{ filteredGames.length }} {{ "de" | t }} {{ games.length }}</span>
+              <span *ngIf="!loadingGames && games.length > 0">{{ filters.length - 1 }} {{ "consoles" | t }}</span>
+              <span *ngIf="!loadingGames && games.length > 0">{{ favoriteIds.size }} {{ "favoritos" | t }}</span>
               <button class="link-btn" *ngIf="hasActiveFilters" (click)="clearFilters()">{{ "limpar filtros" | t }}</button>
             </div>
           </div>

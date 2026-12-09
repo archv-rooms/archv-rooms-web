@@ -138,12 +138,12 @@ button { font-family: inherit; }
 .reveal { opacity: 0; transform: translateY(32px); transition: opacity .6s $ease, transform .6s $ease; transition-delay: calc(var(--i, 0) * 70ms); &.in { opacity: 1; transform: none; } }
 .reveal:not(.in) { transition-duration: .3s; transition-delay: 0s; }
 
-// ══ CABEÇALHO ══
-.lib-head { padding-top: 56px; padding-bottom: 30px; }
-.lib-kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-family: $px; font-size: 10px; letter-spacing: 1px; color: var(--appearance-accent, $v-hi); animation: riseIn .7s $ease .05s both; }
+// ══ CABEÇALHO (compacto, mesmos valores do Placar) ══
+.lib-head { padding-top: 24px; padding-bottom: 16px; }
+.lib-kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-family: $px; font-size: 10px; letter-spacing: 1px; color: var(--appearance-accent, $v-hi); animation: riseIn .7s $ease .05s both; }
 .lib-led { width: 10px; height: 10px; background: #fff; animation: blink 1.2s steps(2) infinite; }
 .lib-title {
-  font-size: clamp(48px, 6vw, 88px); line-height: .94; letter-spacing: 1px; color: var(--appearance-text, $paper); text-shadow: 4px 4px 0 $v-deep; animation: lineIn .8s $ease .15s both;
+  font-size: clamp(34px, 4vw, 52px); line-height: .94; letter-spacing: 1px; color: var(--appearance-text, $paper); text-shadow: 4px 4px 0 $v-deep; animation: lineIn .8s $ease .15s both;
 }
 .lib-hl {
   display: inline-block; position: relative; overflow: hidden; margin-left: .1em; padding: 0 .15em; color: #fff; background: var(--appearance-primary, $v); text-shadow: none; box-shadow: 6px 6px 0 $v-deep; transform: rotate(-1.5deg);
@@ -153,15 +153,11 @@ button { font-family: inherit; }
     transform: translateX(-120%); animation: hlSweep 3.8s ease-in-out 1.4s infinite;
   }
 }
-.lib-stats {
-  display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 26px; list-style: none; animation: riseIn .7s $ease .4s both;
-  li { font-size: 13px; color: var(--appearance-muted, $muted); &::before { content: '■'; color: var(--appearance-primary, $v); margin-right: 8px; } }
-  b { font-family: $big; font-weight: 400; font-size: 26px; color: #fff; margin-right: 4px; vertical-align: -2px; }
-}
+.lib-sub { margin-top: 10px; max-width: 480px; font-size: 14px; line-height: 1.7; color: var(--appearance-muted, $muted); animation: riseIn .7s $ease .4s both; }
 
-// ══ TOOLBAR (sticky) ══
+// ══ TOOLBAR (sticky, igual à faixa do Placar) ══
 .toolbar {
-  position: sticky; top: 0; z-index: 12; padding: 14px 0 16px;
+  position: sticky; top: 0; z-index: 12; padding: 10px 0;
   background: color-mix(in srgb, var(--appearance-base, $bg) 97%, transparent); border-top: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 12%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 15%, transparent);
 }
 .toolbar-in { display: flex; flex-direction: column; gap: 14px; }
@@ -211,11 +207,11 @@ button { font-family: inherit; }
   &:focus-visible { outline: 2px dashed #fff; outline-offset: 3px; }
 }
 
-.toolbar-count { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--appearance-muted, $dim); }
+.toolbar-count { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--appearance-muted, $dim); }
 .link-btn { font-size: 12px; font-weight: 600; color: var(--appearance-accent, $v-hi); background: transparent; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; &:hover { color: #fff; } }
 
 // ══ GRADE ══
-.lib-body { padding-top: 32px; padding-bottom: 80px; min-height: 50vh; }
+.lib-body { padding-top: 24px; padding-bottom: 80px; min-height: 50vh; }
 .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 28px 24px; }
 .card-slot { perspective: 900px; }
 
@@ -290,7 +286,7 @@ button { font-family: inherit; }
   .sidebar { width: 60px; }
   .nav-btn { width: 42px; height: 42px; svg { width: 18px; height: 18px; } &::before { left: -9px; } &::after { display: none; } }
   .lib-wrap { padding: 0 18px; }
-  .lib-head { padding-top: 36px; }
+  .lib-head { padding-top: 20px; }
   .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; max-width: 100%; }
   .toolbar-row--chips { flex-direction: column; align-items: stretch; }
   .games-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 20px 16px; }
