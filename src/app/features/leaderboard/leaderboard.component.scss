@@ -128,11 +128,11 @@ button { font-family: inherit; }
   &--sm { font-size: 9px; padding: 12px 14px; }
 }
 
-// ══ CABEÇALHO (inalterado) ══
-.lb-head { padding-top: 56px; padding-bottom: 30px; }
-.lb-kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-family: $px; font-size: 10px; letter-spacing: 1px; color: var(--appearance-accent, $v-hi); animation: riseIn .7s $ease .05s both; }
+// ══ CABEÇALHO (compacto) ══
+.lb-head { padding-top: 24px; padding-bottom: 16px; }
+.lb-kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-family: $px; font-size: 10px; letter-spacing: 1px; color: var(--appearance-accent, $v-hi); animation: riseIn .7s $ease .05s both; }
 .lb-led { width: 10px; height: 10px; background: #fff; animation: blink 1.2s steps(2) infinite; }
-.lb-title { font-size: clamp(48px, 6vw, 88px); line-height: .94; letter-spacing: 1px; color: var(--appearance-text, $paper); text-shadow: 4px 4px 0 $v-deep; animation: lineIn .8s $ease .15s both; }
+.lb-title { font-size: clamp(34px, 4vw, 52px); line-height: .94; letter-spacing: 1px; color: var(--appearance-text, $paper); text-shadow: 4px 4px 0 $v-deep; animation: lineIn .8s $ease .15s both; }
 .lb-hl {
   display: inline-block; position: relative; overflow: hidden; margin-left: .1em; padding: 0 .15em; color: #fff; background: var(--appearance-primary, $v); text-shadow: none; box-shadow: 6px 6px 0 $v-deep; transform: rotate(-1.5deg);
   &::after {
@@ -141,10 +141,10 @@ button { font-family: inherit; }
     transform: translateX(-120%); animation: hlSweep 3.8s ease-in-out 1.4s infinite;
   }
 }
-.lb-sub { margin-top: 22px; max-width: 480px; font-size: 16px; line-height: 1.7; color: var(--appearance-muted, $muted); animation: riseIn .7s $ease .4s both; }
+.lb-sub { margin-top: 10px; max-width: 480px; font-size: 14px; line-height: 1.7; color: var(--appearance-muted, $muted); animation: riseIn .7s $ease .4s both; }
 
-// ══ TOOLBAR (inalterada) ══
-.toolbar { position: sticky; top: 0; z-index: 12; padding: 14px 0; background: color-mix(in srgb, var(--appearance-base, $bg) 97%, transparent); border-top: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 12%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 15%, transparent); }
+// ══ TOOLBAR ══
+.toolbar { position: sticky; top: 0; z-index: 12; padding: 10px 0; background: color-mix(in srgb, var(--appearance-base, $bg) 97%, transparent); border-top: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 12%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 15%, transparent); }
 .toolbar-in { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .select {
   display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 12px; background: var(--appearance-panel, $panel); border: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 35%, transparent); transition: border-color .2s, box-shadow .2s;
@@ -156,7 +156,7 @@ button { font-family: inherit; }
 .link-btn { font-size: 12px; font-weight: 600; color: var(--appearance-accent, $v-hi); background: transparent; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; &:hover { color: #fff; } }
 
 // ══ GRADE ══
-.lb-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 28px; align-items: start; padding-top: 36px; padding-bottom: 90px; }
+.lb-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 28px; align-items: start; padding-top: 20px; padding-bottom: 90px; }
 
 .card { min-width: 0; padding: 24px; background: var(--appearance-card, $card); border: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 25%, transparent); box-shadow: 4px 4px 0 $v-deep; animation: riseIn .6s $ease .1s both; }
 .card--feed { animation-delay: .2s; }
@@ -166,13 +166,6 @@ button { font-family: inherit; }
 .card--rank {
   position: relative;
   &.is-refreshing .hs-list { opacity: .5; pointer-events: none; }
-
-  // scanlines sutis de monitor CRT no fundo do card
-  &::before {
-    content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-    background: repeating-linear-gradient(0deg, rgba(#fff, .028) 0 1px, transparent 1px 4px);
-  }
-  > * { position: relative; z-index: 1; }
 }
 
 .hs-head {
@@ -231,12 +224,12 @@ button { font-family: inherit; }
 
 .hs-row--1 {
   --acc: #fff;
-  padding-top: 20px; padding-bottom: 22px;
+  padding-top: 12px; padding-bottom: 14px;
   background: var(--appearance-primary, $v); border: 3px solid #fff; border-left-width: 10px; box-shadow: 6px 6px 0 $v-deep;
   .hs-rank { padding: 8px 6px 4px; color: #fff; background: $ink; }
-  .av { width: 68px; height: 68px; font-size: 34px; border-width: 3px; }
-  .hs-name { font-size: 46px; }
-  .hs-time { font-size: 46px; }
+  .av { width: 52px; height: 52px; font-size: 26px; border-width: 2px; }
+  .hs-name { font-size: 34px; }
+  .hs-time { font-size: 34px; }
   .hs-bar { height: 8px; }
 
   // brilho que percorre a linha do 1º lugar
@@ -516,7 +509,7 @@ button { font-family: inherit; }
   .sidebar { width: 60px; }
   .nav-btn { width: 42px; height: 42px; svg { width: 18px; height: 18px; } &::before { left: -9px; } &::after { display: none; } }
   .lb-wrap { padding: 0 18px; }
-  .lb-head { padding-top: 36px; }
+  .lb-head { padding-top: 20px; }
   .select select { min-width: 0; width: 100%; }
   .select { flex: 1; }
   .hs-row { gap: 10px; padding-left: 26px; padding-right: 12px; }
@@ -524,7 +517,7 @@ button { font-family: inherit; }
   .hs-cursor { left: 8px; }
   .hs-rank, .hs-head span:nth-child(1) { width: 40px; font-size: 8px; }
   .hs-row--top .hs-rank { width: 46px; font-size: 24px; }
-  .hs-row--1 { .av { width: 48px; height: 48px; font-size: 24px; } .hs-name, .hs-time { font-size: 30px; } }
+  .hs-row--1 { .av { width: 44px; height: 44px; font-size: 22px; } .hs-name, .hs-time { font-size: 28px; } }
   .hs-row--2, .hs-row--3 { .av { width: 40px; height: 40px; } .hs-name, .hs-time { font-size: 26px; } }
   .me-dock { bottom: 70px; }
 }
