@@ -133,11 +133,11 @@ button { font-family: inherit; }
 .reveal { opacity: 0; transform: translateY(36px); transition: opacity .7s $ease, transform .7s $ease; transition-delay: calc(var(--i, 0) * 110ms); &.in { opacity: 1; transform: none; } }
 .reveal:not(.in) { transition-duration: .3s; transition-delay: 0s; }
 
-// ══ CABEÇALHO ══
-.pr-head { padding-top: 56px; padding-bottom: 20px; }
-.pr-kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-family: $px; font-size: 10px; letter-spacing: 1px; color: var(--appearance-accent, $v-hi); animation: riseIn .7s $ease .05s both; }
+// ══ CABEÇALHO (compacto, mesmos valores do Placar) ══
+.pr-head { padding-top: 24px; padding-bottom: 16px; }
+.pr-kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-family: $px; font-size: 10px; letter-spacing: 1px; color: var(--appearance-accent, $v-hi); animation: riseIn .7s $ease .05s both; }
 .pr-led { width: 10px; height: 10px; background: #fff; animation: blink 1.2s steps(2) infinite; }
-.pr-title { font-size: clamp(48px, 6vw, 88px); line-height: .94; letter-spacing: 1px; color: var(--appearance-text, $paper); text-shadow: 4px 4px 0 $v-deep; animation: lineIn .8s $ease .15s both; }
+.pr-title { font-size: clamp(34px, 4vw, 52px); line-height: .94; letter-spacing: 1px; color: var(--appearance-text, $paper); text-shadow: 4px 4px 0 $v-deep; animation: lineIn .8s $ease .15s both; }
 .pr-hl {
   display: inline-block; position: relative; overflow: hidden; margin-left: .1em; padding: 0 .15em; color: #fff; background: var(--appearance-primary, $v); text-shadow: none; box-shadow: 6px 6px 0 $v-deep; transform: rotate(-1.5deg);
   &::after {
@@ -146,10 +146,20 @@ button { font-family: inherit; }
     transform: translateX(-120%); animation: hlSweep 3.8s ease-in-out 1.4s infinite;
   }
 }
-.pr-sub { margin-top: 22px; max-width: 480px; font-size: 16px; line-height: 1.7; color: var(--appearance-muted, $muted); animation: riseIn .7s $ease .4s both; }
+.pr-sub { margin-top: 10px; max-width: 480px; font-size: 14px; line-height: 1.7; color: var(--appearance-muted, $muted); animation: riseIn .7s $ease .4s both; }
+
+// ══ FAIXA (igual à toolbar do Placar) ══
+.toolbar { position: sticky; top: 0; z-index: 12; padding: 10px 0; background: color-mix(in srgb, var(--appearance-base, $bg) 97%, transparent); border-top: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 12%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 15%, transparent); }
+.toolbar-in { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; min-height: 46px; }
+
+.pr-stats {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; list-style: none; animation: riseIn .7s $ease .4s both;
+  li { font-size: 13px; color: var(--appearance-muted, $muted); &::before { content: '■'; color: var(--appearance-primary, $v); margin-right: 8px; } }
+  b { font-family: $big; font-weight: 400; font-size: 26px; color: #fff; margin-right: 4px; vertical-align: -2px; }
+}
 
 // ── Seções ──
-.pr-body { padding-top: 56px; padding-bottom: 24px; min-height: 40vh; }
+.pr-body { padding-top: 24px; padding-bottom: 24px; min-height: 40vh; }
 .section-header { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 40px; }
 .section-tag { font-family: $px; font-size: 11px; padding: 8px 10px; color: $bg; background: #fff; }
 .section-title {
@@ -266,8 +276,8 @@ button { font-family: inherit; }
   .sidebar { width: 60px; }
   .nav-btn { width: 42px; height: 42px; svg { width: 18px; height: 18px; } &::before { left: -9px; } &::after { display: none; } }
   .pr-wrap { padding: 0 18px; }
-  .pr-head { padding-top: 36px; }
-  .pr-body { padding-top: 40px; }
+  .pr-head { padding-top: 20px; }
+  .pr-body { padding-top: 28px; }
   .pr-faq { padding-top: 64px; }
   .plans-grid { gap: clamp(12px, 3vw, 24px); }
 }

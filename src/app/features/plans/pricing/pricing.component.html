@@ -44,7 +44,7 @@
         </svg>
       </button>
 
-      <button class="nav-btn" [class.active]="isActive('/leaderboard')" [attr.data-label]="'Leaderboard' | t" [attr.aria-label]="'Leaderboard' | t" *ngIf="isLoggedIn" (click)="navigate('/leaderboard')">
+      <button class="nav-btn" [class.active]="isActive('/leaderboard')" data-label="Placar" aria-label="Placar" (click)="navigate('/leaderboard')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M8 20V10m4 10V4m4 16v-6"/></svg>
       </button>
 
@@ -98,7 +98,7 @@
 
     <div class="scroll-body">
 
-      <!-- HERO -->
+      <!-- CABEÇALHO (mesmo tamanho do Placar) -->
       <section class="pr-wrap pr-head">
         <p class="pr-kicker"><span class="pr-led"></span>{{ "SELECT PLAN" | t }}</p>
         <h1 class="pr-title">{{ "Escolha seu" | t }} <span class="pr-hl">{{ "plano" | t }}</span></h1>
@@ -107,6 +107,17 @@
           {{ "Cancele quando quiser." | t }}
         </p>
       </section>
+
+      <!-- FAIXA (igual à do filtro no Placar) -->
+      <div class="toolbar">
+        <div class="pr-wrap toolbar-in">
+          <ul class="pr-stats">
+            <li *ngIf="!isLoading && !errorMessage"><b>{{ plans.length }}</b> {{ "planos disponíveis" | t }}</li>
+            <li><b>{{ "Sem" | t }}</b> {{ "fidelidade" | t }}</li>
+            <li><b>{{ "Web" | t }}</b> {{ "jogos direto no navegador" | t }}</li>
+          </ul>
+        </div>
+      </div>
 
       <!-- CARREGANDO -->
       <section class="pr-wrap pr-body" *ngIf="isLoading" aria-busy="true">
