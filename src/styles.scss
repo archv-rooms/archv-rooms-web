@@ -167,18 +167,34 @@ h1, h2, h3, h4, h5, h6 {
 }
 @keyframes auth-fade-in { from { opacity: 0; } }
 
-// ── Transição landing ↔ auth: o card e o cartucho viram os da tela de destino ──
-::view-transition-group(auth-card),
-::view-transition-group(auth-cart) {
-  animation-duration: .4s;
-  animation-timing-function: steps(8, end);   // movimento quadro a quadro, estilo pixel art
+// ── Transição landing ↔ auth: o card cresce/encolhe e o cartucho "salta" até o painel ──
+
+// card: movimento suave (ease in-out forte)
+::view-transition-group(auth-card) {
+  animation-duration: .55s;
+  animation-timing-function: cubic-bezier(.65, 0, .35, 1);
 }
-// evita o "esticar" borrado do card durante o morph
 ::view-transition-old(auth-card),
 ::view-transition-new(auth-card) {
   height: 100%;
+  width: 100%;
   object-fit: fill;
+  mix-blend-mode: normal;
 }
+// o conteúdo antigo some rápido e o novo aparece logo depois (sem borrão no meio)
+::view-transition-old(auth-card) { animation: card-out .18s ease-in both; }
+::view-transition-new(auth-card) { animation: card-in .22s ease-out .28s both; }
+
+// cartucho: voa com um leve "quique" no final
+::view-transition-group(auth-cart) {
+  animation-duration: .6s;
+  animation-timing-function: cubic-bezier(.34, 1.45, .64, 1);
+}
+::view-transition-old(auth-cart) { display: none; }       // só um cartucho visível, sem duplicar
+::view-transition-new(auth-cart) { animation: none; mix-blend-mode: normal; }
+
+@keyframes card-out { to   { opacity: 0; } }
+@keyframes card-in  { from { opacity: 0; } }
 
 // o resto da página troca na hora, sem animar a tela inteira
 ::view-transition-group(root) { animation: none; }
