@@ -440,8 +440,18 @@ button { font-family: inherit; }
   animation: popIn .25s $ease both;
 }
 .lightbox-img {
-  display: block; max-width: min(90vw, 760px); max-height: 76vh; width: auto; height: auto; object-fit: contain;
-  background: var(--appearance-panel, $panel); border: 3px solid #fff; box-shadow: 10px 10px 0 $v-deep;
+  display: block;
+  min-width: min(70vw, 360px);
+  min-height: min(70vw, 360px);
+  max-width: min(90vw, 760px);
+  max-height: 76vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  image-rendering: auto;
+  background: var(--appearance-panel, $panel);
+  border: 3px solid #fff;
+  box-shadow: 10px 10px 0 $v-deep;
 }
 .lightbox-x { position: absolute; top: -14px; right: -14px; z-index: 2; background: var(--appearance-panel, $panel); }
 .lightbox-cap { font-family: $big; font-size: 32px; line-height: 1; text-transform: uppercase; color: #fff; text-shadow: 2px 2px 0 $v-deep; }
