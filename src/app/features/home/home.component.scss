@@ -420,11 +420,3 @@ button { font-family: inherit; }
   .apk-pocket { align-self: center; }
 }
 
-// ── APK: dados do app ──
-.apk-specs { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-.apk-specs li {
-  display: flex; flex-direction: column; gap: 4px; padding: 8px 12px;
-  background: $v-deep; border: 2px solid #fff;
-  small { font-size: 11px; color: rgba(#fff, .75); }
-  b { font-family: $big; font-size: 26px; font-weight: 400; line-height: 1; color: #fff; }
-}
