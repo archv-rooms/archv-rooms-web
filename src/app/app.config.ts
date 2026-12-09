@@ -4,6 +4,7 @@ import { provideHttpClient, withInterceptors, withFetch } from '@angular/common/
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { playBlockDissolve } from './core/transitions/block-dissolve';
 
 // telas de auth (o path de cada uma no app.routes.ts)
 const AUTH_PATHS = ['login', 'register', 'forgot'];
@@ -27,13 +28,15 @@ export const appConfig: ApplicationConfig = {
         const isAuth = (p: string) => AUTH_PATHS.includes(p);
 
         let cls: string | null = null;
-        if (isAuth(a) && isAuth(b) && a !== b) cls = 'vt-auth';             // painel roxo desliza
-        else if ((a === LANDING_PATH && isAuth(b)) || (isAuth(a) && b === LANDING_PATH)) cls = 'vt-iris'; // íris
+        if (isAuth(a) && isAuth(b) && a !== b) cls = 'vt-auth';                                         // painel roxo desliza
+        else if ((a === LANDING_PATH && isAuth(b)) || (isAuth(a) && b === LANDING_PATH)) cls = 'vt-blocks'; // dissolve em blocos
 
         if (!cls) return;
         const root = document.documentElement;
         root.classList.add(cls);
         transition.finished.finally(() => root.classList.remove(cls!));
+
+        if (cls === 'vt-blocks') playBlockDissolve(transition);
       }
     })),
     provideHttpClient(
