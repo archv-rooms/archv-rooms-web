@@ -18,14 +18,18 @@ $ease: cubic-bezier(.2, .7, .2, 1);
   background-size: auto, 28px 28px;
 }
 
+// card: vira o card do login/cadastro/esqueci a senha na transição
+// (sem animação de entrada: a transição de rota já faz o movimento)
 .wl-box {
   width: 100%; max-width: 440px; padding: 40px 32px 30px; text-align: center;
   background: var(--appearance-panel, $panel); border: 3px solid #fff; box-shadow: 8px 8px 0 $v-deep;
-  animation: boxIn .5s $ease both;
+  view-transition-name: auth-card;
 }
 
+// cartucho: "voa" até o painel roxo nas telas de auth
 .wl-cart {
-  width: 72px; margin: -78px auto 18px; animation: drop .7s steps(7, end) .2s both;
+  width: 72px; margin: -78px auto 18px;
+  view-transition-name: auth-cart;
   svg { display: block; width: 100%; height: auto; animation: float 4.5s ease-in-out .9s infinite; }
 }
 
@@ -70,8 +74,6 @@ $ease: cubic-bezier(.2, .7, .2, 1);
 }
 
 // animações (só transform e opacity, em elementos pequenos)
-@keyframes boxIn { from { opacity: 0; transform: translateY(24px); } }
-@keyframes drop  { from { opacity: 0; transform: translateY(-40px); } }
 @keyframes float { 50% { transform: translateY(-8px); } }
 @keyframes blink { 50% { opacity: 0; } }
 

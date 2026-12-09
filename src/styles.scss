@@ -161,6 +161,25 @@ h1, h2, h3, h4, h5, h6 {
   mix-blend-mode: normal;
   height: 100%;
 }
+// vindo da landing (que não tem painel roxo): o painel entra com um fade em passos
+::view-transition-new(auth-aside):only-child {
+  animation: auth-fade-in .3s steps(4, end) both;
+}
+@keyframes auth-fade-in { from { opacity: 0; } }
+
+// ── Transição landing ↔ auth: o card e o cartucho viram os da tela de destino ──
+::view-transition-group(auth-card),
+::view-transition-group(auth-cart) {
+  animation-duration: .4s;
+  animation-timing-function: steps(8, end);   // movimento quadro a quadro, estilo pixel art
+}
+// evita o "esticar" borrado do card durante o morph
+::view-transition-old(auth-card),
+::view-transition-new(auth-card) {
+  height: 100%;
+  object-fit: fill;
+}
+
 // o resto da página troca na hora, sem animar a tela inteira
 ::view-transition-group(root) { animation: none; }
 ::view-transition-old(root)   { display: none; }
