@@ -139,6 +139,16 @@ export const routes: Routes = [
   loadComponent: () => import('./features/notifications/notifications.component').then(m => m.NotificationsComponent)
   },
   {
+    path: 'multiplayer',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./features/multiplayer/room-list/room-list.component').then(m => m.RoomListComponent)
+  },
+  {
+    path: 'multiplayer/:id',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./features/multiplayer/room-lobby/room-lobby.component').then(m => m.RoomLobbyComponent)
+  },
+  {
     path: '**',
     loadComponent: () => import('./features/error/error.component').then(m => m.ErrorComponent),
     data: { code: 404 }

@@ -1,0 +1,36 @@
+.rlb { max-width: 700px; margin: 0 auto; padding: 24px; }
+.rlb-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;
+  h1 { margin: 0; }
+  p { margin: 2px 0 0; opacity: .7; }
+}
+.rlb-slot {
+  display: flex; gap: 10px; align-items: center; padding: 10px; margin-bottom: 8px;
+  border: 2px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .04);
+  .ok { color: #4ade80; }
+}
+.tag { font-size: 11px; padding: 2px 6px; border: 1px solid #8e7cf0; }
+.muted { opacity: .6; }
+.rlb-chat {
+  min-height: 80px; max-height: 220px; overflow-y: auto; padding: 10px;
+  background: rgba(255, 255, 255, .05);
+  p { margin: 4px 0; }
+}
+.rlb-send {
+  display: flex; gap: 8px; margin-top: 8px;
+  input {
+    flex: 1; padding: 10px; background: #0f0d1c; color: #fff;
+    border: 2px solid rgba(255, 255, 255, .2);
+  }
+}
+.rlb-hint { text-align: center; opacity: .7; margin: 14px 0 8px; }
+.rlb-err { color: #ff8a9b; text-align: center; }
+.rlb-acts { display: flex; justify-content: center; }
+.rlb-overlay {
+  position: fixed; inset: 0; background: rgba(10, 8, 18, .75);
+  display: grid; place-items: center; z-index: 100;
+}
+.rlb-modal {
+  width: min(460px, 92vw); padding: 20px; background: #1a1830; border: 2px solid #8e7cf0;
+  li { margin-bottom: 8px; }
+}

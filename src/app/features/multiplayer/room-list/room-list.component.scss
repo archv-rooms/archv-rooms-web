@@ -1,0 +1,27 @@
+.rl { max-width: 900px; margin: 0 auto; padding: 24px; }
+.rl-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.rl-title { margin: 0; }
+.rl-sub { margin: 4px 0 0; opacity: .7; }
+.rl-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.rl-row {
+  display: flex; align-items: center; gap: 12px; padding: 10px; margin-bottom: 10px;
+  border: 2px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .04);
+}
+.rl-thumb { width: 56px; height: 56px; object-fit: cover; }
+.rl-info {
+  flex: 1; display: flex; flex-direction: column; gap: 4px;
+  span { opacity: .7; font-size: 13px; }
+}
+.rl-empty { text-align: center; padding: 30px; opacity: .8; }
+.rl-err { color: #ff8a9b; }
+.rl-overlay {
+  position: fixed; inset: 0; background: rgba(10, 8, 18, .75);
+  display: grid; place-items: center; z-index: 100;
+}
+.rl-modal {
+  width: min(420px, 92vw); padding: 20px; background: #1a1830; border: 2px solid #8e7cf0;
+  display: flex; flex-direction: column; gap: 10px;
+  select { padding: 10px; background: #0f0d1c; color: #fff; border: 2px solid rgba(255, 255, 255, .2); }
+}
+.rl-max { display: flex; gap: 8px; }
+.rl-modal-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
