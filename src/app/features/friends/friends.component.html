@@ -111,17 +111,23 @@
           {{ feedbackMessage() }}
         </div>
 
-        <!-- CABEÇALHO -->
+        <!-- CABEÇALHO (mesmo tamanho do Placar) -->
         <section class="fr-wrap fr-head">
           <p class="fr-kicker"><span class="fr-led"></span>{{ "PLAYER LIST" | t }}</p>
           <h1 class="fr-title">{{ "Seus" | t }} <span class="fr-hl">{{ "amigos" | t }}</span></h1>
-
-          <ul class="fr-stats">
-            <li><b>{{ friends().length }}</b> {{ "amigos" | t }}</li>
-            <li><b>{{ pendingRequests().length }}</b> {{ "convites" | t }}</li>
-            <li><b>{{ playingCount }}</b> {{ "jogando agora" | t }}</li>
-          </ul>
+          <p class="fr-sub">{{ "Busque jogadores, aceite convites e veja quem está jogando agora." | t }}</p>
         </section>
+
+        <!-- FAIXA (igual à do filtro no Placar) -->
+        <div class="toolbar">
+          <div class="fr-wrap toolbar-in">
+            <ul class="fr-stats">
+              <li><b>{{ friends().length }}</b> {{ "amigos" | t }}</li>
+              <li><b>{{ pendingRequests().length }}</b> {{ "convites" | t }}</li>
+              <li><b>{{ playingCount }}</b> {{ "jogando agora" | t }}</li>
+            </ul>
+          </div>
+        </div>
 
         <!-- GRADE -->
         <section class="fr-wrap fr-grid">
