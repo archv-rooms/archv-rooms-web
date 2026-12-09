@@ -3,9 +3,10 @@ import { Router } from '@angular/router';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const FILTER_ID = 'archv-pixelate';
+const CARD_SELECTOR = '.card';
 
 // raio do bloco em cada passo (0 = nítido). Bloco final = 2 * raio + 1 pixels
-const STEPS = [0, 1, 2, 4, 7, 11, 16];
+const STEPS = [0, 1, 2, 4, 6, 9, 12];
 const STEP_MS = 55;
 
 @Injectable({ providedIn: 'root' })
@@ -27,7 +28,8 @@ export class PixelTransitionService {
   async go(url: string): Promise<void> {
     if (this.busy) return;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const oldCard = this.card();
+    if (!oldCard || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       void this.router.navigateByUrl(url);
       return;
     }
@@ -36,29 +38,54 @@ export class PixelTransitionService {
     this.setup();
     document.body.style.pointerEvents = 'none';
 
+    let current: HTMLElement | null = oldCard;
+
     try {
-      // a tela vai virando blocões
+      // o card vai virando blocões
       for (const r of STEPS.slice(1)) {
-        this.apply(r);
+        this.apply(r, current);
         await this.wait(STEP_MS);
       }
 
       // no mosaico máximo, a página troca por baixo
       try {
         await this.router.navigateByUrl(url);
-      } catch { /* mesmo com erro, volta a ficar nítida */ }
+      } catch { /* mesmo com erro, volta a ficar nítido */ }
+
+      // o card novo já nasce em blocões
+      current = await this.waitForNewCard(oldCard);
+      this.apply(STEPS[STEPS.length - 1], current);
       await this.wait(90);
 
-      // a tela nova vai ficando nítida
+      // e vai ficando nítido
       for (const r of [...STEPS].reverse().slice(1)) {
-        this.apply(r);
+        this.apply(r, current);
         await this.wait(STEP_MS);
       }
     } finally {
-      this.apply(0);
+      this.apply(0, current);
+      this.apply(0, this.card());
       document.body.style.pointerEvents = '';
       this.busy = false;
     }
+  }
+
+  private card(): HTMLElement | null {
+    return document.querySelector<HTMLElement>(CARD_SELECTOR);
+  }
+
+  // espera o card da nova página aparecer (máx. ~600ms)
+  private waitForNewCard(old: HTMLElement): Promise<HTMLElement | null> {
+    return new Promise(resolve => {
+      const start = performance.now();
+      const check = () => {
+        const el = this.card();
+        if (el && el !== old) return resolve(el);
+        if (performance.now() - start > 600) return resolve(el);
+        requestAnimationFrame(check);
+      };
+      check();
+    });
   }
 
   // ── filtro SVG de pixelização (criado uma vez) ──
@@ -113,9 +140,10 @@ export class PixelTransitionService {
     this.morph = morph;
   }
 
-  private apply(r: number): void {
+  private apply(r: number, el: HTMLElement | null): void {
+    if (!el) return;
     if (r <= 0 || !this.flood || !this.comp || !this.morph) {
-      document.body.style.filter = '';
+      el.style.filter = '';
       return;
     }
     const size = 2 * r + 1;
@@ -124,7 +152,7 @@ export class PixelTransitionService {
     this.comp.setAttribute('width', String(size));
     this.comp.setAttribute('height', String(size));
     this.morph.setAttribute('radius', String(r));
-    document.body.style.filter = `url(#${FILTER_ID})`;
+    el.style.filter = `url(#${FILTER_ID})`;
   }
 
   private wait(ms: number): Promise<void> {
