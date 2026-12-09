@@ -97,16 +97,22 @@
 
     <div class="scroll-body">
 
-      <!-- CABEÇALHO -->
+      <!-- CABEÇALHO (mesmo tamanho do Placar) -->
       <section class="hs-wrap hs-head">
         <p class="hs-kicker"><span class="hs-led"></span>{{ "MATCH LOG" | t }}</p>
         <h1 class="hs-title">{{ "Histórico" | t }} <span class="hs-hl">{{ "de partidas" | t }}</span></h1>
-
-        <ul class="hs-stats" *ngIf="!loading && !error">
-          <li><b>{{ sessions.length }}</b> {{ "partidas" | t }}</li>
-          <li><b>{{ totalTime }}</b> {{ "jogadas no total" | t }}</li>
-        </ul>
+        <p class="hs-sub">{{ "Todas as suas partidas, da mais recente para a mais antiga." | t }}</p>
       </section>
+
+      <!-- FAIXA (igual à do filtro no Placar) -->
+      <div class="toolbar">
+        <div class="hs-wrap toolbar-in">
+          <ul class="hs-stats" *ngIf="!loading && !error">
+            <li><b>{{ sessions.length }}</b> {{ "partidas" | t }}</li>
+            <li><b>{{ totalTime }}</b> {{ "jogadas no total" | t }}</li>
+          </ul>
+        </div>
+      </div>
 
       <section class="hs-wrap hs-body">
 
