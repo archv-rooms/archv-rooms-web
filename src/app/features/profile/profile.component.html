@@ -113,7 +113,14 @@
           </p>
 
           <div class="pf-id">
-            <div class="avatar">
+            <div class="avatar"
+                 [class.is-zoomable]="!!user.avatar"
+                 [attr.role]="user.avatar ? 'button' : null"
+                 [attr.tabindex]="user.avatar ? 0 : null"
+                 [attr.aria-label]="user.avatar ? ('Ampliar foto' | t) : null"
+                 [attr.title]="user.avatar ? ('Ampliar foto' | t) : null"
+                 (click)="openAvatarZoom($event)"
+                 (keydown.enter)="openAvatarZoom($event)">
               <span appUserAvatar [source]="user.avatar" [fallback]="getInitials()"></span>
               <i class="avatar-dot" aria-hidden="true"></i>
             </div>
@@ -441,6 +448,15 @@
         <button class="px-btn px-btn--main" (click)="applyCrop()" [disabled]="!croppedBlob">{{ "▶ Aplicar" | t }}</button>
       </div>
     </div>
+  </div>
+
+  <!-- ZOOM DA FOTO -->
+  <div class="lightbox" *ngIf="avatarZoom() as z" (click)="closeAvatarZoom()">
+    <figure class="lightbox-box" role="dialog" aria-modal="true" [attr.aria-label]="z.name" (click)="$event.stopPropagation()">
+      <button class="ic lightbox-x" type="button" (click)="closeAvatarZoom()" [attr.aria-label]="&quot;Fechar&quot; | t">✕</button>
+      <img class="lightbox-img" [src]="z.src" [alt]="z.name" />
+      <figcaption class="lightbox-cap" *ngIf="z.name">{{ z.name }}</figcaption>
+    </figure>
   </div>
 
 </div>

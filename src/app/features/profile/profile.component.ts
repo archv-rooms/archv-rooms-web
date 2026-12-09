@@ -3,7 +3,7 @@ import { MobileNavigationComponent } from '../../shared/components/mobile-naviga
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { PreferencesBarSettingComponent } from '../../shared/components/site-preferences/preferences-bar-setting.component';
 import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';
-import { Component, OnInit, AfterViewInit, inject, ChangeDetectorRef, HostListener } from '@angular/core';
+import { Component, OnInit, AfterViewInit, inject, ChangeDetectorRef, HostListener, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -81,6 +81,9 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   cropZoom = 1;
   cropTransform: ImageTransform = { scale: 1 };
 
+  // ── Zoom da foto (lightbox) ──
+  avatarZoom = signal<{ src: string; name: string } | null>(null);
+
   pwSuccess = false;
   pwError   = '';
 
@@ -133,7 +136,35 @@ export class ProfileComponent implements OnInit, AfterViewInit {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    // o zoom fecha primeiro; depois o modal de corte
+    if (this.avatarZoom()) { this.closeAvatarZoom(); return; }
     if (this.cropFile) this.cancelCrop();
+  }
+
+  // ── Zoom da foto ──
+  /** pega a imagem que o appUserAvatar já desenhou na tela (funciona com qualquer URL/token) */
+  openAvatarZoom(event: Event): void {
+    event.stopPropagation();
+    const box = event.currentTarget as HTMLElement;
+
+    let src = '';
+    const img = box.querySelector('img');
+    if (img) {
+      src = img.currentSrc || img.src || '';
+    } else {
+      // caso o componente use background-image em vez de <img>
+      const holder = box.querySelector<HTMLElement>('span') ?? box;
+      const bg = getComputedStyle(holder).backgroundImage;
+      const m = bg && bg !== 'none' ? bg.match(/url\(["']?(.*?)["']?\)/) : null;
+      src = m?.[1] ?? '';
+    }
+
+    if (!src) return; // só tem a inicial, nada para ampliar
+    this.avatarZoom.set({ src, name: this.user?.name || '' });
+  }
+
+  closeAvatarZoom(): void {
+    this.avatarZoom.set(null);
   }
 
   // ── Dados ──
