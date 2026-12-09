@@ -8,7 +8,7 @@ import { MultiplayerShellComponent } from '../shell/multiplayer-shell.component'
 @Component({
   selector: 'app-room-lobby',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MultiplayerShellComponent],
   templateUrl: './room-lobby.component.html',
   styleUrls: ['./room-lobby.component.scss']
 })
