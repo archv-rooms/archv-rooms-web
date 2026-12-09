@@ -152,16 +152,10 @@ h1, h2, h3, h4, h5, h6 {
 
 // ── Transições entre páginas (View Transitions) ──
 
-// padrão (resto do site): troca na hora, sem animar
+// padrão: corte seco (as animações de entrada de cada página fazem o resto)
 ::view-transition-group(root) { animation: none; }
 ::view-transition-old(root),
 ::view-transition-new(root) { animation: none; }
-
-// landing ↔ auth: dissolve em blocos (os quadros são gerados no block-dissolve.ts)
-html.vt-blocks::view-transition-new(root) {
-  mask-repeat: no-repeat;
-  mask-position: 0 0;
-}
 
 // login ↔ cadastro ↔ esqueci: só o painel roxo desliza
 ::view-transition-group(auth-aside) {
