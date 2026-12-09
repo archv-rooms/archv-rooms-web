@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { PixelTransitionService } from '../../../core/services/pixel-transition.service';
 import {
   DISPLAY_NAME_MAX_LENGTH,
   DisplayNameFieldDirective,
@@ -24,6 +25,7 @@ export class RegisterComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  readonly pixel = inject(PixelTransitionService);
 
   readonly displayNameMaxLength = DISPLAY_NAME_MAX_LENGTH;
   readonly registerForm = this.fb.nonNullable.group({
