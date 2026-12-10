@@ -7,7 +7,7 @@ $bg:      #0b0b12;
 $panel:   #12131d;
 $paper:   #f3efff;
 $muted:   #a9a4c4;
-$dim:     #6f6a8f;
+$dim:     #a19abd;
 $red:     #fb7185;
 $red-deep:#7f1d2d;
 $green:   #4ade80;
@@ -67,7 +67,7 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
     .arr { transform: translateX(-5px); }
   }
   &:active { transform: translate(4px, 4px); box-shadow: none; }
-  &:focus-visible { outline: 3px dashed #fff; outline-offset: 4px; }
+  &:focus-visible { outline: 3px dashed var(--focus-ring); outline-offset: 4px; }
 }
 
 .aside-body { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
@@ -154,7 +154,7 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
   }
   &:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 $v-deep; &::after { transform: translateX(120%); } }
   &:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: none; }
-  &:focus-visible { outline: 3px dashed #fff; outline-offset: 4px; }
+  &:focus-visible { outline: 3px dashed var(--focus-ring); outline-offset: 4px; }
   &:disabled { opacity: .55; cursor: not-allowed; }
 }
 .dots { display: inline-block; animation: blink .9s steps(3, end) infinite; }
@@ -170,14 +170,14 @@ $ease:    cubic-bezier(.2, .7, .2, 1);
   transition: transform .12s, box-shadow .12s;
   &:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 $v-deep; }
   &:active { transform: translate(4px, 4px); box-shadow: none; }
-  &:focus-visible { outline: 3px dashed #fff; outline-offset: 4px; }
+  &:focus-visible { outline: 3px dashed var(--focus-ring); outline-offset: 4px; }
 }
 
 .link {
-  font-family: $big; font-size: 19px; letter-spacing: 1px; color: var(--appearance-accent, $v-hi); text-decoration: none; cursor: pointer;
+  font-family: $big; font-size: 19px; letter-spacing: 1px; color: var(--appearance-accent, $v-hi); text-decoration: underline; text-underline-offset: .18em; cursor: pointer;
   background-image: linear-gradient(var(--appearance-primary, $v), var(--appearance-primary, $v)); background-size: 0 2px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size .25s $ease, color .15s;
   &:hover { color: var(--appearance-text, #fff); background-size: 100% 2px; }
-  &:focus-visible { outline: 2px dashed #fff; outline-offset: 3px; }
+  &:focus-visible { outline: 2px dashed var(--focus-ring); outline-offset: 3px; }
   &--strong { color: var(--appearance-text, #fff); font-size: 21px; }
 }
 .foot { margin: 24px 0 0; text-align: center; font-size: 13px; color: var(--appearance-muted, $dim); }

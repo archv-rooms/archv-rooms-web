@@ -165,15 +165,20 @@
 
         <!-- ABAS -->
         <div class="tabs-bar">
-          <div class="pf-wrap tabs" role="tablist">
-            <button class="tab" role="tab" [class.on]="activeTab === 'overview'" [attr.aria-selected]="activeTab === 'overview'" (click)="setTab('overview')">{{ "Visão geral" | t }}</button>
-            <button class="tab" role="tab" [class.on]="activeTab === 'settings'" [attr.aria-selected]="activeTab === 'settings'" (click)="setTab('settings')">{{ "Configurações" | t }}</button>
-            <button class="tab" role="tab" [class.on]="activeTab === 'payments'" [attr.aria-selected]="activeTab === 'payments'" (click)="setTab('payments')">{{ "Pagamentos" | t }}</button>
+          <div class="pf-wrap tabs" role="tablist" [attr.aria-label]="'Perfil' | t" (keydown)="navigateTabs($event, profileTabs)" #profileTabs>
+            @for (tab of tabs; track tab.id) {
+              <button class="tab" type="button" role="tab" [id]="'profile-tab-' + tab.id"
+                      [class.on]="activeTab === tab.id" [attr.aria-selected]="activeTab === tab.id"
+                      [attr.tabindex]="activeTab === tab.id ? 0 : -1" [attr.aria-controls]="'profile-panel-' + tab.id"
+                      (click)="setTab(tab.id)">{{ tab.label | t }}</button>
+            }
           </div>
         </div>
 
         <!-- VISÃO GERAL -->
-        <section class="pf-wrap pf-panel" *ngIf="activeTab === 'overview'">
+        <section id="profile-panel-overview" class="pf-wrap pf-panel" role="tabpanel"
+                 aria-labelledby="profile-tab-overview" tabindex="0" [hidden]="activeTab !== 'overview'">
+          @if (activeTab === 'overview') {
           <div class="ov-grid">
 
             <div class="ov-col">
@@ -222,10 +227,13 @@
 
             </div>
           </div>
+          }
         </section>
 
         <!-- CONFIGURAÇÕES -->
-        <section class="pf-wrap pf-panel" *ngIf="activeTab === 'settings'">
+        <section id="profile-panel-settings" class="pf-wrap pf-panel" role="tabpanel"
+                 aria-labelledby="profile-tab-settings" tabindex="0" [hidden]="activeTab !== 'settings'">
+          @if (activeTab === 'settings') {
           <div class="set-grid">
 
             <div class="card" appReveal>
@@ -250,30 +258,45 @@
                     </small>
                   }
                 </div>
+                <form class="field" (ngSubmit)="saveUsername()">
+                  <label for="profile-username">{{ "Nick" | t }}</label>
+                  <div class="row">
+                    <input id="profile-username" [formControl]="username" type="text" autocomplete="username"
+                      autocapitalize="none" spellcheck="false" [attr.maxlength]="usernameMaxLength"
+                      [attr.aria-invalid]="!!usernameError" aria-describedby="profile-username-help"
+                      (input)="usernameError = ''">
+                    <button type="submit" class="px-btn px-btn--sm" [disabled]="savingUsername || username.pristine">
+                      {{ savingUsername ? ("Salvando…" | t) : ("Salvar nick" | t) }}
+                    </button>
+                  </div>
+                  <small id="profile-username-help">{{ "3 a 20 caracteres. Use letras, números ou _." | t }}</small>
+                  <p class="msg msg--err" *ngIf="usernameError" role="alert">{{ usernameError | t }}</p>
+                  <p class="msg msg--ok" *ngIf="usernameSaved && username.pristine" role="status">{{ "Nick atualizado." | t }}</p>
+                </form>
                 <label class="field">
                   <span>{{ "Email" | t }}</span>
-                  <input type="email" [(ngModel)]="editForm.email" placeholder="email@dominio.com" />
+                  <input type="email" [value]="editForm.email" readonly />
                 </label>
                 <label class="field">
                   <span>Bio</span>
-                  <textarea [(ngModel)]="editForm.bio" [placeholder]="&quot;Fale um pouco sobre você…&quot; | t" maxlength="160" rows="3"></textarea>
+                  <textarea [(ngModel)]="editForm.bio" [disabled]="savingBio" (ngModelChange)="bioStatus = ''" [placeholder]="&quot;Fale um pouco sobre você…&quot; | t" maxlength="160" rows="3"></textarea>
                 </label>
+                <div class="pref">
+                  <b>{{ "Bio pública" | t }}</b>
+                  <button class="sw" type="button" role="switch" [class.on]="editForm.bioPublic"
+                          [attr.aria-checked]="editForm.bioPublic" [attr.aria-label]="&quot;Bio pública&quot; | t"
+                          [disabled]="savingBio" (click)="editForm.bioPublic = !editForm.bioPublic; bioStatus = ''"><i></i></button>
+                </div>
+                <div class="row row--end">
+                  <button class="px-btn px-btn--main" type="button" [disabled]="savingBio" (click)="saveBio()">{{ "Salvar bio" | t }}</button>
+                  <p class="msg" *ngIf="bioStatus" role="status">{{ bioStatus | t }}</p>
+                </div>
                 <label class="field">
                   <span>{{ "Avatar · enviar arquivo" | t }}</span>
                   <input class="file" type="file" accept="image/*" (change)="onAvatarFileChange($event)" [disabled]="uploadingAvatar" />
                 </label>
-                <div class="field">
-                  <span>{{ "Avatar · URL externa" | t }}</span>
-                  <div class="row">
-                    <input type="text" [(ngModel)]="editForm.avatarUrl" placeholder="https://…" [attr.aria-label]="&quot;URL do avatar&quot; | t" />
-                    <button class="px-btn px-btn--sm" (click)="saveAvatarUrl()" [disabled]="uploadingAvatar || !editForm.avatarUrl">
-                      {{ uploadingAvatar ? '…' : ("Aplicar" | t) }}
-                    </button>
-                  </div>
-                </div>
-
-                <p class="msg msg--ok" *ngIf="avatarSuccess">{{ avatarSuccess }}</p>
-                <p class="msg msg--err" *ngIf="avatarError">! {{ avatarError | t }}</p>
+                <p class="msg msg--ok" *ngIf="avatarSuccess" role="status">{{ avatarSuccess | t }}</p>
+                <p class="msg msg--err" *ngIf="avatarError" role="alert">! {{ avatarError | t }}</p>
 
                 <div class="row row--end">
                   <button class="px-btn px-btn--main" (click)="saveProfile()" [disabled]="savingProfile">
@@ -326,9 +349,14 @@
                   <div><b>{{ "Notificações por email" | t }}</b><small>{{ "Alertas de novos artefatos" | t }}</small></div>
                   <button class="sw" role="switch" [class.on]="prefs.emailNotif" [attr.aria-checked]="prefs.emailNotif" [attr.aria-label]="&quot;Notificações por email&quot; | t" (click)="prefs.emailNotif = !prefs.emailNotif"><i></i></button>
                 </div>
-                <div class="pref">
-                  <div><b>{{ "Perfil público" | t }}</b><small>{{ "Outros jogadores podem ver seu perfil" | t }}</small></div>
-                  <button class="sw" role="switch" [class.on]="prefs.publicProfile" [attr.aria-checked]="prefs.publicProfile" [attr.aria-label]="&quot;Perfil público&quot; | t" (click)="prefs.publicProfile = !prefs.publicProfile"><i></i></button>
+                <div class="pref" *ngIf="user.isPrivate !== undefined">
+                  <div>
+                    <b>{{ "Conta privada" | t }}</b>
+                    <small>{{ "Só amigos aceitos podem ver sua bio e atividade públicas. Nick e avatar continuam visíveis." | t }}</small>
+                    <p class="msg" *ngIf="privacyStatus" role="status">{{ privacyStatus | t }}</p>
+                  </div>
+                  <button class="sw" role="switch" type="button" [class.on]="user.isPrivate" [attr.aria-checked]="user.isPrivate"
+                          [attr.aria-label]="&quot;Conta privada&quot; | t" [disabled]="savingPrivacy" (click)="togglePrivacy()"><i></i></button>
                 </div>
                 <div class="pref">
                   <div><b>{{ "Boletim informativo" | t }}</b><small>{{ "Atualizações mensais do arquivo" | t }}</small></div>
@@ -342,10 +370,13 @@
             </div>
 
           </div>
+          }
         </section>
 
         <!-- PAGAMENTOS -->
-        <section class="pf-wrap pf-panel" *ngIf="activeTab === 'payments'">
+        <section id="profile-panel-payments" class="pf-wrap pf-panel" role="tabpanel"
+                 aria-labelledby="profile-tab-payments" tabindex="0" [hidden]="activeTab !== 'payments'">
+          @if (activeTab === 'payments') {
 
           <div class="card" *ngIf="loadingPayments" aria-busy="true">
             <div class="skel-rows"><i></i><i></i><i></i></div>
@@ -382,6 +413,7 @@
             </div>
           </ng-container>
 
+          }
         </section>
 
         <!-- FOOTER -->

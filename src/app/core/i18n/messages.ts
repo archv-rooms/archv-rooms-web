@@ -1,7 +1,24 @@
 export const messages: Record<string, readonly [string, string]> = {
+  "Limpar histórico": ["Clear history", "Borrar historial"],
+  "Histórico limpo.": ["History cleared.", "Historial borrado."],
+  "Não foi possível limpar o histórico.": ["Could not clear history.", "No se pudo borrar el historial."],
+  "Todas as partidas encerradas serão apagadas do histórico e deixarão de contar nas estatísticas. Partidas em andamento continuam ativas.": [
+    "Completed matches will be deleted from history and removed from statistics. Active matches will stay open.",
+    "Las partidas terminadas se borrarán del historial y las estadísticas. Las partidas en curso seguirán activas."
+  ],
+  "Limpando…": ["Clearing…", "Borrando…"],
+  "Apagar partidas": ["Delete matches", "Borrar partidas"],
   "{count} de {max} caracteres": [
     "{count} of {max} characters",
     "{count} de {max} caracteres"
+  ],
+  "A imagem do avatar deve ter até 10 MB.": [
+    "The avatar image must be 10 MB or smaller.",
+    "La imagen del avatar debe tener un tamaño máximo de 10 MB."
+  ],
+  "Envie uma imagem JPEG, PNG, GIF ou WebP válida.": [
+    "Upload a valid JPEG, PNG, GIF or WebP image.",
+    "Sube una imagen JPEG, PNG, GIF o WebP válida."
   ],
   "{name} aceitou seu convite de amizade.": [
     "{name} accepted your friend request.",
@@ -127,6 +144,30 @@ export const messages: Record<string, readonly [string, string]> = {
     "▶ Save changes",
     "▶ Guardar cambios"
   ],
+  "Nick": ["Username", "Nombre de usuario"],
+  "Salvar nick": ["Save username", "Guardar nombre de usuario"],
+  "3 a 20 caracteres. Use letras, números ou _.": [
+    "3 to 20 characters. Use letters, numbers or _.",
+    "De 3 a 20 caracteres. Usa letras, números o _."
+  ],
+  "Nick inválido. Use de 3 a 20 letras, números ou _.": [
+    "Invalid username. Use 3 to 20 letters, numbers or _.",
+    "Nombre de usuario inválido. Usa de 3 a 20 letras, números o _."
+  ],
+  "Nick já em uso.": ["Username already in use.", "Nombre de usuario en uso."],
+  "Nick atualizado.": ["Username updated.", "Nombre de usuario actualizado."],
+  "Bio pública": ["Public bio", "Biografía pública"],
+  "Salvar bio": ["Save bio", "Guardar biografía"],
+  "Bio atualizada.": ["Bio updated.", "Biografía actualizada."],
+  "Erro ao salvar a bio.": ["Could not save your bio.", "No se pudo guardar la biografía."],
+  "Conta privada": ["Private account", "Cuenta privada"],
+  "Só amigos aceitos podem ver sua bio e atividade públicas. Nick e avatar continuam visíveis.": [
+    "Only accepted friends can see your public bio and activity. Your username and avatar stay visible.",
+    "Solo los amigos aceptados pueden ver tu biografía y actividad públicas. Tu nombre de usuario y avatar siguen visibles."
+  ],
+  "Privacidade da conta atualizada.": ["Account privacy updated.", "Privacidad de la cuenta actualizada."],
+  "Erro ao atualizar a privacidade da conta.": ["Could not update account privacy.", "No se pudo actualizar la privacidad de la cuenta."],
+  "Erro ao salvar o nick.": ["Could not save the username.", "No se pudo guardar el nombre de usuario."],
   "▶ Tentar de novo": [
     "▶ Try again",
     "▶ Reintentar"

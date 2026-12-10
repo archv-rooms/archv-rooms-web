@@ -23,6 +23,9 @@ export class HistoryComponent implements OnInit, OnDestroy {
   loading = true;
   error = false;
   publicationError = '';
+  clearError = '';
+  clearStatus = '';
+  clearingHistory = false;
   readonly pendingSessions = new Set<number>();
 
   userName = '';
@@ -91,8 +94,36 @@ export class HistoryComponent implements OnInit, OnDestroy {
     });
   }
 
+  openClearHistory(dialog: HTMLDialogElement): void {
+    if (!this.sessions.length || this.clearingHistory || this.pendingSessions.size) return;
+    this.clearError = '';
+    this.clearStatus = '';
+    dialog.showModal();
+  }
+
+  clearHistory(dialog: HTMLDialogElement): void {
+    if (this.clearingHistory || this.pendingSessions.size) return;
+    this.clearingHistory = true;
+    this.clearError = '';
+    this.sessionService.clearHistory().pipe(finalize(() => {
+      this.clearingHistory = false;
+      this.cdr.markForCheck();
+    })).subscribe({
+      next: response => {
+        if (!response.success) {
+          this.clearError = 'Não foi possível limpar o histórico.';
+          return;
+        }
+        dialog.close();
+        this.clearStatus = 'Histórico limpo.';
+        this.load();
+      },
+      error: () => { this.clearError = 'Não foi possível limpar o histórico.'; },
+    });
+  }
+
   private beginSessionUpdate(id: number): boolean {
-    if (!Number.isInteger(id) || id <= 0 || this.pendingSessions.has(id)) return false;
+    if (this.clearingHistory || !Number.isInteger(id) || id <= 0 || this.pendingSessions.has(id)) return false;
     this.publicationError = '';
     this.pendingSessions.add(id);
     return true;

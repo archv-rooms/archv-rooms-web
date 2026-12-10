@@ -222,3 +222,15 @@ button { font-family: inherit; }
 .session { flex-wrap: wrap; }
 .session-actions { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
 .publication-error { color: var(--appearance-error, #fb7185); }
+.history-confirm {
+  max-inline-size: min(26rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  color: var(--appearance-text, #f2e9ff);
+  background: var(--appearance-card, #201632);
+  border: 2px solid var(--appearance-accent, #bc8aff);
+  box-shadow: 5px 5px 0 var(--appearance-primary, #713ad0);
+
+  h2, p { margin: 0 0 1rem; }
+  form { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem; }
+  &::backdrop { background: rgba(12, 8, 22, 0.8); }
+}

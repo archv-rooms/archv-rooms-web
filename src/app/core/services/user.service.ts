@@ -27,6 +27,9 @@ export interface UserProfile {
   username: string;
   email: string;
   avatar?: string;
+  bio?: string | null;
+  bioPublic?: boolean;
+  isPrivate?: boolean;
   createdAt: string;
   subscriptions: Subscription[];
 }
@@ -46,6 +49,12 @@ interface AvatarResponse {
 interface UpdateNameResponse {
   success: boolean;
   data: { name: string };
+  message: string;
+}
+
+interface UpdateUsernameResponse {
+  success: boolean;
+  data: { username: string };
   message: string;
 }
 
@@ -98,12 +107,26 @@ export class UserService {
     }));
   }
 
-  // PATCH /user/avatar-url
-  updateAvatarUrl(avatarUrl: string): Observable<AvatarResponse> {
-    return this.http.patch<AvatarResponse>(
-      `${this.apiUrl}/user/avatar-url`,
-      { avatarUrl },
+  updateUsername(username: string): Observable<UpdateUsernameResponse> {
+    const sessionToken = this.auth.getToken();
+    return this.http.patch<UpdateUsernameResponse>(
+      `${this.apiUrl}/user/username`,
+      { username },
       { headers: this.getJsonHeaders() }
+    ).pipe(tap(response => {
+      if (response.success) this.auth.updateCachedUsername(response.data.username, sessionToken);
+    }));
+  }
+
+  updateBio(bio: string | null, bioPublic: boolean) {
+    return this.http.patch<{ success: boolean; data: { bio: string | null; bioPublic: boolean } }>(
+      `${this.apiUrl}/user/bio`, { bio, bioPublic }, { headers: this.getJsonHeaders() }
+    );
+  }
+
+  updatePrivacy(isPrivate: boolean) {
+    return this.http.patch<{ success: boolean; data: { isPrivate: boolean } }>(
+      `${this.apiUrl}/user/privacy`, { isPrivate }, { headers: this.getJsonHeaders() }
     );
   }
 

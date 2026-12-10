@@ -10,7 +10,7 @@ $panel:  #12131d;
 $card:   #171827;
 $paper:  #f3efff;
 $muted:  #a9a4c4;
-$dim:    #6f6a8f;
+$dim:    #a19abd;
 $px:     'Press Start 2P', monospace;
 $big:    'VT323', monospace;
 $ease:   cubic-bezier(.2, .7, .2, 1);
@@ -85,8 +85,8 @@ button { font-family: inherit; }
   border: 2px solid var(--appearance-accent, $v-hi); box-shadow: 3px 3px 0 $v-deep; transition: transform .12s, box-shadow .12s;
   &:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 $v-deep; }
   &:active { transform: translate(3px, 3px); box-shadow: none; }
-  &:focus-visible { outline: 2px dashed #fff; outline-offset: 3px; }
-  &--solid { background: var(--appearance-primary, $v); border-color: #fff; color: #fff; }
+  &:focus-visible { outline: 2px dashed var(--focus-ring); outline-offset: 3px; }
+  &--solid { background: var(--appearance-primary, var(--purple-action)); border-color: #fff; color: #fff; }
 }
 
 .user-menu { position: relative; }

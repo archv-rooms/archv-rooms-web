@@ -3,7 +3,8 @@ import { MobileNavigationComponent } from '../../shared/components/mobile-naviga
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { PreferencesBarSettingComponent } from '../../shared/components/site-preferences/preferences-bar-setting.component';
 import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';
-import { Component, OnInit, AfterViewInit, inject, ChangeDetectorRef, HostListener, signal } from '@angular/core';
+import { Component, OnInit, AfterViewInit, inject, ChangeDetectorRef, DestroyRef, HostListener, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -19,6 +20,7 @@ import {
   displayNameValidator,
   normalizeDisplayName,
 } from '../../shared/display-name-field.directive';
+import { normalizeUsername, USERNAME_FORMAT_MESSAGE, USERNAME_MAX_LENGTH } from '../../shared/username';
 
 type Tab = 'overview' | 'settings' | 'payments';
 
@@ -36,6 +38,7 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   private userService = inject(UserService);
   private accountAvatar = inject(AccountAvatarService);
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   user: UserProfile | null = null;
   activeSubscription: Subscription | null = null;
@@ -55,6 +58,11 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   menuOpen     = false;
 
   activeTab: Tab = 'overview';
+  readonly tabs: ReadonlyArray<{ id: Tab; label: string }> = [
+    { id: 'overview', label: 'Visão geral' },
+    { id: 'settings', label: 'Configurações' },
+    { id: 'payments', label: 'Pagamentos' },
+  ];
 
   activityLog: { type: string; icon: string; text: string; time: string }[] = [];
 
@@ -63,9 +71,19 @@ export class ProfileComponent implements OnInit, AfterViewInit {
 
   readonly displayNameMaxLength = DISPLAY_NAME_MAX_LENGTH;
   readonly displayName = new FormControl('', { nonNullable: true, validators: displayNameValidator(1) });
-  editForm = { email: '', bio: '', avatarUrl: '' };
+  readonly usernameMaxLength = USERNAME_MAX_LENGTH;
+  readonly usernameFormatMessage = USERNAME_FORMAT_MESSAGE;
+  readonly username = new FormControl('', { nonNullable: true });
+  savingUsername = false;
+  usernameSaved = false;
+  usernameError = '';
+  editForm = { email: '', bio: '', bioPublic: false };
+  savingBio = false;
+  bioStatus = '';
   pwForm   = { current: '', new: '', confirm: '' };
-  prefs    = { emailNotif: true, publicProfile: false, newsletter: false };
+  prefs    = { emailNotif: true, newsletter: false };
+  savingPrivacy = false;
+  privacyStatus = '';
 
   savingProfile = false;
   saveSuccess   = false;
@@ -181,10 +199,11 @@ export class ProfileComponent implements OnInit, AfterViewInit {
         }
 
         this.displayName.reset(this.user.name || '');
+        this.username.reset(this.user.username || '');
         this.editForm = {
           email:     this.user.email || '',
-          bio:       '',
-          avatarUrl: '',
+          bio:       this.user.bio ?? '',
+          bioPublic: this.user.bioPublic ?? false,
         };
 
         this.isLoggedIn = this.authService.isAuthenticated();
@@ -299,33 +318,12 @@ export class ProfileComponent implements OnInit, AfterViewInit {
         setTimeout(() => { this.avatarSuccess = ''; this.cdr.detectChanges(); }, 3000);
         this.cdr.detectChanges();
       },
-      error: () => {
+      error: error => {
         this.uploadingAvatar = false;
-        this.avatarError     = 'Erro ao enviar o arquivo.';
-        this.cdr.detectChanges();
-      }
-    });
-  }
-
-  saveAvatarUrl(): void {
-    if (!this.editForm.avatarUrl || this.uploadingAvatar) return;
-    const token = this.authService.getToken();
-    this.uploadingAvatar = true;
-    this.avatarError     = '';
-    this.avatarSuccess   = '';
-    this.userService.updateAvatarUrl(this.editForm.avatarUrl).subscribe({
-      next: (res) => {
-        if (this.user) this.user.avatar = res.data.avatar;
-        this.accountAvatar.update(res.data.avatar, token);
-        this.uploadingAvatar    = false;
-        this.avatarSuccess      = '✓ Avatar atualizado';
-        this.editForm.avatarUrl = '';
-        setTimeout(() => { this.avatarSuccess = ''; this.cdr.detectChanges(); }, 3000);
-        this.cdr.detectChanges();
-      },
-      error: () => {
-        this.uploadingAvatar = false;
-        this.avatarError     = 'URL inválida ou erro ao atualizar.';
+        const message = error.error?.message;
+        this.avatarError = error.status === 413
+          ? 'A imagem do avatar deve ter até 10 MB.'
+          : typeof message === 'string' && message ? message : 'Erro ao enviar o arquivo.';
         this.cdr.detectChanges();
       }
     });
@@ -356,6 +354,77 @@ export class ProfileComponent implements OnInit, AfterViewInit {
         this.savingProfile = false;
         this.saveError     = err.error?.message || 'Erro ao salvar o nome.';
         this.cdr.detectChanges();
+      }
+    });
+  }
+
+  saveUsername(): void {
+    if (!this.user || this.savingUsername) return;
+    const username = normalizeUsername(this.username.value);
+    this.usernameSaved = false;
+    this.usernameError = '';
+
+    if (!username) {
+      this.usernameError = this.usernameFormatMessage;
+      return;
+    }
+
+    this.savingUsername = true;
+    this.userService.updateUsername(username).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: response => {
+        this.savingUsername = false;
+        if (this.user) this.user.username = response.data.username;
+        this.username.reset(response.data.username);
+        this.usernameSaved = true;
+        this.cdr.markForCheck();
+      },
+      error: error => {
+        this.savingUsername = false;
+        const message = error.error?.message;
+        this.usernameError = typeof message === 'string' && message ? message : 'Erro ao salvar o nick.';
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  saveBio(): void {
+    if (!this.user || this.savingBio || this.editForm.bio.length > 160) return;
+    this.savingBio = true;
+    this.bioStatus = '';
+    this.userService.updateBio(this.editForm.bio || null, this.editForm.bioPublic)
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: ({ data }) => {
+          if (this.user) Object.assign(this.user, data);
+          this.editForm.bio = data.bio ?? '';
+          this.editForm.bioPublic = data.bioPublic;
+          this.savingBio = false;
+          this.bioStatus = 'Bio atualizada.';
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.savingBio = false;
+          this.bioStatus = 'Erro ao salvar a bio.';
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  togglePrivacy(): void {
+    const user = this.user;
+    if (typeof user?.isPrivate !== 'boolean' || this.savingPrivacy) return;
+    this.savingPrivacy = true;
+    this.privacyStatus = '';
+    this.userService.updatePrivacy(!user.isPrivate).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: ({ data }) => {
+        if (this.user?.id === user.id) this.user.isPrivate = data.isPrivate;
+        this.savingPrivacy = false;
+        this.privacyStatus = 'Privacidade da conta atualizada.';
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.savingPrivacy = false;
+        this.privacyStatus = 'Erro ao atualizar a privacidade da conta.';
+        this.cdr.markForCheck();
       }
     });
   }
@@ -401,6 +470,24 @@ export class ProfileComponent implements OnInit, AfterViewInit {
     if (tab === 'payments' && this.payments.length === 0) {
       this.loadPayments();
     }
+  }
+
+  navigateTabs(event: KeyboardEvent, tablist: HTMLElement): void {
+    const index = this.tabs.findIndex(tab => tab.id === this.activeTab);
+    const last = this.tabs.length - 1;
+    const destinations: Partial<Record<string, number>> = {
+      ArrowLeft: index === 0 ? last : index - 1,
+      ArrowRight: index === last ? 0 : index + 1,
+      Home: 0,
+      End: last,
+    };
+    const destination = destinations[event.key];
+    if (typeof destination !== 'number') return;
+
+    event.preventDefault();
+    const tab = this.tabs[destination];
+    this.setTab(tab.id);
+    tablist.querySelector<HTMLButtonElement>(`#profile-tab-${tab.id}`)?.focus();
   }
 
   // ── Navegação / ações ──

@@ -250,9 +250,14 @@
       </div>
 
       <div class="emu-stage">
-        <iframe *ngIf="netplayMode && netplayHtml" id="netplay-frame" class="emu-frame"
-                [srcdoc]="netplayHtml" allow="autoplay; gamepad; fullscreen; microphone" allowfullscreen></iframe>
-        <div *ngIf="!netplayMode" id="game-container" class="emu-container"></div>
+        <!-- Keep a browsing context per mode so switching disposes any pending loader. -->
+        @if (netplayMode) {
+          <iframe #emulatorFrame id="netplay-frame" class="emu-frame" [title]="'Modo online' | t"
+                  [srcdoc]="emulatorHtml" allow="autoplay; gamepad; fullscreen; microphone" allowfullscreen></iframe>
+        } @else {
+          <iframe #emulatorFrame id="offline-frame" class="emu-frame" [title]="('Emulador: {game}' | t: { game: game?.title ?? '' })"
+                  [srcdoc]="emulatorHtml" allow="autoplay; gamepad; fullscreen; cross-origin-isolated" allowfullscreen></iframe>
+        }
       </div>
 
       <!-- SAVES -->

@@ -1,12 +1,6 @@
 .cookie-banner {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 9999;
-
   background: var(--appearance-panel, #1a1728);
-  border-top: 1px solid var(--appearance-border, #342e55);
+  border-bottom: 1px solid var(--appearance-border, #342e55);
 
   padding: 16px 24px;
 
@@ -29,18 +23,15 @@
   font-family: 'Share Tech Mono', monospace;
   font-size: 12px;
 
-  color: var(--appearance-muted, #7070a0);
+  color: var(--appearance-muted, #aaa4c9);
 
   letter-spacing: 1px;
 }
 
 .cookie-link {
   color: var(--appearance-accent, #c084fc);
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: underline;
-  }
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .cookie-btn {
@@ -48,7 +39,7 @@
 
   padding: 8px 20px;
 
-  background: var(--appearance-primary, #7c3aed);
+  background: var(--appearance-primary, var(--purple-action));
   border: none;
 
   color: #fff;
@@ -63,6 +54,12 @@
   transition: background 0.2s;
 
   &:hover {
-    background: #9333ea;
+    background: #592ba0;
+  }
+}
+
+@media (max-width: 480px) {
+  .cookie-content {
+    flex-wrap: wrap;
   }
 }

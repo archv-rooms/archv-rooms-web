@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NEVER } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../core/services/auth.service';
 import { UserService } from '../core/services/user.service';
@@ -10,15 +10,21 @@ import { ProfileComponent } from '../features/profile/profile.component';
 describe('Display name bounds', () => {
   const register = vi.fn().mockReturnValue(NEVER);
   const updateName = vi.fn().mockReturnValue(NEVER);
+  const updateUsername = vi.fn();
+  const account = {
+    id: 7, name: 'Player', username: 'old_nick', email: 'player@example.test',
+    createdAt: '2026-01-01T00:00:00Z', subscriptions: [],
+  };
 
   beforeEach(() => {
     register.mockClear();
     updateName.mockClear();
+    updateUsername.mockReset();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         { provide: AuthService, useValue: { register } },
-        { provide: UserService, useValue: { updateName } },
+        { provide: UserService, useValue: { updateName, updateUsername } },
       ],
     });
   });
@@ -73,5 +79,32 @@ describe('Display name bounds', () => {
     expect(profile.displayNameCount).toBe(1);
     profile.saveProfile();
     expect(updateName).toHaveBeenCalledExactlyOnceWith('Ó');
+  });
+
+  it('validates and normalizes the nickname without changing the account ID or email', () => {
+    const profile = TestBed.createComponent(ProfileComponent).componentInstance;
+    profile.user = { ...account };
+    profile.username.setValue('Inválido');
+    profile.saveUsername();
+    expect(updateUsername).not.toHaveBeenCalled();
+    expect(profile.usernameError).toBeTruthy();
+
+    updateUsername.mockReturnValue(of({ success: true, data: { username: 'new_nick' } }));
+    profile.username.setValue('  New_NICK  ');
+    profile.saveUsername();
+    expect(updateUsername).toHaveBeenCalledExactlyOnceWith('new_nick');
+    expect(profile.user).toMatchObject({ id: account.id, email: account.email, username: 'new_nick' });
+    expect(profile.usernameSaved).toBe(true);
+  });
+
+  it('reports a conflict and keeps the previous nickname', () => {
+    const profile = TestBed.createComponent(ProfileComponent).componentInstance;
+    profile.user = { ...account };
+    updateUsername.mockReturnValue(throwError(() => ({ status: 409, error: { message: 'Nick já em uso.' } })));
+    profile.username.setValue('reserved');
+    profile.saveUsername();
+    expect(profile.usernameError).toBe('Nick já em uso.');
+    expect(profile.user.username).toBe(account.username);
+    expect(profile.savingUsername).toBe(false);
   });
 });

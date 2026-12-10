@@ -281,16 +281,19 @@
           </button>
           <div class="mp-who">
             <h2 class="mp-name">{{ pp.username }}</h2>
-            <p class="mp-meta">{{ "favorito:" | t }} <b>{{ pp.favoriteGame || '—' }}</b></p>
-            <p class="mp-meta">{{ "membro desde" | t }} {{ pp.memberSince | date:'MMM yyyy' }}</p>
+            <p class="mp-meta" *ngIf="pp.restricted">{{ "Conta privada" | t }}</p>
+            <p class="mp-meta" *ngIf="!pp.restricted">{{ "favorito:" | t }} <b>{{ pp.favoriteGame || '—' }}</b></p>
+            <p class="mp-meta" *ngIf="!pp.restricted">{{ "membro desde" | t }} {{ pp.memberSince | date:'MMM yyyy' }}</p>
           </div>
-          <div class="mp-rank" [class.mp-rank--top]="pp.rank <= 3">
+          <div class="mp-rank" *ngIf="pp.rank" [class.mp-rank--top]="pp.rank <= 3">
             <b>#{{ pp.rank }}</b>
             <small>GLOBAL</small>
           </div>
         </header>
 
         <div class="mp-body">
+          @if (!pp.restricted) {
+          <p class="profile-bio" *ngIf="pp.bio">{{ pp.bio }}</p>
 
           <!-- números -->
           <div class="mp-stats">
@@ -364,6 +367,7 @@
             </div>
           </section>
 
+          }
           <div class="mp-actions" *ngIf="isLoggedIn && !isCurrentUser(pp.userId)">
             <button class="px-btn px-btn--main" (click)="sendFriendRequest()"
                     [disabled]="friendRequestStatus() === 'loading' || friendRequestStatus() === 'sent'">
