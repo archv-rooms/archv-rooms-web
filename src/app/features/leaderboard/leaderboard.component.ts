@@ -12,13 +12,13 @@ import { Flip } from 'gsap/Flip';
 import { LeaderboardService } from '../../core/services/leaderboard.service';
 import { FriendService } from '../../core/services/friend.service';
 import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';
-import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { HeaderActionsComponent } from '../../shared/components/header-actions/header-actions.component';
 import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 
 @Component({
   selector: 'app-leaderboard',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
+  imports: [TranslatePipe, CommonModule, FormsModule, UserAvatarComponent, HeaderActionsComponent, MobileNavigationComponent],
   templateUrl: './leaderboard.component.html',
   styleUrls: ['./leaderboard.component.scss']
 })

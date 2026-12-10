@@ -68,7 +68,7 @@
       <app-mobile-navigation />
       <span class="topbar-brand">▣ ARCHV.ROOMS</span>
       <div class="topbar-right">
-        <app-support-link />
+        <app-header-actions [authenticated]="isLoggedIn" />
         <div class="user-menu">
           <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
             <span class="user-avatar" appUserAvatar account [fallback]="userInitial"></span>

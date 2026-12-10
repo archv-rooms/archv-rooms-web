@@ -1,4 +1,4 @@
-import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { HeaderActionsComponent } from '../../shared/components/header-actions/header-actions.component';
 import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { PreferencesBarSettingComponent } from '../../shared/components/site-preferences/preferences-bar-setting.component';
@@ -25,7 +25,7 @@ type Tab = 'overview' | 'settings' | 'payments';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, ReactiveFormsModule, RevealDirective, CountUpDirective, DisplayNameFieldDirective, PreferencesBarSettingComponent, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent, ImageCropperComponent],
+  imports: [TranslatePipe, CommonModule, FormsModule, ReactiveFormsModule, RevealDirective, CountUpDirective, DisplayNameFieldDirective, PreferencesBarSettingComponent, UserAvatarComponent, HeaderActionsComponent, MobileNavigationComponent, ImageCropperComponent],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
 })

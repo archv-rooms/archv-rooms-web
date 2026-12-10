@@ -1,4 +1,4 @@
-import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { HeaderActionsComponent } from '../../shared/components/header-actions/header-actions.component';
 import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
@@ -27,7 +27,7 @@ interface FilterChip {
 @Component({
   selector: 'app-games',
   standalone: true,
-  imports: [SupportLinkComponent, TranslatePipe, CommonModule, RouterLink, RouterLinkActive, FormsModule, RevealDirective, TiltDirective, MobileNavigationComponent],
+  imports: [HeaderActionsComponent, TranslatePipe, CommonModule, RouterLink, RouterLinkActive, FormsModule, RevealDirective, TiltDirective, MobileNavigationComponent],
   templateUrl: './games.component.html',
   styleUrls: ['./games.component.scss']
 })
