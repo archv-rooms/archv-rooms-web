@@ -3,6 +3,7 @@ import { I18nService, type Language } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { AppearanceService, type AppearancePreference } from '../../../core/services/appearance.service';
 import { PreferencesBarService } from '../../../core/services/preferences-bar.service';
+import { FloatingDragDirective } from '../../floating-drag.directive';
 
 const messages = {
   'Preferências': ['Preferences', 'Preferencias'],
@@ -12,13 +13,21 @@ const messages = {
   'Claro': ['Light', 'Claro'],
   'Escuro': ['Dark', 'Oscuro'],
   'Minimizar barra de preferências': ['Minimize preferences bar', 'Minimizar la barra de preferencias'],
+  'Mover preferências com as setas': ['Move preferences with the arrow keys', 'Mover preferencias con las flechas'],
 } as const;
 
 @Component({
   selector: 'app-site-preferences',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, FloatingDragDirective],
   template: `
     @if (visibility.mode() !== 'hidden') {
+    <div class="floating-preferences" appFloatingDrag #movement="appFloatingDrag"
+      [dragOffset]="visibility.offset()" (dragOffsetChange)="visibility.setOffset($event)">
+      <button type="button" class="drag-handle" (pointerdown)="movement.start($event)"
+        (keydown)="movement.moveByKey($event)" [attr.aria-label]="'Mover preferências com as setas' | t"
+        aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home">
+        <span aria-hidden="true">✥</span>
+      </button>
     <details #panel [open]="visibility.mode() === 'expanded'" (toggle)="syncDisclosure(panel)"
       (keydown.escape)="close(panel, summary, $event)">
       <summary #summary>{{ 'Preferências' | t }}</summary>
@@ -46,6 +55,7 @@ const messages = {
         </fieldset>
       </div>
     </details>
+    </div>
     }
   `,
   styleUrl: './site-preferences.component.css',
