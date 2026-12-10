@@ -72,7 +72,7 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   savingUsername = false;
   usernameSaved = false;
   usernameError = '';
-  editForm = { email: '', bio: '', avatarUrl: '' };
+  editForm = { email: '', bio: '' };
   pwForm   = { current: '', new: '', confirm: '' };
   prefs    = { emailNotif: true, publicProfile: false, newsletter: false };
 
@@ -194,7 +194,6 @@ export class ProfileComponent implements OnInit, AfterViewInit {
         this.editForm = {
           email:     this.user.email || '',
           bio:       '',
-          avatarUrl: '',
         };
 
         this.isLoggedIn = this.authService.isAuthenticated();
@@ -309,33 +308,12 @@ export class ProfileComponent implements OnInit, AfterViewInit {
         setTimeout(() => { this.avatarSuccess = ''; this.cdr.detectChanges(); }, 3000);
         this.cdr.detectChanges();
       },
-      error: () => {
+      error: error => {
         this.uploadingAvatar = false;
-        this.avatarError     = 'Erro ao enviar o arquivo.';
-        this.cdr.detectChanges();
-      }
-    });
-  }
-
-  saveAvatarUrl(): void {
-    if (!this.editForm.avatarUrl || this.uploadingAvatar) return;
-    const token = this.authService.getToken();
-    this.uploadingAvatar = true;
-    this.avatarError     = '';
-    this.avatarSuccess   = '';
-    this.userService.updateAvatarUrl(this.editForm.avatarUrl).subscribe({
-      next: (res) => {
-        if (this.user) this.user.avatar = res.data.avatar;
-        this.accountAvatar.update(res.data.avatar, token);
-        this.uploadingAvatar    = false;
-        this.avatarSuccess      = '✓ Avatar atualizado';
-        this.editForm.avatarUrl = '';
-        setTimeout(() => { this.avatarSuccess = ''; this.cdr.detectChanges(); }, 3000);
-        this.cdr.detectChanges();
-      },
-      error: () => {
-        this.uploadingAvatar = false;
-        this.avatarError     = 'URL inválida ou erro ao atualizar.';
+        const message = error.error?.message;
+        this.avatarError = error.status === 413
+          ? 'A imagem do avatar deve ter até 10 MB.'
+          : typeof message === 'string' && message ? message : 'Erro ao enviar o arquivo.';
         this.cdr.detectChanges();
       }
     });
