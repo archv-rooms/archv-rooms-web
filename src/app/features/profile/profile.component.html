@@ -250,9 +250,24 @@
                     </small>
                   }
                 </div>
+                <form class="field" (ngSubmit)="saveUsername()">
+                  <label for="profile-username">{{ "Nick" | t }}</label>
+                  <div class="row">
+                    <input id="profile-username" [formControl]="username" type="text" autocomplete="username"
+                      autocapitalize="none" spellcheck="false" [attr.maxlength]="usernameMaxLength"
+                      [attr.aria-invalid]="!!usernameError" aria-describedby="profile-username-help"
+                      (input)="usernameError = ''">
+                    <button type="submit" class="px-btn px-btn--sm" [disabled]="savingUsername || username.pristine">
+                      {{ savingUsername ? ("Salvando…" | t) : ("Salvar nick" | t) }}
+                    </button>
+                  </div>
+                  <small id="profile-username-help">{{ "3 a 20 caracteres. Use letras, números ou _." | t }}</small>
+                  <p class="msg msg--err" *ngIf="usernameError" role="alert">{{ usernameError | t }}</p>
+                  <p class="msg msg--ok" *ngIf="usernameSaved && username.pristine" role="status">{{ "Nick atualizado." | t }}</p>
+                </form>
                 <label class="field">
                   <span>{{ "Email" | t }}</span>
-                  <input type="email" [(ngModel)]="editForm.email" placeholder="email@dominio.com" />
+                  <input type="email" [value]="editForm.email" readonly />
                 </label>
                 <label class="field">
                   <span>Bio</span>

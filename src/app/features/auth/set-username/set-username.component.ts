@@ -3,9 +3,8 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
-import { AuthService } from '../../../core/services/auth.service';
-import { environment } from '../../../../environments/environments';
+import { UserService } from '../../../core/services/user.service';
+import { normalizeUsername, USERNAME_FORMAT_MESSAGE } from '../../../shared/username';
 
 @Component({
   selector: 'app-set-username',
@@ -262,33 +261,26 @@ import { environment } from '../../../../environments/environments';
   `]
 })
 export class SetUsernameComponent {
-  private http        = inject(HttpClient);
-  private router      = inject(Router);
-  private authService = inject(AuthService);
-  private api         = environment.apiUrl;
+  private router = inject(Router);
+  private users = inject(UserService);
 
   username = '';
   errorMsg = '';
   loading  = false;
 
   submit(): void {
-    const trimmed = this.username.trim().toLowerCase();
+    if (this.loading) return;
+    const username = normalizeUsername(this.username);
 
-    if (trimmed.length < 3) {
-      this.errorMsg = 'Mínimo de 3 caracteres.';
-      return;
-    }
-
-    if (!/^[a-z0-9_]+$/.test(trimmed)) {
-      this.errorMsg = 'Apenas letras, números e underscore.';
+    if (!username) {
+      this.errorMsg = USERNAME_FORMAT_MESSAGE;
       return;
     }
 
     this.loading = true;
+    this.errorMsg = '';
 
-    this.http.patch(`${this.api}/user/username`, { username: trimmed }, {
-      headers: { Authorization: `Bearer ${this.authService.getToken()}` }
-    }).subscribe({
+    this.users.updateUsername(username).subscribe({
       next: () => {
         this.loading = false;
         this.router.navigate(['/onboarding']);

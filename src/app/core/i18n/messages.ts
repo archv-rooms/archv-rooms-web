@@ -127,6 +127,19 @@ export const messages: Record<string, readonly [string, string]> = {
     "▶ Save changes",
     "▶ Guardar cambios"
   ],
+  "Nick": ["Username", "Nombre de usuario"],
+  "Salvar nick": ["Save username", "Guardar nombre de usuario"],
+  "3 a 20 caracteres. Use letras, números ou _.": [
+    "3 to 20 characters. Use letters, numbers or _.",
+    "De 3 a 20 caracteres. Usa letras, números o _."
+  ],
+  "Nick inválido. Use de 3 a 20 letras, números ou _.": [
+    "Invalid username. Use 3 to 20 letters, numbers or _.",
+    "Nombre de usuario inválido. Usa de 3 a 20 letras, números o _."
+  ],
+  "Nick já em uso.": ["Username already in use.", "Nombre de usuario en uso."],
+  "Nick atualizado.": ["Username updated.", "Nombre de usuario actualizado."],
+  "Erro ao salvar o nick.": ["Could not save the username.", "No se pudo guardar el nombre de usuario."],
   "▶ Tentar de novo": [
     "▶ Try again",
     "▶ Reintentar"
