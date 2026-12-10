@@ -271,8 +271,18 @@
                 </label>
                 <label class="field">
                   <span>Bio</span>
-                  <textarea [(ngModel)]="editForm.bio" [placeholder]="&quot;Fale um pouco sobre você…&quot; | t" maxlength="160" rows="3"></textarea>
+                  <textarea [(ngModel)]="editForm.bio" [disabled]="savingBio" (ngModelChange)="bioStatus = ''" [placeholder]="&quot;Fale um pouco sobre você…&quot; | t" maxlength="160" rows="3"></textarea>
                 </label>
+                <div class="pref">
+                  <b>{{ "Bio pública" | t }}</b>
+                  <button class="sw" type="button" role="switch" [class.on]="editForm.bioPublic"
+                          [attr.aria-checked]="editForm.bioPublic" [attr.aria-label]="&quot;Bio pública&quot; | t"
+                          [disabled]="savingBio" (click)="editForm.bioPublic = !editForm.bioPublic; bioStatus = ''"><i></i></button>
+                </div>
+                <div class="form-actions">
+                  <button class="px-btn px-btn--main" type="button" [disabled]="savingBio" (click)="saveBio()">{{ "Salvar bio" | t }}</button>
+                  <p class="msg" *ngIf="bioStatus" role="status">{{ bioStatus | t }}</p>
+                </div>
                 <label class="field">
                   <span>{{ "Avatar · enviar arquivo" | t }}</span>
                   <input class="file" type="file" accept="image/*" (change)="onAvatarFileChange($event)" [disabled]="uploadingAvatar" />

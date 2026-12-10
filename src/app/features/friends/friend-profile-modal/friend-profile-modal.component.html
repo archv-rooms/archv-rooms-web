@@ -26,6 +26,8 @@
         </div>
       </div>
 
+      <p class="profile-bio" *ngIf="friend.bio">{{ friend.bio }}</p>
+
       <!-- AO VIVO -->
       <div class="live-box" *ngIf="activity && status === 'playing'">
         <span class="live-dot"></span>

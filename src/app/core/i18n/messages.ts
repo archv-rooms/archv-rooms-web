@@ -156,6 +156,10 @@ export const messages: Record<string, readonly [string, string]> = {
   ],
   "Nick já em uso.": ["Username already in use.", "Nombre de usuario en uso."],
   "Nick atualizado.": ["Username updated.", "Nombre de usuario actualizado."],
+  "Bio pública": ["Public bio", "Biografía pública"],
+  "Salvar bio": ["Save bio", "Guardar biografía"],
+  "Bio atualizada.": ["Bio updated.", "Biografía actualizada."],
+  "Erro ao salvar a bio.": ["Could not save your bio.", "No se pudo guardar la biografía."],
   "Erro ao salvar o nick.": ["Could not save the username.", "No se pudo guardar el nombre de usuario."],
   "▶ Tentar de novo": [
     "▶ Try again",

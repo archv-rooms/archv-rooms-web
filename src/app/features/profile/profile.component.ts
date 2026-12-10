@@ -72,7 +72,9 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   savingUsername = false;
   usernameSaved = false;
   usernameError = '';
-  editForm = { email: '', bio: '' };
+  editForm = { email: '', bio: '', bioPublic: false };
+  savingBio = false;
+  bioStatus = '';
   pwForm   = { current: '', new: '', confirm: '' };
   prefs    = { emailNotif: true, publicProfile: false, newsletter: false };
 
@@ -193,7 +195,8 @@ export class ProfileComponent implements OnInit, AfterViewInit {
         this.username.reset(this.user.username || '');
         this.editForm = {
           email:     this.user.email || '',
-          bio:       '',
+          bio:       this.user.bio ?? '',
+          bioPublic: this.user.bioPublic ?? false,
         };
 
         this.isLoggedIn = this.authService.isAuthenticated();
@@ -375,6 +378,28 @@ export class ProfileComponent implements OnInit, AfterViewInit {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  saveBio(): void {
+    if (!this.user || this.savingBio || this.editForm.bio.length > 160) return;
+    this.savingBio = true;
+    this.bioStatus = '';
+    this.userService.updateBio(this.editForm.bio || null, this.editForm.bioPublic)
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: ({ data }) => {
+          if (this.user) Object.assign(this.user, data);
+          this.editForm.bio = data.bio ?? '';
+          this.editForm.bioPublic = data.bioPublic;
+          this.savingBio = false;
+          this.bioStatus = 'Bio atualizada.';
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.savingBio = false;
+          this.bioStatus = 'Erro ao salvar a bio.';
+          this.cdr.markForCheck();
+        }
+      });
   }
 
   calcDaysActive(createdAt: string): number {

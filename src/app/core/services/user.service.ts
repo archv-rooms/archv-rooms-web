@@ -27,6 +27,8 @@ export interface UserProfile {
   username: string;
   email: string;
   avatar?: string;
+  bio?: string | null;
+  bioPublic?: boolean;
   createdAt: string;
   subscriptions: Subscription[];
 }
@@ -113,6 +115,12 @@ export class UserService {
     ).pipe(tap(response => {
       if (response.success) this.auth.updateCachedUsername(response.data.username, sessionToken);
     }));
+  }
+
+  updateBio(bio: string | null, bioPublic: boolean) {
+    return this.http.patch<{ success: boolean; data: { bio: string | null; bioPublic: boolean } }>(
+      `${this.apiUrl}/user/bio`, { bio, bioPublic }, { headers: this.getJsonHeaders() }
+    );
   }
 
   // PATCH /user/avatar-file
