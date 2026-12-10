@@ -9,6 +9,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { environment } from '../../../environments/environments';
 import { SaveService, SaveSlot } from '../../core/services/save.service';
 import { SessionService } from '../../core/services/session.service';
+import { FloatingDragDirective } from '../../shared/floating-drag.directive';
 
 interface Game {
   id: number;
@@ -51,7 +52,7 @@ function base64ToBytes(b64: string): Uint8Array {
 @Component({
   selector: 'app-rooms',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
+  imports: [TranslatePipe, CommonModule, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent, FloatingDragDirective],
   templateUrl: './rooms.component.html',
   styleUrls: ['./rooms.component.scss']
 })
