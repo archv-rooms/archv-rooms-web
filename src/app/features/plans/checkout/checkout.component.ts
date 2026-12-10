@@ -1,4 +1,4 @@
-import { SupportLinkComponent } from '../../../shared/components/support-link/support-link.component';
+import { HeaderActionsComponent } from '../../../shared/components/header-actions/header-actions.component';
 import { MobileNavigationComponent } from '../../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
@@ -10,7 +10,7 @@ import { CheckoutService } from '../../../core/services/checkout.service';
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [SupportLinkComponent, TranslatePipe, CommonModule, RouterModule, MobileNavigationComponent],
+  imports: [HeaderActionsComponent, TranslatePipe, CommonModule, RouterModule, MobileNavigationComponent],
   templateUrl: './checkout.component.html',
   styleUrls: ['./checkout.component.scss']
 })

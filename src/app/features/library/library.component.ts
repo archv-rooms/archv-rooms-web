@@ -1,4 +1,4 @@
-import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { HeaderActionsComponent } from '../../shared/components/header-actions/header-actions.component';
 import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, OnInit, ChangeDetectorRef, HostListener, ElementRef, ViewChild } from '@angular/core';
@@ -9,7 +9,6 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 import { environment } from '../../../environments/environments';
 import { AuthService } from '../../core/services/auth.service';
-import { NotificationService } from '../../core/services/notification.service';
 import { RevealDirective, TiltDirective } from '../../shared/scroll-fx.directive';
 
 interface Game {
@@ -53,7 +52,7 @@ function platformOf(consoleName: string): { key: string; label: string } {
 @Component({
   selector: 'app-library',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, RevealDirective, TiltDirective, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
+  imports: [TranslatePipe, CommonModule, FormsModule, RevealDirective, TiltDirective, UserAvatarComponent, HeaderActionsComponent, MobileNavigationComponent],
   templateUrl: './library.component.html',
   styleUrls: ['./library.component.scss']
 })
@@ -64,7 +63,6 @@ export class LibraryComponent implements OnInit {
   isLoggedIn = false;
   userName = '';
   isAdmin = false;
-  unreadCount = 0;
   menuOpen = false;
 
   games: Game[] = [];
@@ -88,7 +86,6 @@ export class LibraryComponent implements OnInit {
     private http: HttpClient,
     private cdr: ChangeDetectorRef,
     private authService: AuthService,
-    private notificationService: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -99,17 +96,7 @@ export class LibraryComponent implements OnInit {
       this.isAdmin = this.authService.isAdmin();
       this.loadGames();
       this.loadFavorites();
-      this.loadUnreadCount();
     }
-  }
-
-  private loadUnreadCount(): void {
-    this.notificationService.getUnreadCount().subscribe({
-      next: (res) => {
-        if (res.success) this.unreadCount = res.data.count;
-        this.cdr.detectChanges();
-      }
-    });
   }
 
   logout(): void {

@@ -1,4 +1,4 @@
-import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { HeaderActionsComponent } from '../../shared/components/header-actions/header-actions.component';
 import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { toDataURL } from 'qrcode';
@@ -12,7 +12,7 @@ import { environment } from '../../../environments/environments';
 @Component({
   selector: 'app-donate',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, RouterModule, FormsModule, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
+  imports: [TranslatePipe, CommonModule, RouterModule, FormsModule, UserAvatarComponent, HeaderActionsComponent, MobileNavigationComponent],
   templateUrl: './donate.component.html',
   styleUrls: ['./donate.component.scss']
 })

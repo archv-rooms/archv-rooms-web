@@ -1,9 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CheckoutService } from '../../../core/services/checkout.service';
+import { NotificationService } from '../../../core/services/notification.service';
 import { PlanService } from '../../../core/services/plan.service';
 import { CheckoutComponent } from './checkout.component';
 
@@ -18,10 +20,12 @@ describe('CheckoutComponent', () => {
       imports: [CheckoutComponent],
       providers: [
         provideHttpClient(),
+        provideHttpClientTesting(),
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ planId: '7' }) } } },
         { provide: PlanService, useValue: { getPlans: () => of({ data: { plans: [plan] } }) } },
         { provide: CheckoutService, useValue: { createCheckout } },
+        { provide: NotificationService, useValue: { getUnreadCount: () => of({ success: true, data: { count: 0 } }) } },
       ],
     });
   });

@@ -1,0 +1,89 @@
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { AuthService } from '../../../core/services/auth.service';
+import { NotificationService } from '../../../core/services/notification.service';
+import { SupportLinkComponent } from '../support-link/support-link.component';
+
+@Component({
+  selector: 'app-header-actions',
+  imports: [RouterLink, RouterLinkActive, TranslatePipe, SupportLinkComponent],
+  template: `
+    <app-support-link />
+    @if (hasSession()) {
+      <a class="notification-link" routerLink="/notifications" routerLinkActive="selected"
+        [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page"
+        [attr.aria-label]="('Notificações' | t) + (unread() ? ' (' + unread() + ')' : '')"
+        [attr.title]="'Notificações' | t">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+        </svg>
+        @if (unread() > 0) {
+          <span class="unread-badge" aria-hidden="true">{{ unread() > 99 ? '99+' : unread() }}</span>
+        }
+      </a>
+    }
+  `,
+  styles: `
+    :host { display: inline-flex; align-items: center; flex: 0 0 auto; gap: 0.125rem; }
+    .notification-link {
+      box-sizing: border-box;
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-inline-size: 2.75rem;
+      min-block-size: 2.75rem;
+      color: var(--appearance-text, #e8e6f3);
+      border: 2px solid transparent;
+    }
+    .notification-link svg { width: 20px; height: 20px; }
+    .notification-link:hover, .notification-link.selected {
+      border-color: var(--appearance-accent, #b8a4fb);
+    }
+    .notification-link.selected {
+      color: #fff;
+      background: var(--appearance-primary, #5b36a0);
+    }
+    .notification-link:focus-visible {
+      outline: 2px solid var(--appearance-accent, #b8a4fb);
+      outline-offset: 2px;
+    }
+    .unread-badge {
+      position: absolute;
+      inset-block-start: 1px;
+      inset-inline-end: 1px;
+      min-inline-size: 1rem;
+      padding-inline: 0.2rem;
+      color: #211932;
+      background: #fff;
+      font-size: 0.625rem;
+      line-height: 1rem;
+      text-align: center;
+    }
+  `,
+})
+export class HeaderActionsComponent {
+  private readonly auth = inject(AuthService);
+  private readonly notifications = inject(NotificationService);
+  private readonly fetchedCount = signal(0);
+
+  readonly authenticated = input<boolean>();
+  readonly unreadCount = input<number | null>(null);
+  protected readonly hasSession = computed(() => this.authenticated() ?? this.auth.isAuthenticated());
+  protected readonly unread = computed(() => this.unreadCount() ?? this.fetchedCount());
+
+  constructor() {
+    effect(onCleanup => {
+      this.fetchedCount.set(0);
+      if (!this.hasSession() || this.unreadCount() !== null) return;
+      const request = this.notifications.getUnreadCount().subscribe({
+        next: response => {
+          const count = response.data?.count;
+          if (response.success && Number.isSafeInteger(count) && count > 0) this.fetchedCount.set(count);
+        },
+        error: () => this.fetchedCount.set(0),
+      });
+      onCleanup(() => request.unsubscribe());
+    });
+  }
+}

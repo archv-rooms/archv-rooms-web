@@ -25,6 +25,7 @@
     <header class="topbar">
       <span class="topbar-brand">▣ ARCHV.ROOMS</span>
       <div class="topbar-right">
+        <app-header-actions [authenticated]="isLoggedIn" />
 
         <ng-container *ngIf="isLoggedIn">
           <div class="user-menu">

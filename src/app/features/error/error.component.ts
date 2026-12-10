@@ -1,4 +1,4 @@
-import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { HeaderActionsComponent } from '../../shared/components/header-actions/header-actions.component';
 import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 // error.component.ts
@@ -43,7 +43,7 @@ const DEFAULT_ERROR = {
 @Component({
   selector:    'app-error',
   standalone:  true,
-  imports:     [SupportLinkComponent, TranslatePipe, CommonModule, MobileNavigationComponent],
+  imports:     [HeaderActionsComponent, TranslatePipe, CommonModule, MobileNavigationComponent],
   templateUrl: './error.component.html',
   styleUrls:   ['./error.component.scss'],
 })
