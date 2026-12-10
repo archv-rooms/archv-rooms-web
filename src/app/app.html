@@ -3,8 +3,8 @@
 </a>
 <app-site-preferences></app-site-preferences>
 <app-theme-effects></app-theme-effects>
+<app-cookie-banner (accepted)="content.focus()"></app-cookie-banner>
 <div id="main-content" #content tabindex="-1">
   <router-outlet></router-outlet>
 </div>
 <app-page-runner></app-page-runner>
-<app-cookie-banner></app-cookie-banner>

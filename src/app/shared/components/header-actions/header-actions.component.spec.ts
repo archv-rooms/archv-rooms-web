@@ -35,7 +35,7 @@ describe('HeaderActionsComponent', () => {
     fixture.componentRef.setInput('authenticated', true);
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelector('.unread-badge')?.textContent).toBe('3');
+    expect(root.querySelector('.unread-badge')?.getAttribute('data-count')).toBe('3');
     expect(getUnreadCount).toHaveBeenCalledTimes(1);
 
     fixture.componentRef.setInput('authenticated', false);
@@ -49,7 +49,7 @@ describe('HeaderActionsComponent', () => {
     fixture.componentRef.setInput('unreadCount', 2);
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelector('.unread-badge')?.textContent).toBe('2');
+    expect(root.querySelector('.unread-badge')?.getAttribute('data-count')).toBe('2');
     expect(getUnreadCount).not.toHaveBeenCalled();
   });
 });

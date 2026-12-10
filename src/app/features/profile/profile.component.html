@@ -165,15 +165,20 @@
 
         <!-- ABAS -->
         <div class="tabs-bar">
-          <div class="pf-wrap tabs" role="tablist">
-            <button class="tab" role="tab" [class.on]="activeTab === 'overview'" [attr.aria-selected]="activeTab === 'overview'" (click)="setTab('overview')">{{ "Visão geral" | t }}</button>
-            <button class="tab" role="tab" [class.on]="activeTab === 'settings'" [attr.aria-selected]="activeTab === 'settings'" (click)="setTab('settings')">{{ "Configurações" | t }}</button>
-            <button class="tab" role="tab" [class.on]="activeTab === 'payments'" [attr.aria-selected]="activeTab === 'payments'" (click)="setTab('payments')">{{ "Pagamentos" | t }}</button>
+          <div class="pf-wrap tabs" role="tablist" [attr.aria-label]="'Perfil' | t" (keydown)="navigateTabs($event, profileTabs)" #profileTabs>
+            @for (tab of tabs; track tab.id) {
+              <button class="tab" type="button" role="tab" [id]="'profile-tab-' + tab.id"
+                      [class.on]="activeTab === tab.id" [attr.aria-selected]="activeTab === tab.id"
+                      [attr.tabindex]="activeTab === tab.id ? 0 : -1" [attr.aria-controls]="'profile-panel-' + tab.id"
+                      (click)="setTab(tab.id)">{{ tab.label | t }}</button>
+            }
           </div>
         </div>
 
         <!-- VISÃO GERAL -->
-        <section class="pf-wrap pf-panel" *ngIf="activeTab === 'overview'">
+        <section id="profile-panel-overview" class="pf-wrap pf-panel" role="tabpanel"
+                 aria-labelledby="profile-tab-overview" tabindex="0" [hidden]="activeTab !== 'overview'">
+          @if (activeTab === 'overview') {
           <div class="ov-grid">
 
             <div class="ov-col">
@@ -222,10 +227,13 @@
 
             </div>
           </div>
+          }
         </section>
 
         <!-- CONFIGURAÇÕES -->
-        <section class="pf-wrap pf-panel" *ngIf="activeTab === 'settings'">
+        <section id="profile-panel-settings" class="pf-wrap pf-panel" role="tabpanel"
+                 aria-labelledby="profile-tab-settings" tabindex="0" [hidden]="activeTab !== 'settings'">
+          @if (activeTab === 'settings') {
           <div class="set-grid">
 
             <div class="card" appReveal>
@@ -362,10 +370,13 @@
             </div>
 
           </div>
+          }
         </section>
 
         <!-- PAGAMENTOS -->
-        <section class="pf-wrap pf-panel" *ngIf="activeTab === 'payments'">
+        <section id="profile-panel-payments" class="pf-wrap pf-panel" role="tabpanel"
+                 aria-labelledby="profile-tab-payments" tabindex="0" [hidden]="activeTab !== 'payments'">
+          @if (activeTab === 'payments') {
 
           <div class="card" *ngIf="loadingPayments" aria-busy="true">
             <div class="skel-rows"><i></i><i></i><i></i></div>
@@ -402,6 +413,7 @@
             </div>
           </ng-container>
 
+          }
         </section>
 
         <!-- FOOTER -->

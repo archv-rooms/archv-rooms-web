@@ -37,7 +37,9 @@
           </div>
           <div class="input-wrap" [class.invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
             <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" class="input" placeholder="" autocomplete="current-password" required [attr.aria-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" [attr.aria-describedby]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched ? 'login-password-error' : null">
-            <button type="button" class="toggle" aria-controls="password" [attr.aria-label]="(showPassword ? 'Ocultar senha' : 'Mostrar senha') | t" (click)="showPassword = !showPassword">{{ showPassword ? ("ocultar" | t) : ("ver" | t) }}</button>
+            <button type="button" class="toggle" aria-controls="password" (click)="showPassword = !showPassword">
+              {{ (showPassword ? 'Ocultar senha' : 'Mostrar senha') | t }}
+            </button>
           </div>
           <span class="err" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" id="login-password-error">{{ "Mínimo de 6 caracteres" | t }}</span>
         </div>

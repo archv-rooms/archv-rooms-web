@@ -250,7 +250,7 @@
       </div>
 
       <div class="emu-stage">
-        <iframe *ngIf="netplayMode && netplayHtml" id="netplay-frame" class="emu-frame"
+        <iframe *ngIf="netplayMode && netplayHtml" id="netplay-frame" class="emu-frame" [title]="'Modo online' | t"
                 [srcdoc]="netplayHtml" allow="autoplay; gamepad; fullscreen; microphone" allowfullscreen></iframe>
         <div *ngIf="!netplayMode" id="game-container" class="emu-container"></div>
       </div>
