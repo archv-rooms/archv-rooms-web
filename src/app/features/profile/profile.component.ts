@@ -76,7 +76,9 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   savingBio = false;
   bioStatus = '';
   pwForm   = { current: '', new: '', confirm: '' };
-  prefs    = { emailNotif: true, publicProfile: false, newsletter: false };
+  prefs    = { emailNotif: true, newsletter: false };
+  savingPrivacy = false;
+  privacyStatus = '';
 
   savingProfile = false;
   saveSuccess   = false;
@@ -400,6 +402,26 @@ export class ProfileComponent implements OnInit, AfterViewInit {
           this.cdr.markForCheck();
         }
       });
+  }
+
+  togglePrivacy(): void {
+    const user = this.user;
+    if (typeof user?.isPrivate !== 'boolean' || this.savingPrivacy) return;
+    this.savingPrivacy = true;
+    this.privacyStatus = '';
+    this.userService.updatePrivacy(!user.isPrivate).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: ({ data }) => {
+        if (this.user?.id === user.id) this.user.isPrivate = data.isPrivate;
+        this.savingPrivacy = false;
+        this.privacyStatus = 'Privacidade da conta atualizada.';
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.savingPrivacy = false;
+        this.privacyStatus = 'Erro ao atualizar a privacidade da conta.';
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   calcDaysActive(createdAt: string): number {

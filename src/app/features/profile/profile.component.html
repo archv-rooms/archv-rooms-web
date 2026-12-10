@@ -279,7 +279,7 @@
                           [attr.aria-checked]="editForm.bioPublic" [attr.aria-label]="&quot;Bio pública&quot; | t"
                           [disabled]="savingBio" (click)="editForm.bioPublic = !editForm.bioPublic; bioStatus = ''"><i></i></button>
                 </div>
-                <div class="form-actions">
+                <div class="row row--end">
                   <button class="px-btn px-btn--main" type="button" [disabled]="savingBio" (click)="saveBio()">{{ "Salvar bio" | t }}</button>
                   <p class="msg" *ngIf="bioStatus" role="status">{{ bioStatus | t }}</p>
                 </div>
@@ -341,9 +341,14 @@
                   <div><b>{{ "Notificações por email" | t }}</b><small>{{ "Alertas de novos artefatos" | t }}</small></div>
                   <button class="sw" role="switch" [class.on]="prefs.emailNotif" [attr.aria-checked]="prefs.emailNotif" [attr.aria-label]="&quot;Notificações por email&quot; | t" (click)="prefs.emailNotif = !prefs.emailNotif"><i></i></button>
                 </div>
-                <div class="pref">
-                  <div><b>{{ "Perfil público" | t }}</b><small>{{ "Outros jogadores podem ver seu perfil" | t }}</small></div>
-                  <button class="sw" role="switch" [class.on]="prefs.publicProfile" [attr.aria-checked]="prefs.publicProfile" [attr.aria-label]="&quot;Perfil público&quot; | t" (click)="prefs.publicProfile = !prefs.publicProfile"><i></i></button>
+                <div class="pref" *ngIf="user.isPrivate !== undefined">
+                  <div>
+                    <b>{{ "Conta privada" | t }}</b>
+                    <small>{{ "Só amigos aceitos podem ver sua bio e atividade públicas. Nick e avatar continuam visíveis." | t }}</small>
+                    <p class="msg" *ngIf="privacyStatus" role="status">{{ privacyStatus | t }}</p>
+                  </div>
+                  <button class="sw" role="switch" type="button" [class.on]="user.isPrivate" [attr.aria-checked]="user.isPrivate"
+                          [attr.aria-label]="&quot;Conta privada&quot; | t" [disabled]="savingPrivacy" (click)="togglePrivacy()"><i></i></button>
                 </div>
                 <div class="pref">
                   <div><b>{{ "Boletim informativo" | t }}</b><small>{{ "Atualizações mensais do arquivo" | t }}</small></div>

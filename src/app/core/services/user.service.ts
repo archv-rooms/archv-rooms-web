@@ -29,6 +29,7 @@ export interface UserProfile {
   avatar?: string;
   bio?: string | null;
   bioPublic?: boolean;
+  isPrivate?: boolean;
   createdAt: string;
   subscriptions: Subscription[];
 }
@@ -120,6 +121,12 @@ export class UserService {
   updateBio(bio: string | null, bioPublic: boolean) {
     return this.http.patch<{ success: boolean; data: { bio: string | null; bioPublic: boolean } }>(
       `${this.apiUrl}/user/bio`, { bio, bioPublic }, { headers: this.getJsonHeaders() }
+    );
+  }
+
+  updatePrivacy(isPrivate: boolean) {
+    return this.http.patch<{ success: boolean; data: { isPrivate: boolean } }>(
+      `${this.apiUrl}/user/privacy`, { isPrivate }, { headers: this.getJsonHeaders() }
     );
   }
 

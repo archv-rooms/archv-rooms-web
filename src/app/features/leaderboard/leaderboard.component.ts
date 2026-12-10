@@ -493,8 +493,7 @@ export class LeaderboardComponent implements OnInit, OnDestroy {
   }
 
   modalAvatar(pp: any): string {
-    const own = this.avatarOf(pp);
-    if (own) return own;
+    if (pp && 'avatar' in pp) return this.avatarOf(pp);
     const entry = this.ranking().find(r => r.userId === pp?.userId || r.username === pp?.username);
     return this.avatarOf(entry);
   }

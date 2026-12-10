@@ -160,6 +160,13 @@ export const messages: Record<string, readonly [string, string]> = {
   "Salvar bio": ["Save bio", "Guardar biografía"],
   "Bio atualizada.": ["Bio updated.", "Biografía actualizada."],
   "Erro ao salvar a bio.": ["Could not save your bio.", "No se pudo guardar la biografía."],
+  "Conta privada": ["Private account", "Cuenta privada"],
+  "Só amigos aceitos podem ver sua bio e atividade públicas. Nick e avatar continuam visíveis.": [
+    "Only accepted friends can see your public bio and activity. Your username and avatar stay visible.",
+    "Solo los amigos aceptados pueden ver tu biografía y actividad públicas. Tu nombre de usuario y avatar siguen visibles."
+  ],
+  "Privacidade da conta atualizada.": ["Account privacy updated.", "Privacidad de la cuenta actualizada."],
+  "Erro ao atualizar a privacidade da conta.": ["Could not update account privacy.", "No se pudo actualizar la privacidad de la cuenta."],
   "Erro ao salvar o nick.": ["Could not save the username.", "No se pudo guardar el nombre de usuario."],
   "▶ Tentar de novo": [
     "▶ Try again",
