@@ -79,13 +79,6 @@ button { font-family: inherit; }
 .topbar-brand { font-family: $px; font-size: 10px; letter-spacing: 1px; color: var(--appearance-muted, $muted); }
 .topbar-right { display: flex; align-items: center; gap: 12px; }
 
-.notif-btn {
-  position: relative; width: 36px; height: 36px; display: grid; place-items: center; background: transparent; border: 2px solid transparent; color: var(--appearance-muted, $muted); cursor: pointer; transition: .15s;
-  &:hover { border-color: var(--appearance-accent, $v-hi); color: var(--appearance-text, $paper); svg { animation: ring .6s ease; transform-origin: 50% 0; } }
-  &:focus-visible { outline: 2px dashed var(--appearance-accent, $v-hi); outline-offset: 2px; }
-}
-.notif-badge { position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; background: #fff; border: 2px solid $panel; }
-
 .btn-sm {
   font-family: $px; font-size: 9px; padding: 10px 14px; cursor: pointer; color: var(--appearance-text, $paper); background: transparent;
   border: 2px solid var(--appearance-accent, $v-hi); box-shadow: 3px 3px 0 $v-deep; transition: transform .12s, box-shadow .12s;
@@ -279,7 +272,6 @@ button { font-family: inherit; }
 @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
 @keyframes dropIn  { from { opacity: 0; transform: translateY(-8px) scale(.97); } }
 @keyframes pop     { 0% { transform: scale(.6); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
-@keyframes ring    { 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
 
 // ── Responsivo ──
 @media (max-width: 768px) {

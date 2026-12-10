@@ -972,6 +972,14 @@ export const messages: Record<string, readonly [string, string]> = {
   "Direção": ["Direction", "Dirección"],
   "No celular ou tablet, use o direcional e os botões virtuais. Para remapear, abra Controles no menu do emulador.": ["On a phone or tablet, use the virtual directional pad and buttons. To customize them, open Controls in the emulator menu.", "En el teléfono o la tablet, usa la cruceta y los botones virtuales. Para configurar las teclas, abre Controles en el menú del emulador."],
   "Não exibir novamente antes de jogar": ["Do not show again before playing", "No volver a mostrar antes de jugar"],
+  "Mover janela com as setas": [
+    "Move window with the arrow keys",
+    "Mover la ventana con las flechas"
+  ],
+  "Centralizar janela": [
+    "Center window",
+    "Centrar la ventana"
+  ],
   "Emulador: {game}": [
     "Emulator: {game}",
     "Emulador: {game}"

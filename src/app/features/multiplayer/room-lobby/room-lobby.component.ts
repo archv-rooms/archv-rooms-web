@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MultiplayerService } from '../../../core/services/multiplayer.service';
 import { MultiplayerShellComponent } from '../shell/multiplayer-shell.component';
+import { UserAvatarComponent } from '../../../shared/components/user-avatar/user-avatar.component';
 
 @Component({
   selector: 'app-room-lobby',
   standalone: true,
-  imports: [CommonModule, FormsModule, MultiplayerShellComponent],
+  imports: [CommonModule, FormsModule, MultiplayerShellComponent, UserAvatarComponent],
   templateUrl: './room-lobby.component.html',
   styleUrls: ['./room-lobby.component.scss']
 })
@@ -89,6 +90,7 @@ export class RoomLobbyComponent implements OnInit, OnDestroy {
     const list = (this.room?.members || []).map((m: any) => ({
       id: m.id,
       name: m.username || m.name || 'jogador',
+      avatar: typeof m.avatar === 'string' ? m.avatar : null,
       isHost: m.id === this.room.hostId,
       isMe: m.id === this.meId,
       ready: this.readyIds.includes(m.id)
@@ -99,6 +101,10 @@ export class RoomLobbyComponent implements OnInit, OnDestroy {
   get slots(): any[] {
     const m = this.members;
     return Array.from({ length: this.room?.maxPlayers || 0 }).map((_, i) => m[i] || null);
+  }
+
+  trackSlot(index: number, member: { id: number } | null): number | string {
+    return member?.id ?? `empty-${index}`;
   }
 
   get me(): any {

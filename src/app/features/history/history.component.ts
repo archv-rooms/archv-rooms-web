@@ -1,4 +1,4 @@
-import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { HeaderActionsComponent } from '../../shared/components/header-actions/header-actions.component';
 import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, HostListener } from '@angular/core';
@@ -10,7 +10,7 @@ import { finalize } from 'rxjs';
 @Component({
   selector: 'app-history',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
+  imports: [TranslatePipe, CommonModule, UserAvatarComponent, HeaderActionsComponent, MobileNavigationComponent],
   templateUrl: './history.component.html',
   styleUrl: './history.component.scss'
 })

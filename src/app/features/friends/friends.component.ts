@@ -1,4 +1,4 @@
-import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { HeaderActionsComponent } from '../../shared/components/header-actions/header-actions.component';
 import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { ChatViewportDirective } from '../../shared/chat-viewport.directive';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
@@ -9,21 +9,19 @@ import { Router } from '@angular/router';
 import { finalize, Subscription } from 'rxjs';
 import { FriendService } from '../../core/services/friend.service';
 import { ChatService, ChatMessage } from '../../core/services/chat.service';
-import { NotificationService } from '../../core/services/notification.service';
 import { FriendProfileModalComponent } from './friend-profile-modal/friend-profile-modal.component';
 import { I18nService } from '../../core/i18n/i18n.service';
 
 @Component({
   selector: 'app-friends',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, FriendProfileModalComponent, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent, ChatViewportDirective],
+  imports: [TranslatePipe, CommonModule, FormsModule, FriendProfileModalComponent, UserAvatarComponent, HeaderActionsComponent, MobileNavigationComponent, ChatViewportDirective],
   templateUrl: './friends.component.html',
   styleUrls: ['./friends.component.scss']
 })
 export class FriendsComponent implements OnInit, OnDestroy {
   private friendService = inject(FriendService);
   private chatService = inject(ChatService);
-  private notificationService = inject(NotificationService);
   private router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly i18n = inject(I18nService);
@@ -34,7 +32,6 @@ export class FriendsComponent implements OnInit, OnDestroy {
   isLoggedIn = false;
   userName = '';
   isAdmin = false;
-  unreadCount = 0;
   menuOpen = false;
 
   jumpscareActive = false;
@@ -86,7 +83,6 @@ export class FriendsComponent implements OnInit, OnDestroy {
     this.loadFriends();
     this.loadPending();
     this.loadFriendsActivity();
-    this.loadUnreadCount();
     this.chatService.connect();
 
     this.activityPollInterval = setInterval(() => {
@@ -211,14 +207,6 @@ export class FriendsComponent implements OnInit, OnDestroy {
         this.isLoadingActivity.set(false);
       },
       error: () => this.isLoadingActivity.set(false)
-    });
-  }
-
-  private loadUnreadCount(): void {
-    this.notificationService.getUnreadCount().subscribe({
-      next: (res) => {
-        if (res.success) this.unreadCount = res.data.count;
-      }
     });
   }
 

@@ -95,7 +95,7 @@ app-multiplayer-shell { display: block; width: 100%; height: 100vh; }
     &:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 $v-deep; }
     &:active { transform: translate(3px, 3px); box-shadow: none; }
   }
-  .user-avatar { width: 28px; height: 28px; display: grid; place-items: center; font-family: $px; font-size: 10px; color: #fff; background: var(--appearance-primary, #{$v}); }
+  .user-avatar { width: 28px; height: 28px; flex-shrink: 0; display: grid; place-items: center; overflow: hidden; font-family: $px; font-size: 10px; color: #fff; background: var(--appearance-primary, #{$v}); }
   .user-name { font-size: 13px; font-weight: 600; }
   .user-caret { font-size: 10px; transition: transform .2s $ease; &.open { transform: rotate(180deg); } }
   .user-drop {

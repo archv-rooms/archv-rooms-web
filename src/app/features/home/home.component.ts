@@ -1,4 +1,4 @@
-import { SupportLinkComponent } from '../../shared/components/support-link/support-link.component';
+import { HeaderActionsComponent } from '../../shared/components/header-actions/header-actions.component';
 import { MobileNavigationComponent } from '../../shared/components/mobile-navigation/mobile-navigation.component';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener, NgZone, ViewChild, ElementRef } from '@angular/core';
@@ -8,7 +8,6 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 import { environment } from '../../../environments/environments';
 import { AuthService } from '../../core/services/auth.service';
-import { NotificationService } from '../../core/services/notification.service';
 import { RevealDirective } from '../../shared/scroll-fx.directive';
 
 interface Game {
@@ -36,7 +35,7 @@ interface PlatformsResponse {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, RevealDirective, UserAvatarComponent, SupportLinkComponent, MobileNavigationComponent],
+  imports: [TranslatePipe, CommonModule, RevealDirective, UserAvatarComponent, HeaderActionsComponent, MobileNavigationComponent],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss']
 })
@@ -45,7 +44,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   isLoggedIn = false;
   userName = '';
   isAdmin = false;
-  unreadCount = 0;
 
   menuOpen = false;
 
@@ -96,7 +94,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     private http: HttpClient,
     private authService: AuthService,
     private cdr: ChangeDetectorRef,
-    private notificationService: NotificationService,
     private ngZone: NgZone
   ) {}
 
@@ -126,18 +123,8 @@ export class HomeComponent implements OnInit, OnDestroy {
       if (token) {
         // deixa o hero pintar e animar antes de buscar e montar a estante
         this.gamesTimer = setTimeout(() => this.loadGames(token), 400);
-        this.loadUnreadCount();
       }
     }
-  }
-
-  private loadUnreadCount(): void {
-    this.notificationService.getUnreadCount().subscribe({
-      next: (res) => {
-        if (res.success) this.unreadCount = res.data.count;
-        this.cdr.detectChanges();
-      }
-    });
   }
 
   logout(): void {

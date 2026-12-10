@@ -45,7 +45,11 @@
 
         <div class="rm-info">
           <b class="rm-game">{{ r.game }}</b>
-          <span class="rm-meta"><i class="rm-dot" [class.full]="!isOpen(r)"></i>{{ hostLabel(r) }}</span>
+          <span class="rm-meta">
+            <i class="rm-dot" [class.full]="!isOpen(r)"></i>
+            <span class="rm-host-avatar" appUserAvatar [source]="hostAvatar(r)" [fallback]="r.host?.charAt(0)?.toUpperCase() || '?'"></span>
+            {{ hostLabel(r) }}
+          </span>
         </div>
 
         <span class="rm-count">{{ r.players }}/{{ r.maxPlayers }}</span>

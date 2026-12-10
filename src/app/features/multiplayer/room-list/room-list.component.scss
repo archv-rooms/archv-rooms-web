@@ -21,7 +21,8 @@ $big: 'VT323', monospace;
 .rm-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .rm-game { font-size: 14px; font-weight: 700; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rm-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--appearance-muted, #a9a4c4); }
-.rm-dot { width: 7px; height: 7px; background: #4ade80; &.full { background: #ff8a9b; } }
+.rm-dot { flex: 0 0 7px; height: 7px; background: #4ade80; &.full { background: #ff8a9b; } }
+.rm-host-avatar { flex: 0 0 20px; height: 20px; display: grid; place-items: center; overflow: hidden; color: #fff; background: var(--appearance-primary, #6236ae); }
 .rm-count { font-family: $big; font-size: 26px; line-height: 1; color: var(--appearance-accent, #c4b5fd); }
 .rm-acts { display: flex; gap: 8px; }
 

@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { afterNextRender, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
+import type { DragOffset } from '../../shared/floating-drag.directive';
 
 export type PreferencesBarMode = 'expanded' | 'minimized' | 'hidden';
 
@@ -10,8 +11,10 @@ export class PreferencesBarService {
   private readonly browser = inject(DOCUMENT).defaultView;
   private readonly router = inject(Router);
   private readonly selected = signal<PreferencesBarMode>('minimized');
+  private readonly savedOffset = signal<DragOffset | null>(null);
   private storageKey: string | null = null;
   readonly mode = this.selected.asReadonly();
+  readonly offset = this.savedOffset.asReadonly();
 
   constructor() {
     afterNextRender(() => this.restore());
@@ -28,14 +31,27 @@ export class PreferencesBarService {
     } catch { /* Storage may be disabled. */ }
   }
 
+  setOffset(offset: DragOffset): void {
+    const key = this.keyForAccount();
+    this.savedOffset.set(offset);
+    try {
+      if (key) this.browser?.localStorage.setItem(`${key}:position`, JSON.stringify(offset));
+    } catch { /* Storage may be disabled. */ }
+  }
+
   private restore(): void {
     this.storageKey = this.keyForAccount();
+    let mode: PreferencesBarMode = 'minimized';
+    let offset: DragOffset | null = null;
     try {
       const saved = this.storageKey && this.browser?.localStorage.getItem(this.storageKey);
-      this.selected.set(saved === 'expanded' || saved === 'hidden' ? saved : 'minimized');
-    } catch {
-      this.selected.set('minimized');
-    }
+      if (saved === 'expanded' || saved === 'hidden') mode = saved;
+      const raw = this.storageKey && this.browser?.localStorage.getItem(`${this.storageKey}:position`);
+      const position = raw ? JSON.parse(raw) as DragOffset | null : null;
+      if (position && Number.isFinite(position.x) && Number.isFinite(position.y)) offset = position;
+    } catch { /* Storage or the saved position may be unavailable. */ }
+    this.selected.set(mode);
+    this.savedOffset.set(offset);
   }
 
   private keyForAccount(): string | null {

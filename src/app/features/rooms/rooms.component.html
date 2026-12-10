@@ -68,7 +68,7 @@
       <app-mobile-navigation />
       <span class="topbar-brand">▣ ARCHV.ROOMS</span>
       <div class="topbar-right">
-        <app-support-link />
+        <app-header-actions [authenticated]="isLoggedIn" />
 
         <ng-container *ngIf="isLoggedIn">
           <div class="user-menu">
@@ -228,11 +228,19 @@
   </dialog>
 
   <div class="overlay" *ngIf="showEmulator">
+    <div class="emu-positioner" appFloatingDrag #movement="appFloatingDrag">
     <div class="emu" role="dialog" aria-modal="true" [attr.aria-label]="'Emulador: {game}' | t: { game: game?.title ?? '' }">
 
       <div class="emu-head">
         <span class="emu-title">▣ {{ game?.title }}</span>
         <div class="emu-acts">
+          <button type="button" class="ic emu-grip" (pointerdown)="movement.start($event)"
+            (keydown)="movement.moveByKey($event)" [attr.aria-label]="'Mover janela com as setas' | t"
+            [attr.title]="'Mover janela com as setas' | t" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home">
+            <span aria-hidden="true">✥</span>
+          </button>
+          <button type="button" class="ic" (click)="movement.recenter()" [attr.aria-label]="'Centralizar janela' | t"
+            [attr.title]="'Centralizar janela' | t"><span aria-hidden="true">⊙</span></button>
           <button class="emu-btn" *ngIf="isLoggedIn" [class.emu-btn--on]="netplayMode" (click)="toggleNetplay()" [attr.aria-label]="&quot;Modo online&quot; | t">
             🌐 {{ netplayMode ? ("ONLINE: ON" | t) : 'ONLINE' }}
           </button>
@@ -270,6 +278,7 @@
         <p class="saves-msg" *ngIf="saveMessage" role="status" aria-live="polite">{{ saveMessage | t }}</p>
       </div>
 
+    </div>
     </div>
   </div>
 

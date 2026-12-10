@@ -6,8 +6,15 @@
         <button *ngIf="visible(it)" class="nav-btn"
                 [class.active]="isActive(it.path)"
                 [attr.data-label]="it.label" [attr.aria-label]="it.label"
+                [attr.aria-current]="isActive(it.path) ? 'page' : null"
                 (click)="navigate(it.path)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path [attr.d]="it.icon"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            @if (isActive(it.path) && it.activeIcon) {
+              <path [attr.d]="it.activeIcon" fill="currentColor" fill-rule="evenodd" stroke="none"/>
+            } @else {
+              <path [attr.d]="it.icon"/>
+            }
+          </svg>
         </button>
       </ng-container>
     </nav>
@@ -18,11 +25,12 @@
     <header class="topbar">
       <span class="topbar-brand">▣ ARCHV.ROOMS</span>
       <div class="topbar-right">
+        <app-header-actions [authenticated]="isLoggedIn" />
 
         <ng-container *ngIf="isLoggedIn">
           <div class="user-menu">
             <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
-              <span class="user-avatar">{{ userInitial }}</span>
+              <span class="user-avatar" appUserAvatar account [fallback]="userInitial"></span>
               <span class="user-name">{{ userName }}</span>
               <span class="user-caret" [class.open]="menuOpen">▾</span>
             </button>

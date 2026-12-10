@@ -65,7 +65,23 @@ button { font-family: inherit; }
   }
   &:hover::after, &:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
 }
-.heart-glow { color: var(--appearance-accent, $v-hi); .active & { color: #fff; } }
+.nav-btn.active .heart-glow {
+  color: #f9a8d4;
+  fill: color-mix(in srgb, currentColor 25%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-btn.active .heart-glow {
+    animation: donate-heartbeat 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes donate-heartbeat {
+  0%, 42%, 100% { scale: 1; filter: drop-shadow(0 0 2px currentColor); }
+  13% { scale: 1.16; filter: drop-shadow(0 0 7px currentColor); }
+  28% { scale: 1.09; filter: drop-shadow(0 0 5px currentColor); }
+}
+
 .star-glow  { color: #fff; }
 
 // ── Topbar ──
