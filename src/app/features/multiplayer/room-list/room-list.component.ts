@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MultiplayerService, extractList } from '../../../core/services/multiplayer.service';
 import { MultiplayerShellComponent } from '../shell/multiplayer-shell.component';
+import { UserAvatarComponent } from '../../../shared/components/user-avatar/user-avatar.component';
 
 @Component({
   selector: 'app-room-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, MultiplayerShellComponent],
+  imports: [CommonModule, FormsModule, MultiplayerShellComponent, UserAvatarComponent],
   templateUrl: './room-list.component.html',
   styleUrls: ['./room-list.component.scss']
 })
@@ -73,6 +74,11 @@ export class RoomListComponent implements OnInit {
 
   hostLabel(r: any): string {
     return r.isHost ? 'Sua sala' : 'Sala de ' + r.host;
+  }
+
+  hostAvatar(room: { hostId: number; members?: { id: number; avatar?: string | null }[] }): string | null {
+    const avatar = room.members?.find(member => member.id === room.hostId)?.avatar;
+    return typeof avatar === 'string' ? avatar : null;
   }
 
   openCreate(): void {

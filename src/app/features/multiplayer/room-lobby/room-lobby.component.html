@@ -31,9 +31,9 @@
       <div class="card">
         <h3 class="card-title">Jogadores <small>{{ members.length }}/{{ room.maxPlayers }}</small></h3>
 
-        <div class="slot" *ngFor="let s of slots" [class.slot--empty]="!s" [class.slot--me]="s?.isMe">
+        <div class="slot" *ngFor="let s of slots; trackBy: trackSlot" [class.slot--empty]="!s" [class.slot--me]="s?.isMe">
           <ng-container *ngIf="s; else emptySlot">
-            <div class="slot-av">{{ s.name.charAt(0).toUpperCase() }}</div>
+            <div class="slot-av" appUserAvatar [source]="s.avatar" [fallback]="s.name.trim().charAt(0).toUpperCase()"></div>
             <span class="slot-name">{{ s.name }}</span>
             <span class="slot-tag" *ngIf="s.isHost">DONO</span>
             <span class="slot-tag slot-tag--me" *ngIf="s.isMe">VOCÊ</span>

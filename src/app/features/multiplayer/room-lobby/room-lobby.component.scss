@@ -19,6 +19,7 @@ $big: 'VT323', monospace;
   &--empty { opacity: .55; border-style: dashed; }
 }
 .slot-av {
+  overflow: hidden;
   width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center;
   font-family: $big; font-size: 26px; color: #fff; background: var(--appearance-primary, #{$v});
   border: 2px solid #fff; box-shadow: 2px 2px 0 $v-deep;

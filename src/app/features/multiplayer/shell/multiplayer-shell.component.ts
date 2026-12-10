@@ -2,6 +2,7 @@ import { Component, HostListener, Input, OnInit, ViewEncapsulation, inject } fro
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { HeaderActionsComponent } from '../../../shared/components/header-actions/header-actions.component';
+import { UserAvatarComponent } from '../../../shared/components/user-avatar/user-avatar.component';
 
 interface NavItem {
   path: string;
@@ -15,7 +16,7 @@ interface NavItem {
 @Component({
   selector: 'app-multiplayer-shell',
   standalone: true,
-  imports: [CommonModule, HeaderActionsComponent],
+  imports: [CommonModule, HeaderActionsComponent, UserAvatarComponent],
   templateUrl: './multiplayer-shell.component.html',
   styleUrls: ['./multiplayer-shell.component.scss'],
   // None: os estilos (px-btn, card, modal...) valem também para o conteúdo das telas
