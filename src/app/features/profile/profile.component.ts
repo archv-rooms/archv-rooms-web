@@ -3,7 +3,8 @@ import { MobileNavigationComponent } from '../../shared/components/mobile-naviga
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { PreferencesBarSettingComponent } from '../../shared/components/site-preferences/preferences-bar-setting.component';
 import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';
-import { Component, OnInit, AfterViewInit, inject, ChangeDetectorRef, HostListener, signal } from '@angular/core';
+import { Component, OnInit, AfterViewInit, inject, ChangeDetectorRef, DestroyRef, HostListener, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -19,6 +20,7 @@ import {
   displayNameValidator,
   normalizeDisplayName,
 } from '../../shared/display-name-field.directive';
+import { normalizeUsername, USERNAME_FORMAT_MESSAGE, USERNAME_MAX_LENGTH } from '../../shared/username';
 
 type Tab = 'overview' | 'settings' | 'payments';
 
@@ -36,6 +38,7 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   private userService = inject(UserService);
   private accountAvatar = inject(AccountAvatarService);
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   user: UserProfile | null = null;
   activeSubscription: Subscription | null = null;
@@ -63,6 +66,12 @@ export class ProfileComponent implements OnInit, AfterViewInit {
 
   readonly displayNameMaxLength = DISPLAY_NAME_MAX_LENGTH;
   readonly displayName = new FormControl('', { nonNullable: true, validators: displayNameValidator(1) });
+  readonly usernameMaxLength = USERNAME_MAX_LENGTH;
+  readonly usernameFormatMessage = USERNAME_FORMAT_MESSAGE;
+  readonly username = new FormControl('', { nonNullable: true });
+  savingUsername = false;
+  usernameSaved = false;
+  usernameError = '';
   editForm = { email: '', bio: '', avatarUrl: '' };
   pwForm   = { current: '', new: '', confirm: '' };
   prefs    = { emailNotif: true, publicProfile: false, newsletter: false };
@@ -181,6 +190,7 @@ export class ProfileComponent implements OnInit, AfterViewInit {
         }
 
         this.displayName.reset(this.user.name || '');
+        this.username.reset(this.user.username || '');
         this.editForm = {
           email:     this.user.email || '',
           bio:       '',
@@ -356,6 +366,35 @@ export class ProfileComponent implements OnInit, AfterViewInit {
         this.savingProfile = false;
         this.saveError     = err.error?.message || 'Erro ao salvar o nome.';
         this.cdr.detectChanges();
+      }
+    });
+  }
+
+  saveUsername(): void {
+    if (!this.user || this.savingUsername) return;
+    const username = normalizeUsername(this.username.value);
+    this.usernameSaved = false;
+    this.usernameError = '';
+
+    if (!username) {
+      this.usernameError = this.usernameFormatMessage;
+      return;
+    }
+
+    this.savingUsername = true;
+    this.userService.updateUsername(username).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: response => {
+        this.savingUsername = false;
+        if (this.user) this.user.username = response.data.username;
+        this.username.reset(response.data.username);
+        this.usernameSaved = true;
+        this.cdr.markForCheck();
+      },
+      error: error => {
+        this.savingUsername = false;
+        const message = error.error?.message;
+        this.usernameError = typeof message === 'string' && message ? message : 'Erro ao salvar o nick.';
+        this.cdr.markForCheck();
       }
     });
   }

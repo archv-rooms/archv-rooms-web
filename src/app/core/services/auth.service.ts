@@ -43,12 +43,20 @@ export class AuthService {
   }
 
   updateCachedDisplayName(name: string, sessionToken: string | null): void {
+    this.updateCachedIdentity({ name }, sessionToken);
+  }
+
+  updateCachedUsername(username: string, sessionToken: string | null): void {
+    this.updateCachedIdentity({ username }, sessionToken);
+  }
+
+  private updateCachedIdentity(changes: { name?: string; username?: string }, sessionToken: string | null): void {
     try {
       if (!sessionToken || sessionToken !== this.getToken()) return;
       const user = this.getStoredUser();
-      if (user) localStorage.setItem(this.userKey, JSON.stringify({ ...user, name }));
+      if (user) localStorage.setItem(this.userKey, JSON.stringify({ ...user, ...changes }));
     } catch {
-      // The server has already saved the name.
+      // The server has already saved the profile.
     }
   }
 

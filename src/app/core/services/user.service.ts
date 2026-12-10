@@ -49,6 +49,12 @@ interface UpdateNameResponse {
   message: string;
 }
 
+interface UpdateUsernameResponse {
+  success: boolean;
+  data: { username: string };
+  message: string;
+}
+
 export interface AdminUserSettings {
   id: number;
   totalPlayedSeconds: number;
@@ -95,6 +101,17 @@ export class UserService {
       { headers: this.getJsonHeaders() }
     ).pipe(tap(response => {
       if (response.success) this.auth.updateCachedDisplayName(response.data.name, sessionToken);
+    }));
+  }
+
+  updateUsername(username: string): Observable<UpdateUsernameResponse> {
+    const sessionToken = this.auth.getToken();
+    return this.http.patch<UpdateUsernameResponse>(
+      `${this.apiUrl}/user/username`,
+      { username },
+      { headers: this.getJsonHeaders() }
+    ).pipe(tap(response => {
+      if (response.success) this.auth.updateCachedUsername(response.data.username, sessionToken);
     }));
   }
 
