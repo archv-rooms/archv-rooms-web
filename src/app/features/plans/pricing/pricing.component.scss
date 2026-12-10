@@ -171,10 +171,10 @@ button { font-family: inherit; }
 
 // ══ PLANOS ══
 .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 28px; align-items: stretch; }
-.plan-slot { perspective: 1000px; }
+.plan-slot { display: flex; min-width: 0; perspective: 1000px; }
 
 .plan {
-  position: relative; height: 100%; display: flex; flex-direction: column; padding: 34px 28px 28px; overflow: hidden;
+  position: relative; width: 100%; display: flex; flex-direction: column; padding: 34px 28px 28px; overflow: hidden;
   background: linear-gradient(170deg, color-mix(in srgb, var(--appearance-primary, $v) 20%, transparent), var(--appearance-card, $card) 55%); border: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 30%, transparent); box-shadow: 5px 5px 0 $v-deep;
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d;
   transition: transform .18s ease-out, border-color .25s, box-shadow .25s;
@@ -182,7 +182,7 @@ button { font-family: inherit; }
 
   // plano em destaque: fundo roxo cheio
   &--feat {
-    background: var(--appearance-primary, $v); border: 3px solid #fff; box-shadow: 8px 8px 0 $v-deep;
+    background: var(--appearance-primary, $v); border-color: #fff; box-shadow: 8px 8px 0 $v-deep;
     &::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 38%, rgba(#fff, .2) 50%, transparent 62%); background-size: 260% 100%; background-position: 140% 0; animation: sheen 4.2s ease-in-out infinite; }
     &:hover { box-shadow: 11px 11px 0 $v-deep; }
     .plan-no { color: rgba(#fff, .8); }
@@ -194,7 +194,6 @@ button { font-family: inherit; }
     .plan-glow { background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(#fff, .22), transparent 70%); }
   }
 }
-@media (min-width: 1000px) { .plan--feat { margin: -14px 0; padding-top: 48px; padding-bottom: 42px; } }
 
 .plan-flag { position: absolute; top: 0; right: 0; padding: 8px 10px; font-family: $px; font-size: 8px; color: var(--appearance-primary, $v); background: #fff; }
 .plan-no { font-family: $px; font-size: 9px; color: var(--appearance-accent, $v-hi); }
@@ -208,7 +207,7 @@ button { font-family: inherit; }
 .per { font-size: 13px; color: var(--appearance-muted, $muted); }
 
 .plan-list { flex: 1; display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; list-style: none; li { display: flex; gap: 10px; font-size: 14px; line-height: 1.5; color: var(--appearance-text, $paper); &::before { content: '▶'; flex-shrink: 0; margin-top: 4px; font-size: 8px; color: var(--appearance-primary, $v); } } }
-.plan-btn { width: 100%; }
+.plan-btn { width: 100%; min-block-size: 48px; }
 
 .plan-glow { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--appearance-accent, $v-hi) 25%, transparent), transparent 70%); }
 
