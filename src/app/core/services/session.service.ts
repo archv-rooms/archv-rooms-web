@@ -39,4 +39,10 @@ export class SessionService {
   deleteHistorySession(id: number) {
     return this.http.delete<{ success: boolean }>(`${this.api}/sessions/history/${id}`, { headers: this.headers })
   }
+
+  clearHistory() {
+    return this.http.delete<{ success: boolean; data: { deleted: number } }>(
+      `${this.api}/sessions/history`, { headers: this.headers }
+    )
+  }
 }

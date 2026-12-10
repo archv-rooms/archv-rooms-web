@@ -111,6 +111,10 @@
             <li><b>{{ sessions.length }}</b> {{ "partidas" | t }}</li>
             <li><b>{{ totalTime }}</b> {{ "jogadas no total" | t }}</li>
           </ul>
+          <button type="button" class="px-btn px-btn--sm" *ngIf="!loading && !error && sessions.length"
+            [disabled]="clearingHistory || !!pendingSessions.size" (click)="openClearHistory(clearDialog)">
+            {{ "Limpar histórico" | t }}
+          </button>
         </div>
       </div>
 
@@ -137,6 +141,7 @@
 
         <!-- LISTA -->
         <p *ngIf="publicationError" class="publication-error" role="alert">{{ publicationError | t }}</p>
+        <p *ngIf="clearStatus" role="status">{{ clearStatus | t }}</p>
         <div class="list" *ngIf="!loading && !error && sessions.length > 0">
           <article class="session" *ngFor="let s of sessions; let i = index" [style.--i]="i % 12">
 
@@ -185,6 +190,18 @@
         </div>
 
       </section>
+
+      <dialog #clearDialog class="history-confirm" aria-labelledby="clear-history-title"
+        (cancel)="clearingHistory && $event.preventDefault()">
+        <h2 id="clear-history-title">{{ "Limpar histórico" | t }}</h2>
+        <p>{{ "Todas as partidas encerradas serão apagadas do histórico e deixarão de contar nas estatísticas. Partidas em andamento continuam ativas." | t }}</p>
+        <p class="publication-error" *ngIf="clearError" role="alert">{{ clearError | t }}</p>
+        <form method="dialog">
+          <button class="px-btn px-btn--sm" [disabled]="clearingHistory" autofocus>{{ "Cancelar" | t }}</button>
+          <button class="px-btn px-btn--sm px-btn--main" type="button" [disabled]="clearingHistory"
+            (click)="clearHistory(clearDialog)">{{ (clearingHistory ? "Limpando…" : "Apagar partidas") | t }}</button>
+        </form>
+      </dialog>
 
     </div>
   </main>

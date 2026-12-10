@@ -1,4 +1,13 @@
 export const messages: Record<string, readonly [string, string]> = {
+  "Limpar histórico": ["Clear history", "Borrar historial"],
+  "Histórico limpo.": ["History cleared.", "Historial borrado."],
+  "Não foi possível limpar o histórico.": ["Could not clear history.", "No se pudo borrar el historial."],
+  "Todas as partidas encerradas serão apagadas do histórico e deixarão de contar nas estatísticas. Partidas em andamento continuam ativas.": [
+    "Completed matches will be deleted from history and removed from statistics. Active matches will stay open.",
+    "Las partidas terminadas se borrarán del historial y las estadísticas. Las partidas en curso seguirán activas."
+  ],
+  "Limpando…": ["Clearing…", "Borrando…"],
+  "Apagar partidas": ["Delete matches", "Borrar partidas"],
   "{count} de {max} caracteres": [
     "{count} of {max} characters",
     "{count} de {max} caracteres"
