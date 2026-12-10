@@ -3,6 +3,14 @@ export const messages: Record<string, readonly [string, string]> = {
     "{count} of {max} characters",
     "{count} de {max} caracteres"
   ],
+  "A imagem do avatar deve ter até 10 MB.": [
+    "The avatar image must be 10 MB or smaller.",
+    "La imagen del avatar debe tener un tamaño máximo de 10 MB."
+  ],
+  "Envie uma imagem JPEG, PNG, GIF ou WebP válida.": [
+    "Upload a valid JPEG, PNG, GIF or WebP image.",
+    "Sube una imagen JPEG, PNG, GIF o WebP válida."
+  ],
   "{name} aceitou seu convite de amizade.": [
     "{name} accepted your friend request.",
     "{name} aceptó tu solicitud de amistad."

@@ -98,15 +98,6 @@ export class UserService {
     }));
   }
 
-  // PATCH /user/avatar-url
-  updateAvatarUrl(avatarUrl: string): Observable<AvatarResponse> {
-    return this.http.patch<AvatarResponse>(
-      `${this.apiUrl}/user/avatar-url`,
-      { avatarUrl },
-      { headers: this.getJsonHeaders() }
-    );
-  }
-
   // PATCH /user/avatar-file
   updateAvatarFile(file: File): Observable<AvatarResponse> {
     const formData = new FormData();

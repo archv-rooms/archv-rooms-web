@@ -262,18 +262,8 @@
                   <span>{{ "Avatar · enviar arquivo" | t }}</span>
                   <input class="file" type="file" accept="image/*" (change)="onAvatarFileChange($event)" [disabled]="uploadingAvatar" />
                 </label>
-                <div class="field">
-                  <span>{{ "Avatar · URL externa" | t }}</span>
-                  <div class="row">
-                    <input type="text" [(ngModel)]="editForm.avatarUrl" placeholder="https://…" [attr.aria-label]="&quot;URL do avatar&quot; | t" />
-                    <button class="px-btn px-btn--sm" (click)="saveAvatarUrl()" [disabled]="uploadingAvatar || !editForm.avatarUrl">
-                      {{ uploadingAvatar ? '…' : ("Aplicar" | t) }}
-                    </button>
-                  </div>
-                </div>
-
-                <p class="msg msg--ok" *ngIf="avatarSuccess">{{ avatarSuccess }}</p>
-                <p class="msg msg--err" *ngIf="avatarError">! {{ avatarError | t }}</p>
+                <p class="msg msg--ok" *ngIf="avatarSuccess" role="status">{{ avatarSuccess | t }}</p>
+                <p class="msg msg--err" *ngIf="avatarError" role="alert">! {{ avatarError | t }}</p>
 
                 <div class="row row--end">
                   <button class="px-btn px-btn--main" (click)="saveProfile()" [disabled]="savingProfile">
