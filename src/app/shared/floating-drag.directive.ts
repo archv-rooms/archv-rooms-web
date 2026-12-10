@@ -72,10 +72,11 @@ export class FloatingDragDirective {
       case 'ArrowRight': this.place({ x: x + step, y }); break;
       case 'ArrowUp': this.place({ x, y: y - step }); break;
       case 'ArrowDown': this.place({ x, y: y + step }); break;
-      case 'Home': this.recenter(); event.preventDefault(); return;
+      case 'Home': this.place({ x: 0, y: 0 }); break;
       default: return;
     }
     event.preventDefault();
+    event.stopPropagation();
     this.dragOffsetChange.emit(this.offset);
   }
 
