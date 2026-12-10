@@ -27,6 +27,7 @@ export class CheckoutComponent implements OnInit {
   isLoadingPlan = true;
   isProcessing = false;
   errorMessage = '';
+  paymentError = '';
 
   isLoggedIn = false;
   userName = '';
@@ -35,7 +36,7 @@ export class CheckoutComponent implements OnInit {
   ngOnInit(): void {
     this.checkAuth();
     this.planId = Number(this.route.snapshot.paramMap.get('planId'));
-    if (this.planId) {
+    if (Number.isSafeInteger(this.planId) && this.planId > 0) {
       this.loadPlanDetails();
     } else {
       this.errorMessage = 'ID do plano inválido.';
@@ -70,7 +71,7 @@ export class CheckoutComponent implements OnInit {
   loadPlanDetails(): void {
     this.planService.getPlans().subscribe({
       next: (response) => {
-        this.selectedPlan = response.data.plans.find(p => p.id === this.planId) || null;
+        this.selectedPlan = response.data?.plans?.find(plan => plan.id === this.planId) ?? null;
         if (!this.selectedPlan) this.errorMessage = 'Plano não encontrado no sistema.';
         this.isLoadingPlan = false;
         this.cdr.detectChanges();
@@ -84,7 +85,7 @@ export class CheckoutComponent implements OnInit {
   }
 
   startCheckout(): void {
-    if (!this.planId || this.isProcessing) return;
+    if (!this.selectedPlan || this.isProcessing) return;
 
     if (!this.isLoggedIn) {
       this.router.navigate(['/login']);
@@ -92,25 +93,32 @@ export class CheckoutComponent implements OnInit {
     }
 
     this.isProcessing = true;
-    this.errorMessage = '';
+    this.paymentError = '';
     this.cdr.detectChanges();
 
-    this.checkoutService.createCheckout(this.planId).subscribe({
+    this.checkoutService.createCheckout(this.selectedPlan.id).subscribe({
       next: (response) => {
-        if (response.success && response.data.initPoint) {
-          window.location.href = response.data.initPoint;
-        } else {
-          this.errorMessage = 'Erro ao iniciar pagamento. Tente novamente.';
-          this.isProcessing = false;
-          this.cdr.detectChanges();
+        if (response.success) {
+          try {
+            const paymentUrl = new URL(response.data?.initPoint ?? '');
+            if (paymentUrl.protocol === 'https:' && !paymentUrl.username && !paymentUrl.password) {
+              window.location.assign(paymentUrl.href);
+              return;
+            }
+          } catch {
+            // Let the user retry if the provider did not return a usable URL.
+          }
         }
+        this.showPaymentError();
       },
-      error: (err) => {
-        this.errorMessage = err?.error?.message || 'Erro ao iniciar pagamento. Tente novamente.';
-        this.isProcessing = false;
-        this.cdr.detectChanges();
-      }
+      error: (err) => this.showPaymentError(err?.error?.message)
     });
+  }
+
+  private showPaymentError(message?: string): void {
+    this.paymentError = message || 'Erro ao iniciar pagamento. Tente novamente.';
+    this.isProcessing = false;
+    this.cdr.detectChanges();
   }
 
   navigate(path: string): void {

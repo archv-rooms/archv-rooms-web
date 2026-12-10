@@ -92,79 +92,44 @@
 
     <div class="scroll-body">
       <div class="checkout-wrapper">
+        <header class="checkout-heading">
+          <a class="checkout-back" routerLink="/pricing">{{ "← VOLTAR" | t }}</a>
+          <h1>{{ "PAGAMENTO SEGURO VIA PIX" | t }}</h1>
+        </header>
 
-        <!-- LOADING -->
-        <div class="state-screen" *ngIf="isLoadingPlan">
+        <div class="state-screen" *ngIf="isLoadingPlan" role="status">
           <span class="blink-text">{{ "▓▓▓░░ CARREGANDO..." | t }}</span>
         </div>
 
-        <!-- ERRO -->
-        <div class="state-screen" *ngIf="!isLoadingPlan && errorMessage">
+        <div class="state-screen" *ngIf="errorMessage" role="alert">
           <span class="err-label">{{ "ERRO" | t }}</span>
           <p class="err-msg">{{ errorMessage | t }}</p>
-          <button class="btn btn-ghost btn-sm" (click)="navigate('/pricing')">{{ "← VOLTAR" | t }}</button>
         </div>
 
-        <!-- CONTEÚDO -->
-        <div class="checkout-card" *ngIf="!isLoadingPlan && selectedPlan && !errorMessage">
+        <div class="checkout-grid" *ngIf="selectedPlan as plan">
+          <section class="checkout-card order-plan" aria-labelledby="checkout-plan">
+            <p class="section-eye">{{ "PLANO SELECIONADO" | t }}</p>
+            <h2 id="checkout-plan" class="plan-name">{{ plan.name }}</h2>
+            <p class="plan-desc">{{ plan.description }}</p>
+          </section>
 
-          <!-- PLANO -->
-          <div class="card-section">
-            <span class="section-eye">{{ "PLANO SELECIONADO" | t }}</span>
-            <div class="plan-name">{{ selectedPlan.name | uppercase }}</div>
-            <p class="plan-desc">{{ selectedPlan.description }}</p>
-          </div>
-
-          <div class="sep"></div>
-
-          <!-- PREÇO -->
-          <div class="card-section price-section">
-            <span class="section-eye">{{ "COBRANÇA MENSAL" | t }}</span>
-            <div class="price-display">
+          <section class="checkout-card order-payment" aria-labelledby="checkout-total">
+            <h2 id="checkout-total" class="section-eye">{{ "COBRANÇA MENSAL" | t }}</h2>
+            <p class="price-display">
               <span class="price-currency">R$</span>
-              <span class="price-amount">{{ selectedPlan.price | number:'1.2-2' }}</span>
+              <span class="price-amount">{{ plan.price | number:'1.2-2' }}</span>
               <span class="price-period">{{ "/mês" | t }}</span>
-            </div>
-          </div>
-
-          <div class="sep"></div>
-
-          <!-- PAGAMENTO -->
-          <div class="card-section">
-            <span class="section-eye">{{ "PAGAMENTO SEGURO VIA PIX" | t }}</span>
-
-            <div class="pix-notice">
-              <span class="notice-dot">ℹ</span>
-              <p>{{ "Você será redirecionado para o" | t }} <strong>Mercado Pago</strong> {{ "para concluir o pagamento via Pix. Após a confirmação, seu acesso será liberado automaticamente." | t }}</p>
-            </div>
-
-            <div class="pix-row">
-              <span class="pix-label">{{ "VALOR" | t }}</span>
-              <span class="pix-value highlight">R$ {{ selectedPlan.price | number:'1.2-2' }}</span>
-            </div>
-            <div class="pix-row">
-              <span class="pix-label">{{ "MÉTODO" | t }}</span>
-              <span class="pix-value">PIX</span>
-            </div>
-            <div class="pix-row">
-              <span class="pix-label">{{ "LIBERAÇÃO" | t }}</span>
-              <span class="pix-value">{{ "AUTOMÁTICA APÓS PAGAMENTO" | t }}</span>
-            </div>
-          </div>
-
-          <div class="sep"></div>
-
-          <!-- AÇÕES -->
-          <div class="card-actions">
-            <button class="btn btn-ghost" (click)="navigate('/pricing')" [disabled]="isProcessing">
-              {{ "← VOLTAR" | t }}
-            </button>
-            <button class="btn btn-outline" (click)="startCheckout()" [disabled]="isProcessing">
+            </p>
+            <p class="pix-notice">
+              {{ "Você será redirecionado para o" | t }} <strong>Mercado Pago</strong>
+              {{ "para concluir o pagamento via Pix. Após a confirmação, seu acesso será liberado automaticamente." | t }}
+            </p>
+            <p class="err-msg" *ngIf="paymentError" role="alert">{{ paymentError | t }}</p>
+            <button type="button" class="btn btn-outline checkout-pay" (click)="startCheckout()" [disabled]="isProcessing">
               <span *ngIf="!isProcessing">{{ "▶ PAGAR COM PIX" | t }}</span>
-              <span *ngIf="isProcessing">{{ "▓▓░░ AGUARDE..." | t }}</span>
+              <span *ngIf="isProcessing" role="status">{{ "▓▓░░ AGUARDE..." | t }}</span>
             </button>
-          </div>
-
+          </section>
         </div>
       </div>
     </div>
