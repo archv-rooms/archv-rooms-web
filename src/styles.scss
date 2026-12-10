@@ -90,7 +90,17 @@ h1, h2, h3, h4, h5, h6 {
 .glitch-overlay {
   display: none !important;
 }
-:root { color-scheme: dark; --color-black: #0b0b12; }
+:root {
+  color-scheme: dark;
+  --color-black: #0b0b12;
+  --focus-ring: #e4d5ff;
+  --purple-action: #6d36bf;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
 
 @mixin light-appearance {
   color-scheme: light;
@@ -105,6 +115,7 @@ h1, h2, h3, h4, h5, h6 {
   --appearance-error: #a01b40;
   --appearance-success: #176546;
   --appearance-warning: #785000;
+  --focus-ring: #3d176f;
   // User appearance takes precedence over the server-managed seasonal palette.
   --color-bg: var(--appearance-base) !important;
   --color-bg-panel: var(--appearance-panel) !important;

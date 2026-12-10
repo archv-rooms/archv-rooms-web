@@ -58,6 +58,11 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   menuOpen     = false;
 
   activeTab: Tab = 'overview';
+  readonly tabs: ReadonlyArray<{ id: Tab; label: string }> = [
+    { id: 'overview', label: 'Visão geral' },
+    { id: 'settings', label: 'Configurações' },
+    { id: 'payments', label: 'Pagamentos' },
+  ];
 
   activityLog: { type: string; icon: string; text: string; time: string }[] = [];
 
@@ -465,6 +470,24 @@ export class ProfileComponent implements OnInit, AfterViewInit {
     if (tab === 'payments' && this.payments.length === 0) {
       this.loadPayments();
     }
+  }
+
+  navigateTabs(event: KeyboardEvent, tablist: HTMLElement): void {
+    const index = this.tabs.findIndex(tab => tab.id === this.activeTab);
+    const last = this.tabs.length - 1;
+    const destinations: Partial<Record<string, number>> = {
+      ArrowLeft: index === 0 ? last : index - 1,
+      ArrowRight: index === last ? 0 : index + 1,
+      Home: 0,
+      End: last,
+    };
+    const destination = destinations[event.key];
+    if (typeof destination !== 'number') return;
+
+    event.preventDefault();
+    const tab = this.tabs[destination];
+    this.setTab(tab.id);
+    tablist.querySelector<HTMLButtonElement>(`#profile-tab-${tab.id}`)?.focus();
   }
 
   // ── Navegação / ações ──

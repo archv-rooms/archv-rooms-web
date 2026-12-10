@@ -10,7 +10,7 @@ $panel:  #12131d;
 $card:   #171827;
 $paper:  #f3efff;
 $muted:  #a9a4c4;
-$dim:    #6f6a8f;
+$dim:    #a19abd;
 $px:     'Press Start 2P', monospace;
 $big:    'VT323', monospace;
 $ease:   cubic-bezier(.2, .7, .2, 1);
@@ -194,10 +194,10 @@ button { font-family: inherit; }
 .tab {
   white-space: nowrap; padding: 12px 16px; font-family: $px; font-size: 9px; cursor: pointer; color: var(--appearance-muted, $muted); background: transparent;
   border: 2px solid color-mix(in srgb, var(--appearance-accent, $v-hi) 28%, transparent); transition: transform .12s, box-shadow .12s, background .2s, border-color .2s, color .2s;
-  &:hover { color: #fff; border-color: var(--appearance-accent, $v-hi); }
+  &:hover { color: var(--appearance-text, #fff); border-color: var(--appearance-accent, $v-hi); }
   &:active { transform: translate(2px, 2px); }
-  &.on { color: #fff; background: var(--appearance-primary, $v); border-color: #fff; box-shadow: 3px 3px 0 $v-deep; }
-  &:focus-visible { outline: 2px dashed #fff; outline-offset: 3px; }
+  &.on { color: #fff; background: var(--appearance-primary, var(--purple-action)); border-color: #fff; box-shadow: 3px 3px 0 $v-deep; }
+  &:focus-visible { outline: 2px dashed var(--focus-ring); outline-offset: 3px; }
 }
 .pf-panel { padding-top: 36px; padding-bottom: 80px; animation: riseIn .45s $ease both; }
 
