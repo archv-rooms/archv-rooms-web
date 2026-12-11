@@ -273,10 +273,33 @@
                   <p class="msg msg--err" *ngIf="usernameError" role="alert">{{ usernameError | t }}</p>
                   <p class="msg msg--ok" *ngIf="usernameSaved && username.pristine" role="status">{{ "Nick atualizado." | t }}</p>
                 </form>
-                <label class="field">
+
+                <div class="field">
                   <span>{{ "Email" | t }}</span>
                   <input type="email" [value]="editForm.email" readonly />
-                </label>
+                </div>
+
+                <form class="field" (ngSubmit)="requestEmailChange()">
+                  <label for="new-email">{{ "Novo e-mail" | t }}</label>
+                  <input id="new-email" name="newEmail" type="email" [(ngModel)]="newEmail" autocomplete="email" />
+
+                  <label for="email-password">{{ "Senha atual" | t }}</label>
+                  <input id="email-password" name="emailPassword" type="password" [(ngModel)]="emailPassword" autocomplete="current-password" />
+
+                  <div class="row row--end">
+                    <button type="submit" class="px-btn px-btn--sm" [disabled]="emailChangeLoading">
+                      {{ emailChangeLoading ? ("Enviando…" | t) : ("Alterar e-mail" | t) }}
+                    </button>
+                  </div>
+
+                  <p class="msg" *ngIf="$any(user).pendingEmail" role="status">
+                    {{ "Aguardando confirmação em" | t }} {{ $any(user).pendingEmail }}
+                    <button type="button" class="px-btn px-btn--sm" (click)="cancelEmailChange()">{{ "Cancelar" | t }}</button>
+                  </p>
+                  <p class="msg msg--ok" *ngIf="emailChangeMsg" role="status">{{ emailChangeMsg | t }}</p>
+                  <p class="msg msg--err" *ngIf="emailChangeError" role="alert">{{ emailChangeError | t }}</p>
+                </form>
+
                 <label class="field">
                   <span>Bio</span>
                   <textarea [(ngModel)]="editForm.bio" [disabled]="savingBio" (ngModelChange)="bioStatus = ''" [placeholder]="&quot;Fale um pouco sobre você…&quot; | t" maxlength="160" rows="3"></textarea>
