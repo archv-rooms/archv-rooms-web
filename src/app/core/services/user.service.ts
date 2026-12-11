@@ -26,6 +26,7 @@ export interface UserProfile {
   name: string;
   username: string;
   email: string;
+  pendingEmail?: string | null;
   avatar?: string;
   bio?: string | null;
   bioPublic?: boolean;
@@ -55,6 +56,18 @@ interface UpdateNameResponse {
 interface UpdateUsernameResponse {
   success: boolean;
   data: { username: string };
+  message: string;
+}
+
+export interface EmailChangeRequestResponse {
+  success: boolean;
+  data: { pendingEmail: string };
+  message: string;
+}
+
+export interface EmailChangeConfirmResponse {
+  success: boolean;
+  data: { email: string };
   message: string;
 }
 
@@ -116,6 +129,31 @@ export class UserService {
     ).pipe(tap(response => {
       if (response.success) this.auth.updateCachedUsername(response.data.username, sessionToken);
     }));
+  }
+
+  // POST /user/email/request
+  requestEmailChange(newEmail: string, password: string): Observable<EmailChangeRequestResponse> {
+    return this.http.post<EmailChangeRequestResponse>(
+      `${this.apiUrl}/user/email/request`,
+      { newEmail, password },
+      { headers: this.getJsonHeaders() }
+    );
+  }
+
+  // DELETE /user/email/request
+  cancelEmailChange(): Observable<{ success: boolean; message: string }> {
+    return this.http.delete<{ success: boolean; message: string }>(
+      `${this.apiUrl}/user/email/request`,
+      { headers: this.getAuthHeaders() }
+    );
+  }
+
+  // POST /user/email/confirm (pública: não precisa de login)
+  confirmEmailChange(token: string): Observable<EmailChangeConfirmResponse> {
+    return this.http.post<EmailChangeConfirmResponse>(
+      `${this.apiUrl}/user/email/confirm`,
+      { token }
+    );
   }
 
   updateBio(bio: string | null, bioPublic: boolean) {
