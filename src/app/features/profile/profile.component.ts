@@ -85,6 +85,13 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   savingPrivacy = false;
   privacyStatus = '';
 
+  // ── Alteração de e-mail ──
+  newEmail = '';
+  emailPassword = '';
+  emailChangeLoading = false;
+  emailChangeMsg = '';
+  emailChangeError = '';
+
   savingProfile = false;
   saveSuccess   = false;
   saveError     = '';
@@ -385,6 +392,56 @@ export class ProfileComponent implements OnInit, AfterViewInit {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  // ── Alteração de e-mail ──
+  requestEmailChange(): void {
+    if (this.emailChangeLoading) return;
+    this.emailChangeMsg   = '';
+    this.emailChangeError = '';
+
+    const email = this.newEmail.trim();
+    if (!email || !this.emailPassword) {
+      this.emailChangeError = 'Informe o novo e-mail e a senha atual.';
+      return;
+    }
+
+    this.emailChangeLoading = true;
+    this.userService.requestEmailChange(email, this.emailPassword)
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: (res) => {
+          this.emailChangeLoading = false;
+          this.emailChangeMsg = res.message || 'Enviamos um link de confirmação para o novo e-mail.';
+          if (this.user) this.user.pendingEmail = res.data?.pendingEmail ?? email;
+          this.newEmail = '';
+          this.emailPassword = '';
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          this.emailChangeLoading = false;
+          const message = err.error?.message;
+          this.emailChangeError = typeof message === 'string' && message ? message : 'Erro ao solicitar a alteração.';
+          this.cdr.detectChanges();
+        }
+      });
+  }
+
+  cancelEmailChange(): void {
+    this.emailChangeMsg   = '';
+    this.emailChangeError = '';
+    this.userService.cancelEmailChange()
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: () => {
+          if (this.user) this.user.pendingEmail = null;
+          this.emailChangeMsg = 'Solicitação cancelada.';
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          const message = err.error?.message;
+          this.emailChangeError = typeof message === 'string' && message ? message : 'Erro ao cancelar.';
+          this.cdr.detectChanges();
+        }
+      });
   }
 
   saveBio(): void {
