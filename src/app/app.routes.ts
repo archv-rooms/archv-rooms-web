@@ -57,6 +57,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent)
   },
   {
+    path: 'confirm-email-change',
+    loadComponent: () => import('./features/confirm-email-change/confirm-email-change.component').then(m => m.ConfirmEmailChangeComponent)
+  },
+  {
     path: 'banned',
     loadComponent: () => import('./features/banned/banned.component').then(m => m.BannedComponent)
   },
