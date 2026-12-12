@@ -123,7 +123,7 @@ export class AuthService {
 
   loginWithGoogle(): void {
     if (this.isBrowser) {
-      window.location.href = `https://archv-rooms-service.onrender.com/auth/google`;
+      window.location.href = new URL('/auth/google', environment.apiUrl).href;
     }
   }
 
