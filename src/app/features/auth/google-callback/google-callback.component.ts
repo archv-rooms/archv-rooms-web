@@ -20,18 +20,21 @@ export class GoogleCallbackComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
-      const token         = params['token'];
-      const name          = params['name'];
-      const role          = params['role'];
-      const needsUsername = params['needsUsername'] === 'true';
+      const fragment = new URLSearchParams(this.route.snapshot.fragment || '');
+      const token         = fragment.get('token') ?? params['token'];
+      const name          = fragment.get('name') ?? params['name'];
+      const role          = fragment.get('role') ?? params['role'];
+      const needsUsername = (fragment.get('needsUsername') ?? params['needsUsername']) === 'true';
 
       if (token) {
         this.authService.handleGoogleCallback(token, name, role);
 
         if (needsUsername) {
-          this.router.navigate(['/auth/set-username']);
+          this.router.navigate(['/auth/set-username'], { replaceUrl: true });
+        } else if (fragment.get('onboardingDone') === 'true') {
+          this.router.navigate([role === 'admin' ? '/admin' : '/home'], { replaceUrl: true });
         } else {
-          this.router.navigate(['/onboarding']);
+          this.router.navigate(['/onboarding'], { replaceUrl: true });
         }
       } else {
         this.router.navigate(['/login'], { queryParams: { error: 'google' } });

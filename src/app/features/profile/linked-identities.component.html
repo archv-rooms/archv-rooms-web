@@ -1,0 +1,43 @@
+@if (data(); as account) {
+  <section aria-labelledby="linked-identities-heading">
+    <h3 id="linked-identities-heading">{{ 'Identidades vinculadas' | t }}</h3>
+    @for (provider of providers; track provider) {
+      <p>{{ names[provider] }} · {{ (connected(provider) ? 'Vinculada' : 'Disponível para vincular') | t }}</p>
+    }
+    @if (account.pending; as pending) {
+      <p>{{ 'Confirme a vinculação com' | t }} {{ names[pending.provider] }}.</p>
+      <div class="identity-actions">
+        <button type="button" [disabled]="busy()" (click)="confirm()">{{ 'Confirmar vínculo' | t }}</button>
+        <button type="button" [disabled]="busy()" (click)="cancel()">{{ 'Cancelar' | t }}</button>
+      </div>
+    } @else if (account.canManage) {
+      <form (ngSubmit)="start()">
+        <p>
+          <label for="oauth-password">{{ 'Senha atual' | t }}</label>
+          <input id="oauth-password" type="password" name="oauthPassword" autocomplete="current-password"
+            [(ngModel)]="password" required />
+        </p>
+        <div class="identity-actions">
+          @if (account.identities.length < providers.length) {
+            <label for="oauth-provider">{{ 'Provedor' | t }}</label>
+            <select id="oauth-provider" name="oauthProvider" [(ngModel)]="selected">
+              @for (provider of providers; track provider) {
+                @if (!connected(provider)) { <option [value]="provider">{{ names[provider] }}</option> }
+              }
+            </select>
+            <button type="submit" [disabled]="!password || busy()">{{ 'Vincular identidade' | t }}</button>
+          }
+          @for (identity of account.identities; track identity.provider) {
+            <button type="button" [disabled]="!password || busy()" (click)="unlink(identity.provider)">
+              {{ 'Desvincular' | t }} {{ names[identity.provider] }}
+            </button>
+          }
+        </div>
+      </form>
+    } @else {
+      <p>{{ 'Entre em contato com o suporte para recuperar uma conta social legada.' | t }}</p>
+    }
+    @if (status()) { <p role="status">{{ status() | t }}</p> }
+  </section>
+}
+@if (error()) { <p role="alert">{{ error() | t }}</p> }

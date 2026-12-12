@@ -34,6 +34,12 @@ export class LoginComponent implements OnInit {
   showPassword: boolean = false;
 
   ngOnInit(): void {
+    const oauthError = this.route.snapshot.queryParamMap.get('error');
+    if (oauthError === 'OAUTH_RECOVERY_REQUIRED') {
+      this.errorMessage = 'Entre em contato com o suporte para recuperar uma conta social legada.';
+    } else if (oauthError?.startsWith('OAUTH_')) {
+      this.errorMessage = 'Não foi possível concluir o acesso com o provedor.';
+    }
     const reason = this.route.snapshot.queryParamMap.get('reason');
     if (reason === 'session_conflict') {
       this.sessionConflict = true;

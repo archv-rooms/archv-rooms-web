@@ -160,6 +160,8 @@ describe('ProfileComponent account settings', () => {
     http.expectOne({ method: 'GET', url: `${userUrl}/profile` }).flush({ success: true, data: { user: { ...profile } } });
     page.root.querySelector<HTMLButtonElement>('#profile-tab-settings')!.click();
     page.fixture.detectChanges();
+    http.expectOne({ method: 'GET', url: `${environment.apiUrl}/auth/identities` })
+      .flush({}, { status: 404, statusText: 'Not Found' });
     return page;
   }
 

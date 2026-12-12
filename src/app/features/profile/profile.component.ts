@@ -3,6 +3,7 @@ import { MobileNavigationComponent } from '../../shared/components/mobile-naviga
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { PreferencesBarSettingComponent } from '../../shared/components/site-preferences/preferences-bar-setting.component';
 import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';
+import { LinkedIdentitiesComponent } from './linked-identities.component';
 import { Component, OnInit, AfterViewInit, inject, ChangeDetectorRef, DestroyRef, HostListener, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -28,7 +29,7 @@ type Tab = 'overview' | 'settings' | 'payments';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, ReactiveFormsModule, RevealDirective, CountUpDirective, DisplayNameFieldDirective, PreferencesBarSettingComponent, UserAvatarComponent, HeaderActionsComponent, MobileNavigationComponent, ImageCropperComponent],
+  imports: [TranslatePipe, CommonModule, FormsModule, ReactiveFormsModule, RevealDirective, CountUpDirective, DisplayNameFieldDirective, PreferencesBarSettingComponent, UserAvatarComponent, HeaderActionsComponent, MobileNavigationComponent, ImageCropperComponent, LinkedIdentitiesComponent],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
 })
@@ -58,7 +59,7 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   isAdmin      = false;
   menuOpen     = false;
 
-  activeTab: Tab = 'overview';
+  activeTab: Tab = typeof window !== 'undefined' && window.location.hash.startsWith('#oauthLink=') ? 'settings' : 'overview';
   readonly tabs: ReadonlyArray<{ id: Tab; label: string }> = [
     { id: 'overview', label: 'Visão geral' },
     { id: 'settings', label: 'Configurações' },
