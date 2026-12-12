@@ -1,15 +1,15 @@
 <div class="success-wrapper">
   <div class="success-card">
-    <div class="icon">✓</div>
-    <span class="eye">{{ "PAGAMENTO_CONFIRMADO" | t }}</span>
-    <h1 class="title">{{ "Pagamento recebido!" | t }}</h1>
-    <p class="desc">
-      {{ "Seu pagamento via PIX foi confirmado pelo Mercado Pago." | t }}<br>
-      {{ "Seu acesso foi liberado automaticamente." | t }}<br>
-      {{ "Bem-vindo ao Archv Rooms!" | t }}
-    </p>
+    <div role="status" aria-live="polite" [attr.aria-busy]="state() === 'checking'">
+      <h1 class="title">{{ content[state()][0] | t }}</h1>
+      <p class="desc">{{ content[state()][1] | t }}</p>
+    </div>
     <div class="actions">
-      <button class="btn btn-outline" (click)="navigate('/library')">{{ "ACESSAR BIBLIOTECA" | t }}</button>
+      @if (state() === 'active') {
+        <button class="btn btn-outline" (click)="navigate('/library')">{{ "ACESSAR BIBLIOTECA" | t }}</button>
+      } @else if (state() === 'pending' || state() === 'error' || state() === 'review') {
+        <button class="btn btn-outline" (click)="refresh()">{{ "Consultar pagamento" | t }}</button>
+      }
       <button class="btn btn-outline" (click)="navigate('/profile')">{{ "VER PERFIL" | t }}</button>
     </div>
   </div>
