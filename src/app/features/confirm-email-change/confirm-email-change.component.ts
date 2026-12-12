@@ -72,7 +72,7 @@ export class ConfirmEmailChangeComponent implements OnInit {
       timeout({ first: 15000 }),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
-      next: response => this.state.set(response.success ? 'success' : 'error'),
+      next: response => this.state.set(response?.success === true ? 'success' : 'error'),
       error: error => this.state.set(this.stateForError(error)),
     });
   }

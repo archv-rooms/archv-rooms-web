@@ -84,4 +84,12 @@ describe('ConfirmEmailChangeComponent', () => {
     expect(request.cancelled).toBe(true);
     expect(root.querySelector('[role="alert"]')?.textContent).toContain('A confirmação não pôde ser verificada');
   });
+
+  it('shows an error if confirmation returns an empty response', async () => {
+    const { fixture, root } = open('fixture-token');
+    http.expectOne(endpoint).flush(null, { status: 204, statusText: 'No Content' });
+    await fixture.whenStable();
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Não foi possível confirmar o e-mail');
+    expect(root.querySelector('.confirmation-spinner')).toBeNull();
+  });
 });
