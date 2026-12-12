@@ -1,0 +1,40 @@
+<main class="confirmation" aria-labelledby="confirmation-title">
+  <section class="confirmation-panel">
+    <div class="confirmation-icon" [attr.data-state]="state()" aria-hidden="true">
+      @switch (state()) {
+        @case ('loading') { <span class="confirmation-spinner"></span> }
+        @case ('success') { <span>✓</span> }
+        @default { <span>!</span> }
+      }
+    </div>
+
+    <h1 id="confirmation-title">{{ 'Confirmação de e-mail' | t }}</h1>
+
+    <div class="confirmation-status" role="status" aria-live="polite" aria-atomic="true">
+      @if (state() === 'loading' || state() === 'success') {
+        <h2>{{ headings[state()] | t }}</h2>
+      }
+      @if (state() === 'success') {
+        <p>{{ 'Seu perfil já usa o novo endereço.' | t }}</p>
+      }
+    </div>
+
+    <div class="confirmation-error" role="alert" aria-atomic="true">
+      @if (state() !== 'loading' && state() !== 'success') {
+        <h2>{{ headings[state()] | t }}</h2>
+        @switch (state()) {
+          @case ('invalid') { <p>{{ 'Solicite um novo link no perfil.' | t }}</p> }
+          @case ('occupied') { <p>{{ 'Escolha outro endereço no perfil.' | t }}</p> }
+          @case ('unavailable') { <p>{{ 'Verifique a conexão e confira o endereço atual no perfil.' | t }}</p> }
+          @case ('error') { <p>{{ 'Confira o endereço atual no perfil e solicite um novo link se necessário.' | t }}</p> }
+        }
+      }
+    </div>
+
+    @if (state() !== 'loading') {
+      <a class="confirmation-action" [routerLink]="signedIn ? '/profile' : '/login'">
+        {{ (signedIn ? 'Ir para o perfil' : 'Ir para o login') | t }}
+      </a>
+    }
+  </section>
+</main>
