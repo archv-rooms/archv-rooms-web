@@ -12,6 +12,7 @@ import { ImageCropperComponent, ImageCroppedEvent, ImageTransform } from 'ngx-im
 import { AuthService } from '../../core/services/auth.service';
 import { UserService, UserProfile, Subscription } from '../../core/services/user.service';
 import { AccountAvatarService } from '../../core/services/account-avatar.service';
+import { INCORRECT_CURRENT_PASSWORD } from '../../core/interceptors/auth.interceptor';
 import { RevealDirective, CountUpDirective } from '../../shared/scroll-fx.directive';
 import {
   DISPLAY_NAME_MAX_LENGTH,
@@ -420,7 +421,8 @@ export class ProfileComponent implements OnInit, AfterViewInit {
         error: (err) => {
           this.emailChangeLoading = false;
           const message = err.error?.message;
-          this.emailChangeError = typeof message === 'string' && message ? message : 'Erro ao solicitar a alteração.';
+          this.emailChangeError = err.error?.code === 'INVALID_CURRENT_PASSWORD' ? INCORRECT_CURRENT_PASSWORD
+            : typeof message === 'string' && message ? message : 'Erro ao solicitar a alteração.';
           this.cdr.detectChanges();
         }
       });

@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpHeaders } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environments';
 import { AuthService } from './auth.service';
+import { EMAIL_CHANGE_PASSWORD_CHECK } from '../interceptors/auth.interceptor';
 
 export interface Plan {
   id: number;
@@ -136,7 +137,7 @@ export class UserService {
     return this.http.post<EmailChangeRequestResponse>(
       `${this.apiUrl}/user/email/request`,
       { newEmail, password },
-      { headers: this.getJsonHeaders() }
+      { headers: this.getJsonHeaders(), context: new HttpContext().set(EMAIL_CHANGE_PASSWORD_CHECK, true) }
     );
   }
 
