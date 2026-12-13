@@ -8,6 +8,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../environments/environments';
 import { RevealDirective, TiltDirective } from '../../shared/scroll-fx.directive';
+import { AuthService } from '../../core/services/auth.service';
 
 interface Game {
   id: number;
@@ -42,7 +43,7 @@ export class GamesComponent implements OnInit {
   selectedGame: Game | null = null;
   skeletons = Array.from({ length: 12 });
 
-  constructor(private http: HttpClient, private cdr: ChangeDetectorRef) {}
+  constructor(private http: HttpClient, private cdr: ChangeDetectorRef, protected readonly auth: AuthService) {}
 
   ngOnInit() { this.load(); }
 

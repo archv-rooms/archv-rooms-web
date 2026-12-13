@@ -112,18 +112,18 @@ export class AuthService {
     return this.http.post(`${this.apiUrl}/auth/register`, userData, { headers });
   }
 
-  logout(): void {
+  logout(redirectTo = '/login'): void {
     if (this.isBrowser) {
       localStorage.removeItem(this.tokenKey);
       localStorage.removeItem(this.userKey);
     }
     this.authState.next(false);
-    this.router.navigate(['/login']);
+    this.router.navigate([redirectTo]);
   }
 
   loginWithGoogle(): void {
     if (this.isBrowser) {
-      window.location.href = `https://archv-rooms-service.onrender.com/auth/google`;
+      window.location.href = new URL('/auth/google', environment.apiUrl).href;
     }
   }
 

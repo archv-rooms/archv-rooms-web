@@ -12,7 +12,6 @@ const messages = {
   'Sistema': ['System', 'Sistema'],
   'Claro': ['Light', 'Claro'],
   'Escuro': ['Dark', 'Oscuro'],
-  'Minimizar barra de preferências': ['Minimize preferences bar', 'Minimizar la barra de preferencias'],
   'Mover preferências com as setas': ['Move preferences with the arrow keys', 'Mover preferencias con las flechas'],
 } as const;
 
@@ -22,19 +21,23 @@ const messages = {
   template: `
     @if (visibility.mode() !== 'hidden') {
     <div class="floating-preferences" appFloatingDrag #movement="appFloatingDrag"
-      [dragOffset]="visibility.offset()" (dragOffsetChange)="visibility.setOffset($event)">
-      <button type="button" class="drag-handle" (pointerdown)="movement.start($event)"
-        (keydown)="movement.moveByKey($event)" [attr.aria-label]="'Mover preferências com as setas' | t"
-        aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home">
-        <span aria-hidden="true">✥</span>
+      [dragOffset]="visibility.offset()" (dragOffsetChange)="visibility.setOffset($event)"
+      (keydown.escape)="close(toggle, $event)">
+      <button #toggle type="button" class="preferences-toggle"
+        [class.compact]="visibility.mode() === 'minimized'"
+        [attr.aria-expanded]="visibility.mode() === 'expanded'"
+        [attr.aria-label]="'Preferências' | t"
+        [attr.aria-description]="'Mover preferências com as setas' | t"
+        aria-controls="site-preferences-panel" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home"
+        (pointerdown)="movement.start($event, true)" (keydown)="movement.moveByKey($event)"
+        (pointerup)="movement.endedWithTap($event) && toggleDisclosure()"
+        (click)="$event.detail === 0 && toggleDisclosure()">
+        <span aria-hidden="true">☷</span>
+        @if (visibility.mode() === 'expanded') {
+          <span>{{ 'Preferências' | t }}</span>
+        }
       </button>
-    <details #panel [open]="visibility.mode() === 'expanded'" (toggle)="syncDisclosure(panel)"
-      (keydown.escape)="close(panel, summary, $event)">
-      <summary #summary>{{ 'Preferências' | t }}</summary>
-      <div class="panel">
-        <button type="button" class="minimize" (click)="close(panel, summary, $event)">
-          {{ 'Minimizar barra de preferências' | t }}
-        </button>
+      <div id="site-preferences-panel" class="panel" [hidden]="visibility.mode() !== 'expanded'">
         <label for="website-language">{{ 'Idioma' | t }}</label>
         <select id="website-language" [value]="i18n.language()" (change)="setLanguage($event)">
           <option value="pt-BR" lang="pt-BR">Português (Brasil)</option>
@@ -54,7 +57,6 @@ const messages = {
           </div>
         </fieldset>
       </div>
-    </details>
     </div>
     }
   `,
@@ -82,16 +84,14 @@ export class SitePreferencesComponent {
     this.appearance.setPreference(preference);
   }
 
-  protected close(panel: HTMLDetailsElement, summary: HTMLElement, event: Event): void {
-    if (!panel.open) return;
+  protected close(toggle: HTMLButtonElement, event: Event): void {
+    if (this.visibility.mode() !== 'expanded') return;
     event.stopPropagation();
-    panel.open = false;
     this.visibility.setMode('minimized');
-    summary.focus();
+    toggle.focus();
   }
 
-  protected syncDisclosure(panel: HTMLDetailsElement): void {
-    const next = panel.open ? 'expanded' : 'minimized';
-    if (this.visibility.mode() !== 'hidden' && this.visibility.mode() !== next) this.visibility.setMode(next);
+  protected toggleDisclosure(): void {
+    this.visibility.setMode(this.visibility.mode() === 'expanded' ? 'minimized' : 'expanded');
   }
 }

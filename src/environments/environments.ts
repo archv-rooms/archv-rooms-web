@@ -1,4 +1,4 @@
 export const environment = {
   production: false,
-  apiUrl: 'https://archv-rooms-service.onrender.com/api'
+  apiUrl: 'http://127.0.0.1:3000/api'
 };

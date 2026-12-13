@@ -3,6 +3,7 @@ import { MobileNavigationComponent } from '../../shared/components/mobile-naviga
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { PreferencesBarSettingComponent } from '../../shared/components/site-preferences/preferences-bar-setting.component';
 import { UserAvatarComponent } from '../../shared/components/user-avatar/user-avatar.component';
+import { LinkedIdentitiesComponent } from './linked-identities.component';
 import { Component, OnInit, AfterViewInit, inject, ChangeDetectorRef, DestroyRef, HostListener, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -12,6 +13,7 @@ import { ImageCropperComponent, ImageCroppedEvent, ImageTransform } from 'ngx-im
 import { AuthService } from '../../core/services/auth.service';
 import { UserService, UserProfile, Subscription } from '../../core/services/user.service';
 import { AccountAvatarService } from '../../core/services/account-avatar.service';
+import { INCORRECT_CURRENT_PASSWORD } from '../../core/interceptors/auth.interceptor';
 import { RevealDirective, CountUpDirective } from '../../shared/scroll-fx.directive';
 import {
   DISPLAY_NAME_MAX_LENGTH,
@@ -27,7 +29,7 @@ type Tab = 'overview' | 'settings' | 'payments';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, ReactiveFormsModule, RevealDirective, CountUpDirective, DisplayNameFieldDirective, PreferencesBarSettingComponent, UserAvatarComponent, HeaderActionsComponent, MobileNavigationComponent, ImageCropperComponent],
+  imports: [TranslatePipe, CommonModule, FormsModule, ReactiveFormsModule, RevealDirective, CountUpDirective, DisplayNameFieldDirective, PreferencesBarSettingComponent, UserAvatarComponent, HeaderActionsComponent, MobileNavigationComponent, ImageCropperComponent, LinkedIdentitiesComponent],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
 })
@@ -57,7 +59,7 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   isAdmin      = false;
   menuOpen     = false;
 
-  activeTab: Tab = 'overview';
+  activeTab: Tab = typeof window !== 'undefined' && window.location.hash.startsWith('#oauthLink=') ? 'settings' : 'overview';
   readonly tabs: ReadonlyArray<{ id: Tab; label: string }> = [
     { id: 'overview', label: 'Visão geral' },
     { id: 'settings', label: 'Configurações' },
@@ -420,7 +422,8 @@ export class ProfileComponent implements OnInit, AfterViewInit {
         error: (err) => {
           this.emailChangeLoading = false;
           const message = err.error?.message;
-          this.emailChangeError = typeof message === 'string' && message ? message : 'Erro ao solicitar a alteração.';
+          this.emailChangeError = err.error?.code === 'INVALID_CURRENT_PASSWORD' ? INCORRECT_CURRENT_PASSWORD
+            : typeof message === 'string' && message ? message : 'Erro ao solicitar a alteração.';
           this.cdr.detectChanges();
         }
       });

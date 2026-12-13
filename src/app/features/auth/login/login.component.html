@@ -44,7 +44,7 @@
           <span class="err" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" id="login-password-error">{{ "Mínimo de 6 caracteres" | t }}</span>
         </div>
 
-        <div class="alert alert--error" role="alert" *ngIf="errorMessage && !unverifiedEmail">{{ errorMessage }}</div>
+        <div class="alert alert--error" role="alert" *ngIf="errorMessage && !unverifiedEmail">{{ errorMessage | t }}</div>
 
         <div class="alert alert--warn" role="alert" *ngIf="unverifiedEmail">
           {{ errorMessage }}

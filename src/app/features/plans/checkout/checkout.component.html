@@ -75,12 +75,11 @@
   <main class="main-content">
 
     <header class="topbar">
-      <app-mobile-navigation />
+      <app-mobile-navigation [includeMultiplayer]="true" />
       <span class="topbar-brand">▣ ARCHV.ROOMS</span>
       <div class="topbar-right">
-        <app-header-actions [authenticated]="isLoggedIn" />
+        <app-header-actions [authenticated]="isLoggedIn" [showAccountName]="true" />
         <ng-container *ngIf="isLoggedIn">
-          <span class="topbar-user" (click)="navigate('/profile')" style="cursor:pointer">{{ userName }}</span>
           <button class="btn btn-ghost btn-sm" (click)="logout()">LOGOUT</button>
         </ng-container>
         <ng-container *ngIf="!isLoggedIn">

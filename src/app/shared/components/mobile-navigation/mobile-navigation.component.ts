@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { AuthService } from '../../../core/services/auth.service';
@@ -8,10 +8,14 @@ import { AuthService } from '../../../core/services/auth.service';
   imports: [RouterLink, RouterLinkActive, TranslatePipe],
   template: `
     <details #menu (keydown.escape)="close(menu, summary)">
-      <summary #summary><span aria-hidden="true">☰</span> {{ 'Menu' | t }}</summary>
+      <summary #summary [class.compact-menu]="includeMultiplayer()" [attr.aria-label]="includeMultiplayer() ? ('Menu' | t) : null">
+        <span aria-hidden="true">☰</span>
+        @if (includeMultiplayer()) { <span class="menu-label">{{ 'Menu' | t }}</span> }
+        @else { {{ 'Menu' | t }} }
+      </summary>
       <nav [attr.aria-label]="'Menu' | t">
         @for (link of links; track link.path) {
-          @if (!link.auth || authenticated) {
+          @if ((!link.auth || authenticated) && (link.path !== '/multiplayer' || includeMultiplayer())) {
             <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="menu.open = false">
               {{ link.label | t }}
             </a>
@@ -39,13 +43,19 @@ import { AuthService } from '../../../core/services/auth.service';
       a.active { background: var(--color-primary, #5d4c92); color: var(--color-on-primary, #110b20); }
       :where(a, summary):focus-visible { outline: 2px solid var(--color-primary, #b8a4fb); outline-offset: -2px; }
     }
+    @media (max-width: 360px) {
+      .compact-menu { justify-content: center; }
+      .compact-menu .menu-label { display: none; }
+    }
   `,
 })
 export class MobileNavigationComponent {
+  readonly includeMultiplayer = input(false);
   private readonly auth = inject(AuthService);
   protected readonly links = [
     { path: '/home', label: 'Home' },
     { path: '/library', label: 'Biblioteca' },
+    { path: '/multiplayer', label: 'Multiplayer', auth: true },
     { path: '/pricing', label: 'Planos' },
     { path: '/donate', label: 'Apoiar' },
     { path: '/leaderboard', label: 'Leaderboard', auth: true },

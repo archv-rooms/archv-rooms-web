@@ -31,3 +31,30 @@
     padding-block-start: env(safe-area-inset-top);
   }
 }
+.compact-account-header:not([hidden]) {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-end: .5rem;
+}
+
+@media (max-width: 480px) {
+  .with-account-header:has(app-header-actions:not([hidden])) .terminal-status {
+    display: none;
+  }
+
+  .topbar:has(> .topbar-right > app-header-actions) {
+    gap: .25rem;
+    min-inline-size: 0;
+  }
+
+  .topbar:has(> .topbar-right > app-header-actions) > .topbar-brand {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar-right:has(> app-header-actions .profile-link) > .topbar-status {
+    display: none;
+  }
+}

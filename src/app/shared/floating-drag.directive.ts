@@ -21,7 +21,8 @@ export class FloatingDragDirective {
   private readonly element = inject(ElementRef<HTMLElement>).nativeElement;
   private readonly document = inject(DOCUMENT);
   private offset: DragOffset = { x: 0, y: 0 };
-  private pointer: { id: number; origin: DragOffset } | null = null;
+  private pointer: { id: number; origin: DragOffset; activationPoint: DragOffset | null } | null = null;
+  private dragged = false;
 
   readonly dragOffsetChange = output<DragOffset>();
 
@@ -41,27 +42,36 @@ export class FloatingDragDirective {
     });
   }
 
-  start(event: PointerEvent): void {
+  start(event: PointerEvent, clickable = false): void {
     if (event.button !== 0 || this.pointer) return;
     const handle = event.currentTarget as HTMLElement;
     handle.setPointerCapture(event.pointerId);
     this.pointer = {
       id: event.pointerId,
       origin: { x: event.clientX - this.offset.x, y: event.clientY - this.offset.y },
+      activationPoint: clickable ? { x: event.clientX, y: event.clientY } : null,
     };
+    this.dragged = false;
     event.preventDefault();
     handle.focus({ preventScroll: true });
   }
 
   protected move(event: PointerEvent): void {
     if (event.pointerId !== this.pointer?.id) return;
+    const point = this.pointer.activationPoint;
+    if (point && !this.dragged && Math.hypot(event.clientX - point.x, event.clientY - point.y) < 6) return;
+    this.dragged = true;
     this.place({ x: event.clientX - this.pointer.origin.x, y: event.clientY - this.pointer.origin.y });
   }
 
   protected finish(event: PointerEvent): void {
     if (event.pointerId !== this.pointer?.id) return;
+    if (!this.pointer.activationPoint || this.dragged) this.dragOffsetChange.emit(this.offset);
     this.pointer = null;
-    this.dragOffsetChange.emit(this.offset);
+  }
+
+  endedWithTap(event: PointerEvent): boolean {
+    return this.pointer?.id === event.pointerId && this.pointer.activationPoint !== null && !this.dragged;
   }
 
   moveByKey(event: KeyboardEvent): void {

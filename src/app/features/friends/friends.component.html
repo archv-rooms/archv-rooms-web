@@ -65,12 +65,12 @@
   <main class="main-content">
 
     <header class="topbar">
-      <app-mobile-navigation />
+      <app-mobile-navigation [includeMultiplayer]="true" />
       <span class="topbar-brand">▣ ARCHV.ROOMS</span>
       <div class="topbar-right">
-        <app-header-actions [authenticated]="isLoggedIn" />
+        <app-header-actions [authenticated]="isLoggedIn">
 
-        <ng-container *ngIf="isLoggedIn">
+        <ng-container headerAccount *ngIf="isLoggedIn">
 
           <div class="user-menu">
             <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
@@ -87,6 +87,7 @@
             </div>
           </div>
         </ng-container>
+        </app-header-actions>
 
         <ng-container *ngIf="!isLoggedIn">
           <button class="btn-sm" (click)="navigate('/login')">{{ 'entrar' | t }}</button>

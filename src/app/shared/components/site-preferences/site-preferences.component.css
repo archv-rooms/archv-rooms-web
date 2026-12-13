@@ -6,39 +6,38 @@
   color: var(--color-text, #e8e6f3);
 }
 
-summary, .panel {
+.preferences-toggle, .panel {
   border: 1px solid var(--color-border-glow, #7567aa);
   border-radius: 0.45rem;
   background: var(--color-bg-panel, #211932);
   box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 30%);
 }
 
-summary {
+.preferences-toggle {
   min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  inline-size: 100%;
   box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.6rem 0.75rem;
-  padding-inline-end: 3.25rem;
-  cursor: pointer;
-}
-
-.floating-preferences { position: relative; }
-
-.drag-handle {
-  position: absolute;
-  z-index: 1;
-  inset-block-start: 0;
-  inset-inline-end: 0;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  font: inherit;
   color: inherit;
-  border: 0;
-  background: transparent;
+  font: inherit;
   cursor: grab;
   touch-action: none;
 }
 
-.drag-handle:active { cursor: grabbing; }
+.floating-preferences { position: relative; }
+
+.preferences-toggle.compact {
+  inline-size: 2.75rem;
+  justify-content: center;
+  padding: 0;
+}
+
+.preferences-toggle:active { cursor: grabbing; }
+.panel[hidden] { display: none; }
 
 .panel {
   margin-block-start: 0.25rem;
@@ -97,17 +96,7 @@ select {
   box-shadow: inset 0 -0.2rem var(--color-primary, #b8a4fb);
 }
 
-:where(select, summary, .drag-handle):focus-visible, .appearance-option input:focus-visible + span {
+:where(select, .preferences-toggle):focus-visible, .appearance-option input:focus-visible + span {
   outline: 2px solid var(--color-primary, #b8a4fb);
   outline-offset: 3px;
-}
-
-.minimize {
-  min-block-size: 2.75rem;
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 1px solid var(--color-border-glow, #7567aa);
-  border-radius: 0.25rem;
-  cursor: pointer;
 }

@@ -1,0 +1,71 @@
+.confirmation {
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  min-height: min(76svh, 48rem);
+  padding: clamp(1rem, 5vw, 3rem);
+  color: var(--appearance-text, var(--color-text));
+}
+
+.confirmation-panel {
+  box-sizing: border-box;
+  width: min(100%, 34rem);
+  margin-inline: auto;
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  border: 1px solid var(--appearance-border, var(--color-border-glow));
+  border-inline-start-width: .25rem;
+  background: var(--appearance-panel, var(--color-bg-panel));
+  box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 18%);
+  overflow-wrap: anywhere;
+}
+
+.confirmation-icon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  margin-bottom: 1.25rem;
+  border: 1px solid currentColor;
+  color: var(--appearance-accent, #b8a4fb);
+  background: var(--appearance-card, var(--color-bg-card));
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.confirmation-icon[data-state='success'] { color: var(--appearance-success, #86efac); }
+.confirmation-icon:not([data-state='success'], [data-state='loading']) {
+  color: var(--appearance-error, #fda4af);
+}
+
+h1, h2, p { margin-block: 0; }
+h1 { font-size: clamp(1.25rem, 4vw, 1.6rem); }
+h2 { margin-top: .75rem; font-size: clamp(1rem, 3.5vw, 1.25rem); }
+p { margin-top: .5rem; color: var(--appearance-muted, var(--color-text-muted)); line-height: 1.6; }
+
+.confirmation-spinner {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: .15rem solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: spin .85s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .confirmation-spinner { animation: none; } }
+
+.confirmation-action {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  min-height: 2.75rem;
+  max-width: 100%;
+  margin-top: 1.5rem;
+  padding: .45rem .9rem;
+  border: 1px solid currentColor;
+  color: var(--appearance-text, var(--color-text));
+  text-underline-offset: .2em;
+}
+
+.confirmation-action:hover { background: var(--appearance-card, var(--color-bg-card)); }
+.confirmation-action:focus-visible { outline: 2px solid currentColor; outline-offset: .2rem; }

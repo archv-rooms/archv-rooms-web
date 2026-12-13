@@ -46,11 +46,6 @@ $red-alert:    #fb7185;
 }
 .topbar-brand { font-size: 14px; letter-spacing: 3px; color: var(--appearance-muted, $text-muted); text-transform: uppercase; }
 .topbar-right { display: flex; align-items: center; gap: 10px; }
-.topbar-user {
-  font-size: 14px; letter-spacing: 1px; color: $purple-bright;
-  padding: 4px 12px; border: 1px solid var(--appearance-primary, $purple-dim); border-radius: 4px; transition: 0.2s;
-  &:hover { background: color-mix(in srgb, var(--appearance-primary, $purple) 15%, transparent); }
-}
 
 // SCROLL
 .scroll-body {
@@ -262,7 +257,6 @@ $red-alert:    #fb7185;
     padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
     padding-block-end: max(1.5rem, env(safe-area-inset-bottom));
   }
-  .topbar-user { min-width: 0; overflow-wrap: anywhere; }
 }
 
 @media (max-width: 640px) {

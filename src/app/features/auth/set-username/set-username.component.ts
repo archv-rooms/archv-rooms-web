@@ -4,12 +4,13 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { UserService } from '../../../core/services/user.service';
+import { HeaderActionsComponent } from '../../../shared/components/header-actions/header-actions.component';
 import { normalizeUsername, USERNAME_FORMAT_MESSAGE } from '../../../shared/username';
 
 @Component({
   selector: 'app-set-username',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule, HeaderActionsComponent],
   template: `
     <div class="page">
       <div class="grid"></div>
@@ -21,6 +22,7 @@ import { normalizeUsername, USERNAME_FORMAT_MESSAGE } from '../../../shared/user
       <div class="card">
         <div class="card-top-bar">
           <span class="card-top-logo"><span class="bracket">[</span>ARCHV<span class="bracket">]</span></span>
+          <app-header-actions [authenticatedOnly]="true" />
           <div class="card-top-dots">
             <div class="dot dot-r"></div>
             <div class="dot dot-y"></div>
