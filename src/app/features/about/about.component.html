@@ -4,12 +4,13 @@
 
   <div class="auth-terminal" style="max-width: 760px;">
 
-    <div class="terminal-header">
+    <div class="terminal-header with-account-header">
       <button class="back-btn" routerLink="/">
         <span class="back-arrow">←</span>
         <span class="back-text">{{ "HOME" | t }}</span>
       </button>
       <span class="terminal-status">● ONLINE</span>
+      <app-header-actions [authenticatedOnly]="true" />
     </div>
 
     <div class="auth-body">

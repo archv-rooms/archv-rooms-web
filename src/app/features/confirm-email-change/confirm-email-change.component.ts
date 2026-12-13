@@ -1,3 +1,4 @@
+import { HeaderActionsComponent } from '../../shared/components/header-actions/header-actions.component';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -21,7 +22,7 @@ const headings: Record<State, string> = {
 
 @Component({
   selector: 'app-confirm-email-change',
-  imports: [RouterLink, TranslatePipe],
+  imports: [RouterLink, TranslatePipe, HeaderActionsComponent],
   templateUrl: './confirm-email-change.component.html',
   styleUrl: './confirm-email-change.component.scss',
 })

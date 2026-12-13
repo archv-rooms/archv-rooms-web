@@ -6,6 +6,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { environment } from '../../../environments/environments';
 import { I18nService, Language } from '../../core/i18n/i18n.service';
 import { AuthService } from '../../core/services/auth.service';
+import { AccountAvatarService } from '../../core/services/account-avatar.service';
+import { NotificationService } from '../../core/services/notification.service';
+import { signal } from '@angular/core';
+import { of } from 'rxjs';
 import { ConfirmEmailChangeComponent } from './confirm-email-change.component';
 
 describe('ConfirmEmailChangeComponent', () => {
@@ -18,7 +22,9 @@ describe('ConfirmEmailChangeComponent', () => {
       providers: [
         provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(token ? { token } : {}) } } },
-        { provide: AuthService, useValue: { isAuthenticated: () => signedIn } },
+        { provide: AuthService, useValue: { isAuthenticated: () => signedIn, getUserName: () => 'Fixture' } },
+        { provide: AccountAvatarService, useValue: { avatar: signal(null), load: vi.fn() } },
+        { provide: NotificationService, useValue: { getUnreadCount: () => of({ success: true, data: { count: 0 } }) } },
       ],
     });
     TestBed.inject(I18nService).setLanguage(language);
@@ -42,21 +48,21 @@ describe('ConfirmEmailChangeComponent', () => {
   ] as const)('renders loading and success in %s without manual change detection', async (language, loading, success) => {
     const { fixture, root } = open('fixture-token', language);
     expect(root.querySelector('[role="status"]')?.textContent).toContain(loading);
-    expect(root.querySelector('main a')).toBeNull();
+    expect(root.querySelector('.confirmation-action')).toBeNull();
     const request = http.expectOne({ method: 'POST', url: endpoint });
     expect(request.request.body).toEqual({ token: 'fixture-token' });
     request.flush({ success: true, data: { email: 'new@example.test' } });
     await fixture.whenStable();
     expect(root.querySelector('[role="status"]')?.textContent).toContain(success);
     expect(root.querySelector('[role="alert"]')?.textContent?.trim()).toBe('');
-    expect(root.querySelector('main a')?.getAttribute('href')).toBe('/login');
+    expect(root.querySelector('.confirmation-action')?.getAttribute('href')).toBe('/login');
   });
 
   it('shows an invalid-link error without contacting the API if the token is missing', () => {
     const { root } = open(null, 'pt-BR', true);
     http.expectNone(endpoint);
     expect(root.querySelector('[role="alert"]')?.textContent).toContain('Link inválido ou expirado');
-    expect(root.querySelector('main a')?.getAttribute('href')).toBe('/profile');
+    expect(root.querySelector('.confirmation-action')?.getAttribute('href')).toBe('/profile');
   });
 
   it('renders an expired link error after the HTTP response', async () => {

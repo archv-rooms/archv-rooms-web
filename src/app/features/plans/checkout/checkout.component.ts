@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { PlanService, Plan } from '../../../core/services/plan.service';
 import { CheckoutService } from '../../../core/services/checkout.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-checkout',
@@ -19,6 +20,7 @@ export class CheckoutComponent implements OnInit {
   private router = inject(Router);
   private planService = inject(PlanService);
   private checkoutService = inject(CheckoutService);
+  private readonly auth = inject(AuthService);
   private cdr = inject(ChangeDetectorRef);
 
   planId: number | null = null;
@@ -30,7 +32,6 @@ export class CheckoutComponent implements OnInit {
   paymentError = '';
 
   isLoggedIn = false;
-  userName = '';
   isAdmin = false;
 
   ngOnInit(): void {
@@ -46,26 +47,14 @@ export class CheckoutComponent implements OnInit {
   }
 
   checkAuth(): void {
-    const token = localStorage.getItem('@archv:token');
-    const user = localStorage.getItem('@archv:user');
-    this.isLoggedIn = !!token;
-    if (user) {
-      try {
-        const parsed = JSON.parse(user);
-        this.userName = parsed.name ?? 'USER';
-        this.isAdmin = parsed.role === 'admin';
-      }
-      catch { this.userName = 'USER'; }
-    }
+    this.isLoggedIn = this.auth.isAuthenticated();
+    this.isAdmin = this.isLoggedIn && this.auth.isAdmin();
   }
 
   logout(): void {
-    localStorage.removeItem('@archv:token');
-    localStorage.removeItem('@archv:user');
     this.isLoggedIn = false;
-    this.userName = '';
     this.isAdmin = false;
-    this.router.navigate(['/']);
+    this.auth.logout('/');
   }
 
   loadPlanDetails(): void {

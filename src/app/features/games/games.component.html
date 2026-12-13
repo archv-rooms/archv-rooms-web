@@ -34,12 +34,14 @@
   <main class="main-content">
 
     <header class="topbar">
-      <app-mobile-navigation />
+      <app-mobile-navigation [includeMultiplayer]="true" />
       <span class="topbar-brand">▣ ARCHV.ROOMS</span>
       <div class="topbar-right">
         <app-header-actions />
-        <a class="btn-sm" routerLink="/login">{{ 'entrar' | t }}</a>
-        <a class="btn-sm btn-sm--solid" routerLink="/register">{{ 'criar conta' | t }}</a>
+        @if (!auth.isAuthenticated()) {
+          <a class="btn-sm" routerLink="/login">{{ 'entrar' | t }}</a>
+          <a class="btn-sm btn-sm--solid" routerLink="/register">{{ 'criar conta' | t }}</a>
+        }
       </div>
     </header>
 

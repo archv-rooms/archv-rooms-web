@@ -1,5 +1,6 @@
 <div class="success-wrapper">
   <div class="success-card">
+    <app-header-actions class="compact-account-header" [authenticatedOnly]="true" />
     <div role="status" aria-live="polite" [attr.aria-busy]="state() === 'checking'">
       <h1 class="title">{{ content[state()][0] | t }}</h1>
       <p class="desc">{{ content[state()][1] | t }}</p>

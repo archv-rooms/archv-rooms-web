@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { AuthService } from '../../../core/services/auth.service';
@@ -11,7 +11,7 @@ import { AuthService } from '../../../core/services/auth.service';
       <summary #summary><span aria-hidden="true">☰</span> {{ 'Menu' | t }}</summary>
       <nav [attr.aria-label]="'Menu' | t">
         @for (link of links; track link.path) {
-          @if (!link.auth || authenticated) {
+          @if ((!link.auth || authenticated) && (link.path !== '/multiplayer' || includeMultiplayer())) {
             <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="menu.open = false">
               {{ link.label | t }}
             </a>
@@ -42,10 +42,12 @@ import { AuthService } from '../../../core/services/auth.service';
   `,
 })
 export class MobileNavigationComponent {
+  readonly includeMultiplayer = input(false);
   private readonly auth = inject(AuthService);
   protected readonly links = [
     { path: '/home', label: 'Home' },
     { path: '/library', label: 'Biblioteca' },
+    { path: '/multiplayer', label: 'Multiplayer', auth: true },
     { path: '/pricing', label: 'Planos' },
     { path: '/donate', label: 'Apoiar' },
     { path: '/leaderboard', label: 'Leaderboard', auth: true },

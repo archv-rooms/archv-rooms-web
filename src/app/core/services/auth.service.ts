@@ -112,13 +112,13 @@ export class AuthService {
     return this.http.post(`${this.apiUrl}/auth/register`, userData, { headers });
   }
 
-  logout(): void {
+  logout(redirectTo = '/login'): void {
     if (this.isBrowser) {
       localStorage.removeItem(this.tokenKey);
       localStorage.removeItem(this.userKey);
     }
     this.authState.next(false);
-    this.router.navigate(['/login']);
+    this.router.navigate([redirectTo]);
   }
 
   loginWithGoogle(): void {

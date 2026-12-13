@@ -4,12 +4,16 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { SupportLinkComponent } from '../support-link/support-link.component';
+import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
 
 @Component({
   selector: 'app-header-actions',
-  imports: [RouterLink, RouterLinkActive, TranslatePipe, SupportLinkComponent],
+  imports: [RouterLink, RouterLinkActive, TranslatePipe, SupportLinkComponent, UserAvatarComponent],
+  host: { '[hidden]': 'authenticatedOnly() && !hasSession()' },
   template: `
-    <app-support-link />
+    @if (!authenticatedOnly() || hasSession()) {
+      <app-support-link />
+    }
     @if (hasSession()) {
       <a class="notification-link" routerLink="/notifications" routerLinkActive="selected"
         [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page"
@@ -23,9 +27,46 @@ import { SupportLinkComponent } from '../support-link/support-link.component';
         }
       </a>
     }
+    <ng-content select="[headerAccount]">
+      @if (hasSession()) {
+        <a class="profile-link" routerLink="/profile" [attr.aria-label]="'Perfil' | t">
+          <span class="account-avatar" appUserAvatar account [fallback]="initial"></span>
+          @if (showAccountName()) { <span class="account-name">{{ accountName }}</span> }
+        </a>
+      }
+    </ng-content>
   `,
   styles: `
-    :host { display: inline-flex; align-items: center; flex: 0 0 auto; gap: 0.125rem; }
+    :host { display: inline-flex; align-items: center; flex: 0 0 auto; gap: 0.125rem; max-inline-size: 100%; }
+    :host([hidden]) { display: none; }
+    .profile-link {
+      display: inline-flex;
+      align-items: center;
+      min-inline-size: 2.75rem;
+      min-block-size: 2.75rem;
+      gap: .5rem;
+      justify-content: center;
+      padding-inline: .25rem;
+      color: var(--appearance-text, #e8e6f3);
+      text-decoration: none;
+    }
+    .profile-link:focus-visible {
+      outline: 2px solid var(--appearance-accent, #b8a4fb);
+      outline-offset: 2px;
+    }
+    .account-avatar {
+      display: grid;
+      place-items: center;
+      inline-size: 1.75rem;
+      block-size: 1.75rem;
+      border: 1px solid var(--appearance-accent, #b8a4fb);
+      background: var(--color-bg-panel, #211932);
+      overflow: hidden;
+    }
+    .account-name { max-inline-size: 7rem; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+    @media (max-width: 560px) {
+      .account-name { display: none; }
+    }
     .notification-link {
       box-sizing: border-box;
       position: relative;
@@ -69,9 +110,13 @@ export class HeaderActionsComponent {
   private readonly fetchedCount = signal(0);
 
   readonly authenticated = input<boolean>();
+  readonly authenticatedOnly = input(false);
+  readonly showAccountName = input(false);
   readonly unreadCount = input<number | null>(null);
   protected readonly hasSession = computed(() => this.authenticated() ?? this.auth.isAuthenticated());
   protected readonly unread = computed(() => this.unreadCount() ?? this.fetchedCount());
+  protected get accountName(): string { return this.auth.getUserName(); }
+  protected get initial(): string { return this.accountName.slice(0, 1).toUpperCase(); }
 
   constructor() {
     effect(onCleanup => {

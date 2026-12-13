@@ -1,3 +1,4 @@
+import { HeaderActionsComponent } from '../../../shared/components/header-actions/header-actions.component';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -13,7 +14,7 @@ interface Payment {
 }
 
 @Component({
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, HeaderActionsComponent],
   selector: 'app-payment-success',
   standalone: true,
   templateUrl: './payment-success.component.html',

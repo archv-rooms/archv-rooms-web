@@ -1,5 +1,6 @@
 <main class="confirmation" aria-labelledby="confirmation-title">
   <section class="confirmation-panel">
+    <app-header-actions class="compact-account-header" [authenticatedOnly]="true" />
     <div class="confirmation-icon" [attr.data-state]="state()" aria-hidden="true">
       @switch (state()) {
         @case ('loading') { <span class="confirmation-spinner"></span> }

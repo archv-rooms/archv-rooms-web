@@ -65,11 +65,11 @@
   <main class="main-content">
 
     <header class="topbar">
-      <app-mobile-navigation />
+      <app-mobile-navigation [includeMultiplayer]="true" />
       <span class="topbar-brand">▣ ARCHV.ROOMS</span>
       <div class="topbar-right">
-        <app-header-actions [authenticated]="isLoggedIn" />
-        <div class="user-menu">
+        <app-header-actions [authenticated]="isLoggedIn">
+        <div headerAccount class="user-menu">
           <button class="user-chip" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
             <span class="user-avatar" appUserAvatar account [fallback]="userInitial"></span>
             <span class="user-name">{{ user?.name || 'Anônimo' }}</span>
@@ -83,6 +83,7 @@
             <button role="menuitem" class="danger" (click)="menuOpen = false; logout()">{{ 'Sair' | t }}</button>
           </div>
         </div>
+        </app-header-actions>
       </div>
     </header>
 
