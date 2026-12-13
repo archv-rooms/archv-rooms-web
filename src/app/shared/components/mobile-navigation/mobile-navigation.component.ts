@@ -8,7 +8,11 @@ import { AuthService } from '../../../core/services/auth.service';
   imports: [RouterLink, RouterLinkActive, TranslatePipe],
   template: `
     <details #menu (keydown.escape)="close(menu, summary)">
-      <summary #summary><span aria-hidden="true">☰</span> {{ 'Menu' | t }}</summary>
+      <summary #summary [class.compact-menu]="includeMultiplayer()" [attr.aria-label]="includeMultiplayer() ? ('Menu' | t) : null">
+        <span aria-hidden="true">☰</span>
+        @if (includeMultiplayer()) { <span class="menu-label">{{ 'Menu' | t }}</span> }
+        @else { {{ 'Menu' | t }} }
+      </summary>
       <nav [attr.aria-label]="'Menu' | t">
         @for (link of links; track link.path) {
           @if ((!link.auth || authenticated) && (link.path !== '/multiplayer' || includeMultiplayer())) {
@@ -38,6 +42,10 @@ import { AuthService } from '../../../core/services/auth.service';
         background: var(--color-bg-panel, #211932); border: 1px solid var(--color-border-glow, #7567aa); }
       a.active { background: var(--color-primary, #5d4c92); color: var(--color-on-primary, #110b20); }
       :where(a, summary):focus-visible { outline: 2px solid var(--color-primary, #b8a4fb); outline-offset: -2px; }
+    }
+    @media (max-width: 360px) {
+      .compact-menu { justify-content: center; }
+      .compact-menu .menu-label { display: none; }
     }
   `,
 })
